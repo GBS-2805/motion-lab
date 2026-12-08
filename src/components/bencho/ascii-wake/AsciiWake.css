@@ -1,0 +1,15 @@
+/* ══ ASCII wake ════════════════════════════════════════════ */
+.asc {
+  position: relative;
+  /* Fits the card it is shown in: the canvas keeps its 3:2 shape at any
+     width instead of holding a fixed 360px box. */
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 360 / 240;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;}
+
+.asc-canvas { display: block; width: 100%; height: 100%; color: var(--bencho-fill-on, var(--bencho-ink)); }

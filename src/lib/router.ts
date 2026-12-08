@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react'
 
 /*
-  A tiny history router: enough for a handful of routes. Links call
-  navigate(); the back button fires popstate.
+  A tiny history router: enough for the lab. Links call navigate(); the back
+  button fires popstate.
 */
 
 const listeners = new Set<() => void>()
@@ -31,24 +31,16 @@ export function usePath(): string {
   )
 }
 
-export type Route =
-  | { name: 'landing' }
-  | { name: 'board'; id: string }
-  | { name: 'present'; id: string }
-  | { name: 'boards' }
-  | { name: 'styleguide' }
-  | { name: 'notfound' }
+export type Route = { name: 'studio' } | { name: 'explore' } | { name: 'notfound' }
 
+/*
+  The studio is the site: the root opens it. Explore is the lab — the intake,
+  the plan, the workshops and the catalogue — kept whole as the place you learn
+  from, while the studio is the place you make in.
+*/
 export function matchRoute(path: string): Route {
   const p = path.replace(/\/+$/, '') || '/'
-  if (p === '/') return { name: 'landing' }
-  if (p === '/boards') return { name: 'boards' }
-  if (p === '/styleguide') return { name: 'styleguide' }
-  let m = p.match(/^\/b\/([^/]+)\/present$/)
-  if (m) return { name: 'present', id: decodeURIComponent(m[1]!) }
-  m = p.match(/^\/b\/([^/]+)$/)
-  if (m) return { name: 'board', id: decodeURIComponent(m[1]!) }
+  if (p === '/' || p === '/studio') return { name: 'studio' }
+  if (p === '/lab' || p === '/explore') return { name: 'explore' }
   return { name: 'notfound' }
 }
-
-export const boardPath = (id: string) => `/b/${encodeURIComponent(id)}`

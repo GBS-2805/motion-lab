@@ -1,0 +1,17 @@
+import { chromium } from 'playwright-core'
+const exe = `${process.env.HOME}/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell`
+const browser = await chromium.launch({ executablePath: exe, headless: true, args: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'] })
+const context = await browser.newContext({ viewport: { width: 343, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'light' })
+const page = await context.newPage()
+await page.goto('http://127.0.0.1:3000/lab', { waitUntil: 'domcontentloaded' })
+await page.waitForTimeout(2000)
+await page.getByRole('button', { name: 'Catalogue', exact: true }).first().click()
+await page.waitForTimeout(2000)
+console.log('before', await page.getByRole('button').count(), 'ariaHidden', await page.evaluate(() => document.querySelectorAll('[aria-hidden="true"]').length))
+const card = page.locator('[data-catalogue-item][data-studio-item="blocksso-command-menu-04"]').first()
+await card.scrollIntoViewIfNeeded()
+await page.waitForTimeout(3000)
+console.log('after', await page.getByRole('button').count(), 'ariaHidden', await page.evaluate(() => document.querySelectorAll('[aria-hidden="true"]').length))
+console.log(await page.evaluate(() => [...document.querySelectorAll('[aria-hidden="true"]')].slice(0, 5).map((el) => el.tagName + '.' + (el.className || '').toString().slice(0, 40))))
+console.log('bodyOverflow', await page.evaluate(() => getComputedStyle(document.body).overflow), 'pointerEvents', await page.evaluate(() => getComputedStyle(document.body).pointerEvents))
+await browser.close()

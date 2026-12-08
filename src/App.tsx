@@ -1,25 +1,15 @@
-import { BoardsPage } from './app/BoardsPage'
-import { Editor } from './app/Editor'
+import { LabPage } from './app/LabPage'
 import { NotFound } from './app/NotFound'
-import { PresentPage } from './app/PresentPage'
-import { StyleGuide } from './app/StyleGuide'
-import { ToastProvider } from './components/Toast'
+import { InkStudio } from './ink/InkStudio'
+import { SiteChrome } from './components/SiteChrome'
 import { matchRoute, usePath } from './lib/router'
-import { useStore } from './lib/store'
 
 export function App() {
   const route = matchRoute(usePath())
-  const exists = useStore((s) => (route.name === 'board' || route.name === 'present' ? s.boards.some((b) => b.id === route.id) : true))
   return (
-    <ToastProvider>
-      <div className="min-h-dvh">
-        {route.name === 'landing' && <Editor key="landing" landing />}
-        {route.name === 'board' && (exists ? <Editor key={route.id} boardId={route.id} /> : <NotFound what="board" />)}
-        {route.name === 'present' && (exists ? <PresentPage id={route.id} /> : <NotFound what="board" />)}
-        {route.name === 'boards' && <BoardsPage />}
-        {route.name === 'styleguide' && <StyleGuide />}
-        {route.name === 'notfound' && <NotFound what="page" />}
-      </div>
-    </ToastProvider>
+    <div className="min-h-dvh">
+      <SiteChrome />
+      {route.name === 'studio' ? <InkStudio /> : route.name === 'explore' ? <LabPage /> : <NotFound />}
+    </div>
   )
 }

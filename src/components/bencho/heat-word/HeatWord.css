@@ -1,0 +1,14 @@
+/* ══ Heat word ═════════════════════════════════════════════ */
+.heat {
+  position: relative;
+  /* Holds its shape at the card's width rather than a fixed 300px box. */
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 300 / 170;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;}
+
+.heat-canvas { display: block; width: 100%; height: 100%; }

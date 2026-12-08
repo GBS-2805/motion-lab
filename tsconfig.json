@@ -16,7 +16,13 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["vite/client", "@cloudflare/workers-types"],
     "baseUrl": ".",
-    "paths": { "@/*": ["src/*"] }
+    "paths": {
+      "@/*": ["src/*"],
+      "next/image": ["src/lib/next-image.tsx"],
+      "next/link": ["src/lib/next-link.tsx"],
+      "next/navigation": ["src/lib/next-navigation.ts"]
+    }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "vite.config.ts"],
+  "exclude": ["src/vendor"]
 }

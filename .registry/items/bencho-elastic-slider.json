@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Page not found · Bencho</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap" />
+<style>
+  :root { --bg: #ffffff; --ink: #17181a; --soft: #85847e; --chip: #f1f1f0; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0e0f11; --ink: #f4f3f1; --soft: #8c8b86; --chip: #1c1d20; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; text-align: center; }
+  main { max-width: 420px; }
+  svg { width: 44px; height: 44px; }
+  .hex { fill: var(--ink); } .eye { fill: var(--bg); }
+  h1 { margin: 20px 0 8px; font-size: 28px; font-weight: 500; letter-spacing: -0.02em; }
+  p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--soft); }
+  nav { margin-top: 24px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  a { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 999px;
+    background: var(--chip); color: var(--ink); font-size: 14px; font-weight: 500; text-decoration: none; }
+  a.go { background: var(--ink); color: var(--bg); }
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <path class="hex" d="M91.5 59.53 79 81.18Q73.5 90.7 62.5 90.7H37.5Q26.5 90.7 21 81.18L8.5 59.53Q3 50 8.5 40.47L21 18.82Q26.5 9.3 37.5 9.3H62.5Q73.5 9.3 79 18.82L91.5 40.47Q97 50 91.5 59.53Z" />
+    <rect class="eye" x="33.45" y="40.47" width="10.3" height="19.07" rx="3.69" />
+    <rect class="eye" x="56.25" y="40.47" width="10.3" height="19.07" rx="3.69" />
+  </svg>
+  <h1>Page not found</h1>
+  <p>That address is not on Bencho — it may have moved, or never existed.</p>
+  <nav>
+    <a class="go" href="/">Browse blocks</a>
+    <a href="/finds">Finds</a>
+    <a href="/sounds">Sounds</a>
+    <a href="/bench">Bench</a>
+  </nav>
+</main>
+</body>
+</html>

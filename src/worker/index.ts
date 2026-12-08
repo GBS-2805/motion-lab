@@ -1,8 +1,8 @@
 import { Hono } from 'hono'
 
-// The Worker in front of the static app. Boards live in the browser
-// (localStorage + IndexedDB), so the only API is a health check; add routes
-// here (with D1/R2 bindings) if you want boards to sync between devices.
+// The Worker in front of the static app. The lab is generated at build time,
+// so the only API is a health check; add routes here (with D1/R2 bindings) if
+// the lab should sync between devices.
 type Env = {
   ASSETS: Fetcher
 }

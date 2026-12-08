@@ -1,0 +1,342 @@
+{
+  "title": "Motion Lab",
+  "tagline": "A small, opinionated motion channel cut from a two-thousand-post interface research intake. Every block has to move, and say why.",
+  "channel": "ui research [intake]",
+  "owner": "jake-chvatal",
+  "url": "https://www.are.na/jake-chvatal/ui-research-intake",
+  "slug": "ui-research-intake",
+  "lanes": [
+    {
+      "id": "easing",
+      "name": "Easing & springs",
+      "blurb": "The curve under the motion: cubic-bezier, damped springs, overshoot, settle.",
+      "test": "Could you redraw the curve from three frames?",
+      "match": "ease|easing|spring|curve|bezier|cubic|damp|overshoot|settle|elastic"
+    },
+    {
+      "id": "choreo",
+      "name": "Choreography",
+      "blurb": "Order and overlap: staggers, propagation, timelines, one thing after another.",
+      "test": "Does the order of arrival carry meaning?",
+      "match": "choreo|choreograph|stagger|sequence|timeline|orchestrat|propagat"
+    },
+    {
+      "id": "gesture",
+      "name": "Direct manipulation",
+      "blurb": "Drag, throw, rubber-band, touch. The interface answers the hand, not a clock.",
+      "test": "Does it follow the finger, or its own timeline?",
+      "match": "gesture|drag|swipe|touch|pinch|haptic|finger|throw|rubber"
+    },
+    {
+      "id": "transition",
+      "name": "Transitions",
+      "blurb": "Continuity between two states: shared elements, expand, collapse, carry.",
+      "test": "Can you follow the object rather than the frame?",
+      "match": "transition|morph|shared element|expand|collapse|continuity"
+    },
+    {
+      "id": "scroll",
+      "name": "Scroll & time",
+      "blurb": "Position as a clock: scroll-driven, parallax, sticky, viewport-linked.",
+      "test": "Does where you are drive what happens?",
+      "match": "scroll|parallax|sticky|viewport|scrolly"
+    },
+    {
+      "id": "feedback",
+      "name": "Feedback",
+      "blurb": "The answer in a frame or two: hover, press, loading, error, settle.",
+      "test": "Does it answer before you notice you waited?",
+      "match": "hover|press|loading|spinner|feedback|ripple|skeleton|toast|snackbar|shake|optimistic"
+    },
+    {
+      "id": "unfiled",
+      "name": "Unfiled",
+      "blurb": "Held for a week, then cut or given a lane. A lane is invented only when two blocks ask for it.",
+      "test": "Can you name the mechanism in one sentence?"
+    }
+  ],
+  "rules": [
+    {
+      "title": "Ten seconds",
+      "body": "If you cannot see the motion within ten seconds of opening the block, it is not a motion block. It goes back to the intake."
+    },
+    {
+      "title": "Name the mechanism",
+      "body": "“Spring, 320ms, 0.7 damping” — not “smooth” and not “delightful”. The lab is only useful if a block can be rebuilt from its label."
+    },
+    {
+      "title": "One line of why",
+      "body": "Only a sixth of the intake says anything about itself, and most of that is a source URL. The sentence is the part worth curating, so no block enters without one."
+    },
+    {
+      "title": "Source or capture",
+      "body": "A link is a promise the platform can break. Hundreds of posts already point at social posts; keep a clip next to the source instead of trusting it."
+    },
+    {
+      "title": "No stills, no duplicates",
+      "body": "Four fifths of the intake’s images are still. They stay in the intake; the lab only keeps what moves, once."
+    },
+    {
+      "title": "One lane per block",
+      "body": "Cross-lane blocks are how channels turn into soup. Pick the lane the motion is *for*, and let Unfiled expire after seven days."
+    }
+  ],
+  "cadence": [
+    {
+      "when": "Weekly · 30 min",
+      "what": "Triage twenty intake posts, keep about six. Newest first; the intake adds roughly fifteen a month."
+    },
+    {
+      "when": "Monthly",
+      "what": "Prune: anything not reopened in ninety days loses its lane or leaves."
+    },
+    {
+      "when": "Quarterly",
+      "what": "Review the seven lanes. Retire one, or promote a pattern out of Unfiled."
+    },
+    {
+      "when": "Yearly",
+      "what": "Export a digest and re-read the whole intake; it is still small enough to rescan."
+    }
+  ],
+  "open": [
+    "Fork or feed? A new channel keeps the intake intact but splits the audience; a lab section inside the intake keeps one link and no separate upkeep.",
+    "Public or closed? Hundreds of people already contribute to the intake. An open lab invites noise; a closed one needs a second curator.",
+    "Is a clip a block? The lab stores four-second transcodes. If the original moves slowly, the clip lies — should the original always sit behind it?",
+    "What is the digest for? Twelve blocks a month, one theme, or nothing at all: decide before building any notification."
+  ],
+  "picks": [
+    {
+      "id": 11812293,
+      "lane": "easing"
+    },
+    {
+      "id": 32043589,
+      "lane": "easing"
+    },
+    {
+      "id": 3359637,
+      "lane": "easing"
+    },
+    {
+      "id": 3325651,
+      "lane": "easing"
+    },
+    {
+      "id": 13960439,
+      "lane": "easing"
+    },
+    {
+      "id": 19167895,
+      "lane": "easing"
+    },
+    {
+      "id": 5889649,
+      "lane": "choreo"
+    },
+    {
+      "id": 4631090,
+      "lane": "choreo"
+    },
+    {
+      "id": 6826806,
+      "lane": "choreo"
+    },
+    {
+      "id": 34692496,
+      "lane": "choreo"
+    },
+    {
+      "id": 29685090,
+      "lane": "choreo"
+    },
+    {
+      "id": 1650827,
+      "lane": "choreo"
+    },
+    {
+      "id": 18572046,
+      "lane": "choreo"
+    },
+    {
+      "id": 27474049,
+      "lane": "choreo"
+    },
+    {
+      "id": 925578,
+      "lane": "choreo"
+    },
+    {
+      "id": 16745294,
+      "lane": "choreo"
+    },
+    {
+      "id": 16749980,
+      "lane": "gesture"
+    },
+    {
+      "id": 8558873,
+      "lane": "gesture"
+    },
+    {
+      "id": 22008671,
+      "lane": "gesture"
+    },
+    {
+      "id": 12526783,
+      "lane": "gesture"
+    },
+    {
+      "id": 8169019,
+      "lane": "gesture"
+    },
+    {
+      "id": 35583544,
+      "lane": "gesture"
+    },
+    {
+      "id": 19232640,
+      "lane": "gesture"
+    },
+    {
+      "id": 16750096,
+      "lane": "gesture"
+    },
+    {
+      "id": 6102365,
+      "lane": "gesture"
+    },
+    {
+      "id": 34010360,
+      "lane": "gesture"
+    },
+    {
+      "id": 15063639,
+      "lane": "gesture"
+    },
+    {
+      "id": 24369591,
+      "lane": "gesture"
+    },
+    {
+      "id": 19499324,
+      "lane": "transition"
+    },
+    {
+      "id": 392548,
+      "lane": "transition"
+    },
+    {
+      "id": 51216771,
+      "lane": "transition"
+    },
+    {
+      "id": 33395412,
+      "lane": "transition"
+    },
+    {
+      "id": 13955043,
+      "lane": "transition"
+    },
+    {
+      "id": 24370903,
+      "lane": "transition"
+    },
+    {
+      "id": 18752836,
+      "lane": "transition"
+    },
+    {
+      "id": 35582207,
+      "lane": "transition"
+    },
+    {
+      "id": 1864795,
+      "lane": "scroll"
+    },
+    {
+      "id": 5686324,
+      "lane": "scroll"
+    },
+    {
+      "id": 17933708,
+      "lane": "scroll"
+    },
+    {
+      "id": 14592510,
+      "lane": "scroll"
+    },
+    {
+      "id": 2657580,
+      "lane": "scroll"
+    },
+    {
+      "id": 20349261,
+      "lane": "scroll"
+    },
+    {
+      "id": 26514212,
+      "lane": "feedback"
+    },
+    {
+      "id": 10589433,
+      "lane": "feedback"
+    },
+    {
+      "id": 20343893,
+      "lane": "feedback"
+    },
+    {
+      "id": 27838829,
+      "lane": "feedback"
+    },
+    {
+      "id": 27925966,
+      "lane": "feedback"
+    },
+    {
+      "id": 24175417,
+      "lane": "feedback"
+    },
+    {
+      "id": 16755121,
+      "lane": "feedback"
+    },
+    {
+      "id": 18704410,
+      "lane": "feedback"
+    },
+    {
+      "id": 17678808,
+      "lane": "feedback"
+    },
+    {
+      "id": 17414730,
+      "lane": "feedback"
+    },
+    {
+      "id": 17414731,
+      "lane": "feedback"
+    },
+    {
+      "id": 18786728,
+      "lane": "feedback"
+    },
+    {
+      "id": 17262773,
+      "lane": "unfiled"
+    },
+    {
+      "id": 25947179,
+      "lane": "unfiled"
+    },
+    {
+      "id": 28037115,
+      "lane": "unfiled"
+    },
+    {
+      "id": 635,
+      "lane": "unfiled"
+    }
+  ]
+}

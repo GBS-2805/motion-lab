@@ -1,0 +1,1145 @@
+#!/usr/bin/env node
+/*
+  Visual check for every block preview, in both themes.
+
+  Opens the lab at phone size (390×844), once in light and once in dark, and
+  for each block on the Catalogue and then on the Editor saves a screenshot of
+  its card and measures what a screenshot would show as broken:
+
+    - content past the card's right or left edge (a control cut off),
+    - an empty band below the content (a card taller than its block),
+    - text clipped without an ellipsis (an input too narrow for its value,
+      a label cut mid-word).
+
+  It also opens every overlay a block serves — a select, a dialog, a command
+  palette — and measures the surface it draws:
+
+    - an overlay that is see-through lets the block's own text show through it
+      (a value doubled behind the selected row),
+    - an overlay that leaves the screen is clipped where it cannot be
+      scrolled,
+    - text in the overlay with too little contrast against its own background,
+      so a theme that inverts a surface without inverting its text is caught.
+
+  The trigger is anything the card marks with `aria-haspopup` or a combobox
+  role, so a block added to the catalogue later is opened without teaching
+  this file about that block. The dark run is a fresh browser context whose
+  `prefers-color-scheme` is dark; it checks that the app actually applied its
+  dark theme before measuring anything.
+
+  True 1:1 is gated. Every card is measured at 320, 343 (the reported phone),
+  390 and 430 in both themes. The block must sit in a declared-width frame
+  with no host transform and no scale, every pixel must be reachable through
+  the stage's horizontal scroll, nothing may spill past the frame, and no
+  input, textarea or select value may be truncated at that width. The check
+  screenshots both ends of every scrollable block at 343.
+
+  Fidelity is gated too. Before the browser opens, every ITEMS entry is
+  checked against the file it names: the file must exist, be imported by the
+  bench and have a case there, so a preview cannot be a stand-in.
+
+  Usage: start the preview first (`npm run dev`), then
+
+    npm run visual                        every block, both themes
+    npm run visual -- --theme dark        one theme (light or dark)
+    npm run visual -- --only file-upload  one block, by its card title
+    npm run visual -- --surface editor    one surface only
+    npm run visual -- --widths 343        one viewport width
+
+  Screenshots land in artifacts/visual/<surface>/ in light and
+  artifacts/visual/dark/<surface>/ in dark, with overlay shots beside them.
+  The Chromium Playwright downloads is used by default; set CHROME_PATH to use
+  another Chrome. Any finding, low contrast included, exits 1.
+*/
+import { existsSync } from 'node:fs'
+import { mkdir, readFile, readdir } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { chromium } from 'playwright-core'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const outDir = path.join(root, 'artifacts', 'visual')
+
+const args = process.argv.slice(2)
+const flag = (name) => {
+  const i = args.indexOf(`--${name}`)
+  return i === -1 ? undefined : args[i + 1]
+}
+const base = (flag('base') ?? 'http://127.0.0.1:3000').replace(/\/$/, '')
+const only = flag('only')?.toLowerCase()
+const brandFilter = flag('brand')?.toLowerCase()
+const offset = Number(flag('offset') ?? 0)
+const limit = Number(flag('limit') ?? 0)
+const noShots = args.includes('--no-shots')
+const surfaceArg = flag('surface')
+const themeArg = flag('theme')
+const widthArg = flag('widths')
+const WIDTHS = widthArg
+  ? widthArg.split(',').map(Number).filter((width) => width > 0)
+  : [320, 343, 390, 430]
+/* A slice of the card list, so a brand with hundreds of blocks can be checked
+   in runs that each finish. */
+const rangeOf = (total) => {
+  const start = offset > 0 ? Math.min(offset, total) : 0
+  const end = limit > 0 ? Math.min(total, start + limit) : total
+  return { start, end }
+}
+const THEMES = themeArg ? [themeArg] : ['light', 'dark']
+if (THEMES.some((theme) => theme !== 'light' && theme !== 'dark')) {
+  console.error(`--theme must be light or dark, not ${themeArg}.`)
+  process.exit(2)
+}
+
+async function findChromium() {
+  const candidates = [process.env.CHROME_PATH]
+  const cache = path.join(homedir(), '.cache', 'ms-playwright')
+  if (existsSync(cache)) {
+    const entries = await readdir(cache)
+    /* The headless shell is the same browser with fewer system libraries, so
+       prefer it over the full build for a headless check. */
+    for (const entry of entries.filter((name) => name.startsWith('chromium_headless_shell-')).reverse()) {
+      candidates.push(
+        /* layout of the current Playwright, then the older one */
+        path.join(cache, entry, 'chrome-headless-shell-linux64', 'chrome-headless-shell'),
+        path.join(cache, entry, 'chrome-linux', 'headless_shell'),
+      )
+    }
+    for (const entry of entries.filter((name) => name.startsWith('chromium-')).reverse()) {
+      candidates.push(
+        path.join(cache, entry, 'chrome-linux64', 'chrome'),
+        path.join(cache, entry, 'chrome-linux', 'chrome'),
+        path.join(cache, entry, 'chrome-mac', 'Chromium.app', 'Contents', 'MacOS', 'Chromium'),
+      )
+    }
+  }
+  candidates.push(
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  )
+  return candidates.find((candidate) => candidate && existsSync(candidate))
+}
+
+/* A card's height and the furthest its content reaches, both read from the
+   rendered page so the check follows whatever the block actually drew. */
+function measureCard(card) {
+  if (card.hasAttribute('data-preview-skip') || card.querySelector('[data-no-preview]')) return { skip: true }
+  const block = card.querySelector('[data-brand]') ?? card
+  const stage = block.querySelector('[data-preview-stage]')
+  const frame = block.querySelector('[data-preview-frame]')
+  const box = block.getBoundingClientRect()
+  const frameRect = frame?.getBoundingClientRect()
+  const stageRect = stage?.getBoundingClientRect()
+  const declared = Number(frame?.getAttribute('data-preview-width')) || 0
+  const padBottom = Number.parseFloat(getComputedStyle(block).paddingBottom) || 0
+  const fidelity = []
+  const cuts = []
+  let bottom = box.top
+  let rightSpill = 0
+  let leftSpill = 0
+  let below = 0
+
+  /* A coverflow or a burst can paint its layers outside the frame on purpose.
+     Those layers are positioned or transformed; static layout content is not.
+     Only static content is checked against the frame and the block's height,
+     so the Timeline's off-stage cards do not count as a spill. */
+  /* Content inside a scroller the frame owns is reachable by dragging it; only
+     content that is cut with no way to scroll to it is a fidelity problem. */
+  const scrollReachable = (node) => {
+    for (let el = node.parentElement; el && el !== frame; el = el.parentElement) {
+      const style = getComputedStyle(el)
+      const scrollsX = (style.overflowX === 'auto' || style.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1
+      const scrollsY = (style.overflowY === 'auto' || style.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 1
+      if (scrollsX && Math.round(node.getBoundingClientRect().right - el.getBoundingClientRect().right) > 0) return true
+      if (scrollsY && Math.round(node.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom) > 0) return true
+    }
+    return false
+  }
+
+  const offstage = (node) => {
+    for (let el = node; el && el !== frame; el = el.parentElement) {
+      const style = getComputedStyle(el)
+      if (style.position === 'absolute' || style.position === 'fixed' || style.transform !== 'none') return true
+    }
+    return false
+  }
+
+  /* 1:1: the host may translate the block, never scale it — including a
+     uniform fit-scale that pretends a wide block fits a narrow card. */
+  for (let node = block; node && node !== card; node = node.parentElement) {
+    const match = getComputedStyle(node).transform.match(/^matrix\(([^)]+)\)$/)
+    if (!match) continue
+    const [a, b, c, d] = match[1].split(',').map(Number)
+    if (Math.abs(a - 1) > 0.001 || Math.abs(d - 1) > 0.001 || Math.abs(b) > 0.001 || Math.abs(c) > 0.001) {
+      fidelity.push(`host scales the block to ${Number(a.toFixed(2))}×${Number(d.toFixed(2))}, not 1:1`)
+      break
+    }
+  }
+
+  if (!stage || !frame || !frameRect || !stageRect) {
+    fidelity.push('no 1:1 stage around the block')
+  } else {
+    if (Math.abs(frameRect.width - declared) > 1) {
+      fidelity.push(`frame draws at ${Math.round(frameRect.width)}px, declared ${declared}px`)
+    }
+    const reach = Math.round(stage.scrollWidth - stage.clientWidth)
+    const overflow = getComputedStyle(stage).overflowX
+    if (reach > 1 && overflow !== 'auto' && overflow !== 'scroll') {
+      fidelity.push(`stage hides ${reach}px it cannot scroll to`)
+    }
+    /* The preview itself must fit the phone: the frame is never wider than the
+       space its card gives it, so the whole block is on screen at once. */
+    if (frameRect.width > stageRect.width + 1) {
+      fidelity.push(`frame is ${Math.round(frameRect.width - stageRect.width)}px wider than its card`)
+    }
+  }
+
+  for (const node of block.querySelectorAll('*')) {
+    const rect = node.getBoundingClientRect()
+    if (!rect.width || !rect.height) continue
+    bottom = Math.max(bottom, rect.bottom)
+    if (frameRect && !offstage(node) && !scrollReachable(node)) {
+      rightSpill = Math.max(rightSpill, Math.round(rect.right - frameRect.right))
+      leftSpill = Math.max(leftSpill, Math.round(frameRect.left - rect.left))
+      below = Math.max(below, Math.round(rect.bottom - (box.bottom - padBottom)))
+    }
+
+    /* A field scrolls its value with no ellipsis: a value wider than the
+       field is cut, which is the one thing a text check must catch. */
+    if (node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement) {
+      if (node.value && node.scrollWidth > node.clientWidth + 1) {
+        cuts.push(`${node.tagName.toLowerCase()} cuts "${node.value.slice(0, 32)}" by ${node.scrollWidth - node.clientWidth}px`)
+      }
+      continue
+    }
+    /* A select shows its value through one clipped span; a squeezed trigger
+       ellipsises the chosen name instead of showing it. */
+    if (node.getAttribute('data-slot') === 'select-value') {
+      const text = node.textContent.trim()
+      if (text && node.scrollWidth > node.clientWidth + 1) {
+        cuts.push(`select cuts "${text.slice(0, 32)}" by ${node.scrollWidth - node.clientWidth}px`)
+      }
+      continue
+    }
+    /* Only text that is clipped while it could have been shown in full:
+       an ellipsis, or a line clamp, is the block saying it is long. */
+    const style = getComputedStyle(node)
+    if (style.display === 'none' || style.visibility === 'hidden') continue
+    /* Screen-reader-only text is clipped to a pixel by design: `sr-only`
+       hides it with a clip path, and its padding can still leave a wider
+       client box, so the clip is the reliable signal. */
+    if (node.clientWidth <= 1) continue
+    if (style.clipPath && style.clipPath.includes('inset(50%)')) continue
+    const clipped = node.scrollWidth - node.clientWidth
+    if (clipped <= 1 || style.textOverflow === 'ellipsis') continue
+    if (style.webkitLineClamp && style.webkitLineClamp !== 'none') continue
+    /* A leaf holds the text itself; a wrapper clips its own animated or
+       absolutely placed children, which is the animation, not cut text. */
+    if (node.children.length) continue
+    const own = Array.from(node.childNodes)
+      .filter((child) => child.nodeType === Node.TEXT_NODE)
+      .map((child) => child.textContent.trim())
+      .join(' ')
+    if (!own) continue
+    cuts.push(`${node.tagName.toLowerCase()} cuts "${own.slice(0, 32)}" by ${clipped}px`)
+  }
+
+  if (rightSpill > 1) fidelity.push(`content spills ${rightSpill}px past the frame's right edge`)
+  if (leftSpill > 1) fidelity.push(`content spills ${leftSpill}px past the frame's left edge`)
+  if (below > 1) fidelity.push(`content is clipped ${below}px below the block`)
+
+  return {
+    title: (card.getAttribute('data-studio-title') ?? card.querySelector('h3')?.textContent ?? '').trim().slice(0, 24),
+    item: card.getAttribute('data-studio-item') ?? '',
+    width: Math.round(box.width),
+    height: Math.round(box.height),
+    content: Math.round(bottom - box.top),
+    frame: declared,
+    'empty below': Math.max(0, Math.round(box.bottom - padBottom - bottom)),
+    cuts: cuts.slice(0, 4),
+    fidelity: fidelity.slice(0, 4),
+  }
+}
+
+/* The topmost popup surface on the page, measured in the page itself. A
+   transparent surface is the bug behind doubled text: the block's own label
+   sits under the popup and shows through the row drawn over it. Contrast is
+   read from the surface's own colours, so a dark theme that misses a text
+   token fails here even though the surface is opaque. */
+function measureOverlay() {
+
+  /* Tailwind v4 emits color-mix() results as oklab(), so a plain rgba()
+     reader would call every one of them black. */
+  const oklabToRgb = ([L, a, b]) => {
+    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3
+    const linear = [
+      4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+      -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+      -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+    ]
+    return linear.map((value) => {
+      const v = Math.min(1, Math.max(0, value))
+      const srgb = v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055
+      return Math.round(srgb * 255)
+    })
+  }
+  const parse = (color) => {
+    const rgb = color.match(/rgba?\(([^)]+)\)/)
+    if (rgb) {
+      const parts = rgb[1].split(/[,\s/]+/).filter(Boolean).map(Number)
+      return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0, parts.length > 3 ? parts[3] : 1]
+    }
+    const lab = color.match(/oklab\(([^)]+)\)/)
+    if (lab) {
+      const parts = lab[1].split(/[\s/]+/).filter(Boolean).map(Number)
+      const [r, g, b] = oklabToRgb([parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0])
+      return [r, g, b, parts.length > 3 ? parts[3] : 1]
+    }
+    return [0, 0, 0, 1]
+  }
+
+  const visible = (el) => {
+    const rect = el.getBoundingClientRect()
+    const style = getComputedStyle(el)
+    return (
+      rect.width > 1 &&
+      rect.height > 1 &&
+      style.display !== 'none' &&
+      style.visibility !== 'hidden'
+    )
+  }
+  /* Prefer the actual popup surface. A dialog can contain a nested
+     role="dialog" wrapper with no background; measuring that instead of the
+     painted content reports a false 0% opacity. */
+  const content = [
+    ...document.querySelectorAll(
+      '[data-slot="select-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="menu-content"]',
+    ),
+  ].filter(visible)
+  const dialogs = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].filter(visible)
+  const menus = [...document.querySelectorAll('[role="menu"], [role="listbox"]')].filter(visible)
+  /* A morphing panel can open a form without any dialog role. Its message
+     field is the thing the panel exists for, so measure that panel. */
+  const fields = [...document.querySelectorAll('textarea, input[type="text"], input:not([type])')]
+    .filter(visible)
+    .map((field) => {
+      /* The field's own well is a translucent tint; the first opaque ancestor
+         above it is the panel the form is drawn on. */
+      let panel = field.parentElement
+      for (let depth = 0; depth < 6 && panel; depth += 1) {
+        const r = panel.getBoundingClientRect()
+        const bg = parse(getComputedStyle(panel).backgroundColor)[3]
+        if (r.width > 160 && r.height > 100 && bg > 0.9) return panel
+        panel = panel.parentElement
+      }
+      return null
+    })
+    .filter(Boolean)
+  /* A dialog's inner listbox is not the painted surface; prefer the dialog. */
+  let surfaces = content.length ? content : dialogs.length ? dialogs : menus.length ? menus : fields
+  if (!surfaces.length) return null
+  /* Long catalogues keep other cards' (closed) popups mounted; only a surface
+     on screen is the one the card just opened. */
+  const onScreen = surfaces.filter((el) => {
+    const r = el.getBoundingClientRect()
+    /* A page-sized role="menu" (an app shell) is not a popup: require the
+       panel's own top edge to be on screen. */
+    return r.top > -8 && r.top < innerHeight && r.bottom > 0 && r.right > 0 && r.left < innerWidth
+  })
+  if (onScreen.length) surfaces = onScreen
+  let surface = surfaces[surfaces.length - 1]
+  /* Some panels animate their surface on an inner layer and keep the dialog
+     wrapper itself transparent, so read the layer that actually paints. */
+  const painted = (el) => {
+    const style = getComputedStyle(el)
+    const alpha = parse(style.backgroundColor)[3] * (Number(style.opacity) || 1)
+    return alpha >= 0.99
+  }
+  if (!painted(surface)) {
+    const box = surface.getBoundingClientRect()
+    const cover = [...surface.querySelectorAll('*')].find((child) => {
+      const r = child.getBoundingClientRect()
+      return (
+        r.width >= box.width * 0.9 &&
+        r.height >= box.height * 0.9 &&
+        Math.abs(r.top - box.top) < 2 &&
+        Math.abs(r.left - box.left) < 2 &&
+        painted(child)
+      )
+    })
+    if (cover) surface = cover
+  }
+  /* A listbox or menu body often sits inside the painted popover shell. */
+  if (!painted(surface)) {
+    let parent = surface.parentElement
+    for (let depth = 0; depth < 6 && parent && parent !== document.body; depth += 1) {
+      const r = parent.getBoundingClientRect()
+      if (r.width > 40 && r.height > 40 && painted(parent)) {
+        surface = parent
+        break
+      }
+      parent = parent.parentElement
+    }
+  }
+  /* A full-bleed viewer paints a scrim behind the dialog rather than around
+     it: the text sits on that layer, so that is what it is measured against. */
+  let scrim = null
+  if (!painted(surface)) {
+    const box = surface.getBoundingClientRect()
+    scrim = [...document.querySelectorAll('[class*="fixed"], [class*="absolute"]')].find((el) => {
+      if (el === surface || surface.contains(el)) return false
+      const r = el.getBoundingClientRect()
+      const alpha = parse(getComputedStyle(el).backgroundColor)[3]
+      return (
+        alpha >= 0.5 &&
+        r.width >= box.width * 0.98 &&
+        r.height >= box.height * 0.98 &&
+        r.top <= box.top + 1 &&
+        r.left <= box.left + 1
+      )
+    })
+    if (scrim && painted(scrim)) surface = scrim
+  }
+  const rect = surface.getBoundingClientRect()
+  const style = getComputedStyle(surface)
+  const findings = []
+  const lum = ([r, g, b]) => {
+    const f = (value) => {
+      const v = value / 255
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+    }
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+  }
+  const contrast = (a, b) => {
+    const [l1, l2] = [lum(a), lum(b)].sort((x, y) => y - x)
+    return (l1 + 0.05) / (l2 + 0.05)
+  }
+  /* The colour actually behind the text: the nearest ancestor that paints an
+     opaque background, ending at the page. */
+  const backdrop = (el) => {
+    let base = null
+    for (let node = el; node; node = node.parentElement) {
+      const [r, g, b, a] = parse(getComputedStyle(node).backgroundColor)
+      if (a >= 0.99) {
+        base = [r, g, b]
+        break
+      }
+    }
+    if (!base) {
+      const [r, g, b, a] = parse(getComputedStyle(document.body).backgroundColor)
+      base = a >= 0.99 ? [r, g, b] : [255, 255, 255]
+    }
+    /* Text inside a dialog over a dimming scrim sits on the scrim, not on the
+       page underneath it, so mix the two the way the browser draws them. */
+    if (scrim) {
+      const [r, g, b, a] = parse(getComputedStyle(scrim).backgroundColor)
+      if (a >= 0.5) return [0, 1, 2].map((i) => Math.round([r, g, b][i] * a + base[i] * (1 - a)))
+    }
+    return base
+  }
+
+  /* A dialog over a dimming scrim is not see-through: the two layers together
+     are what a reader sees, so judge their combined opacity. */
+  const ownAlpha = parse(style.backgroundColor)[3] * (Number(style.opacity) || 1)
+  const scrimAlpha = scrim ? parse(getComputedStyle(scrim).backgroundColor)[3] : 0
+  const opacity = 1 - (1 - ownAlpha) * (1 - scrimAlpha)
+  /* A dimming scrim at 85% or more is the standard way to put a full-bleed
+     viewer over a page: it reads as opaque, so it is not a see-through bug. */
+  const dimmed = scrimAlpha >= 0.85
+  if (opacity < 0.99 && !dimmed) {
+    findings.push(
+      `surface is ${Math.round(opacity * 100)}% opaque, so the block shows through it`,
+    )
+  }
+
+  const off = []
+  if (rect.left < -1) off.push(`${Math.round(-rect.left)}px past the left edge`)
+  if (rect.right > innerWidth + 1) off.push(`${Math.round(rect.right - innerWidth)}px past the right edge`)
+  if (rect.top < -1) off.push(`${Math.round(-rect.top)}px above the top`)
+  if (rect.bottom > innerHeight + 1) off.push(`${Math.round(rect.bottom - innerHeight)}px below the bottom`)
+  if (off.length) findings.push(`overlay runs ${off.join(', ')} of the screen`)
+
+  for (const node of surface.querySelectorAll('*')) {
+    const box = node.getBoundingClientRect()
+    if (!box.width || !box.height) continue
+    if (node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement) {
+      if (node.value && node.scrollWidth > node.clientWidth + 1) {
+        findings.push(`${node.tagName.toLowerCase()} cuts "${node.value.slice(0, 32)}" by ${node.scrollWidth - node.clientWidth}px`)
+      }
+      continue
+    }
+    const own = getComputedStyle(node)
+    if (own.display === 'none' || own.visibility === 'hidden' || node.clientWidth <= 1) continue
+    /* `sr-only` text is clipped on purpose; its padding can still leave a
+       wider client box than the clip suggests. */
+    if (own.clipPath && own.clipPath.includes('inset(50%)')) continue
+    const clipped = node.scrollWidth - node.clientWidth
+    if (clipped > 1 && own.textOverflow !== 'ellipsis' && !(own.webkitLineClamp && own.webkitLineClamp !== 'none') && !node.children.length) {
+      const text = Array.from(node.childNodes)
+        .filter((child) => child.nodeType === Node.TEXT_NODE)
+        .map((child) => child.textContent.trim())
+        .join(' ')
+      if (text) findings.push(`${node.tagName.toLowerCase()} cuts "${text.slice(0, 32)}" by ${clipped}px`)
+    }
+
+    if (node.children.length) continue
+    const text = Array.from(node.childNodes)
+      .filter((child) => child.nodeType === Node.TEXT_NODE)
+      .map((child) => child.textContent.trim())
+      .join(' ')
+    if (!text) continue
+    const ratio = contrast(parse(own.color), backdrop(node))
+    const size = Number.parseFloat(own.fontSize) || 16
+    const weight = Number(own.fontWeight) || 400
+    const large = size >= 24 || (size >= 18.66 && weight >= 700)
+    const minimum = large ? 3 : 4.5
+    if (ratio < minimum) {
+      findings.push(
+        `${node.tagName.toLowerCase()} text "${text.slice(0, 24)}" is ${ratio.toFixed(1)}:1 on its background`,
+      )
+    }
+  }
+
+  return {
+    rect: {
+      x: Math.round(rect.x),
+      y: Math.round(rect.y),
+      width: Math.round(rect.width),
+      height: Math.round(rect.height),
+    },
+    findings: findings.slice(0, 6),
+  }
+}
+
+/* Whether a popup is still on the page, read with the same rule as above. */
+function overlayIsOpen() {
+  return Boolean(
+    [...document.querySelectorAll(
+      '[data-slot="select-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]',
+    )].find((el) => {
+      const rect = el.getBoundingClientRect()
+      const style = getComputedStyle(el)
+      return rect.width > 1 && rect.height > 1 && style.display !== 'none' && style.visibility !== 'hidden'
+    }),
+  )
+}
+
+const chromiumPath = await findChromium()
+if (!chromiumPath) {
+  console.error(
+    'No Chromium found. Run `npx playwright install chromium` or set CHROME_PATH.',
+  )
+  process.exit(2)
+}
+
+const lab = await fetch(`${base}/lab`).catch(() => null)
+if (!lab?.ok) {
+  console.error(`The preview is not answering at ${base}/lab. Run \`npm run dev\` first.`)
+  process.exit(2)
+}
+
+const browser = await chromium.launch({
+  executablePath: chromiumPath,
+  headless: true,
+  args: ['--no-sandbox', '--disable-gpu'],
+})
+
+const slug = (text) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 40) || 'block'
+
+/* Resolve the bench's import specifier the way Vite does for this app. */
+const resolveImport = (spec) => {
+  const base = spec.startsWith('@/')
+    ? path.join(root, 'src', spec.slice(2))
+    : spec.startsWith('.')
+      ? path.resolve(root, 'src/app/studio', spec)
+      : null
+  if (!base) return null
+  for (const candidate of [base, `${base}.tsx`, `${base}.ts`, path.join(base, 'index.tsx')]) {
+    if (existsSync(candidate)) return path.resolve(candidate)
+  }
+  return path.resolve(base)
+}
+
+/* A preview is the installed file or it is not checked: every ITEMS source
+   must exist, be imported by the bench, and be reached by a bench case. */
+async function checkFidelity() {
+  const studio = await readFile(path.join(root, 'src/studio.ts'), 'utf8')
+  const bench = await readFile(path.join(root, 'src/app/studio/Block.tsx'), 'utf8')
+  const start = studio.indexOf('export const ITEMS')
+  const end = studio.indexOf('export const TOTALS')
+  const items = [...studio.slice(start, end).matchAll(/\bid:\s*'([^']+)'[\s\S]*?\bsource:\s*'([^']+)'/g)]
+    .map((match) => ({ id: match[1], source: match[2] }))
+  const imports = [...bench.matchAll(/import\s+(?:([A-Za-z0-9_$]+)|\{([^}]+)\})\s+from\s+'([^']+)'/g)]
+    .map((match) => ({
+      names: (match[1] ?? match[2] ?? '')
+        .split(',')
+        .map((name) => name.trim().split(/\s+as\s+/).pop())
+        .filter(Boolean),
+      file: resolveImport(match[3]),
+    }))
+  /* The import lines themselves must not count as a render. */
+  const rendered = bench.replace(/^import[^\n]*\n/gm, '')
+  const findings = []
+  for (const item of items) {
+    const file = path.resolve(root, item.source)
+    const text = await readFile(file, 'utf8').catch(() => null)
+    if (text === null) {
+      findings.push(`${item.id}: ${item.source} does not exist`)
+      continue
+    }
+    if (!text.trim()) findings.push(`${item.id}: ${item.source} is empty`)
+    const imported = imports.find((entry) => entry.file === file)
+    if (!imported) {
+      findings.push(`${item.id}: the preview does not import ${item.source}`)
+    } else if (!imported.names.some((name) => rendered.includes(name))) {
+      findings.push(`${item.id}: ${item.source} is imported but never rendered`)
+    }
+    if (!rendered.includes(`case '${item.id}'`)) {
+      findings.push(`${item.id}: no bench case, so the preview renders nothing`)
+    }
+  }
+
+  /* Some blocks cannot render from their file alone: the beUI sounds are audio
+     recipes, and the charts and data components need their own sample rows.
+     Those live in the demo registry (src/app/studio/sounds.tsx and demos-*),
+     which the bench renders; their ids are that registry's keys. */
+  const demoCovered = new Set()
+  for (const file of (await readdir(path.join(root, 'src/app/studio'))).filter(
+    (name) => name === 'sounds.tsx' || name.startsWith('demos-'),
+  )) {
+    const text = await readFile(path.join(root, 'src/app/studio', file), 'utf8').catch(() => '')
+    for (const match of text.matchAll(/^\s*['"]([a-z0-9-]+)['"]\s*:\s*\{?\s*/gm)) demoCovered.add(match[1])
+    for (const match of text.matchAll(/^\s*['"]([a-z0-9-]+)['"]\s*:\s*[A-Z]/gm)) demoCovered.add(match[1])
+  }
+  /* A curated bench case renders the block itself, with no lazy map entry. */
+  for (const match of bench.matchAll(/case '([a-z0-9-]+)'/g)) demoCovered.add(match[1])
+
+  /* Generated blocks render through a lazy map rather than a hand-written
+     bench case; the map must load the same file the item names. */
+  const generated = []
+  const modules = [
+    ['blocksso', 'InstalledBlock'],
+    ['beui', 'BeuiPreview'],
+    ['reactbits', 'ReactBitsPreview'],
+    ['bencho', 'BenchoPreview'],
+  ]
+  for (const [brand, previewName] of modules) {
+    const generatedText = await readFile(path.join(root, `src/studio/${brand}.tsx`), 'utf8').catch(() => '')
+    if (!generatedText) {
+      findings.push(`${brand}: src/studio/${brand}.tsx is missing`)
+      continue
+    }
+    /* Split on item boundaries: a single cross-item regex silently swallows
+       entries after any item whose fields are ordered differently. */
+    const entries = generatedText
+      .split(/\n  \{\n/)
+      .slice(1)
+      .map((block) => {
+        const id = block.match(/id: "([^"]+)"/)?.[1]
+        const source = block.match(/source: "([^"]*)"/)?.[1]
+        if (!id || source === undefined) return null
+        return { id, source, preview: /preview: true,/.test(block) }
+      })
+      .filter(Boolean)
+    const mapLoads = new Set(
+      [...generatedText.matchAll(/import\((['"])([^'"]+)\1\)/g)].map((match) =>
+        path.resolve(root, 'src/studio', match[2]).replace(/\.(tsx|ts|json)$/, '').replace(/\/index$/, ''),
+      ),
+    )
+    const wired = bench.includes(`from '../../studio/${brand}'`) && bench.includes(`<${previewName}`)
+    for (const item of entries) {
+      if (!item.source) {
+        /* Sound and other source-only assets carry no component file. */
+        if (item.preview) findings.push(`${item.id}: preview is enabled without a source file`)
+        continue
+      }
+      const file = path.resolve(root, item.source)
+      const text = await readFile(file, 'utf8').catch(() => null)
+      if (text === null) {
+        findings.push(`${item.id}: ${item.source} does not exist`)
+        continue
+      }
+      if (!text.trim()) findings.push(`${item.id}: ${item.source} is empty`)
+      if (item.preview && demoCovered.has(item.id)) continue
+      if (item.preview) {
+        const normalized = file.replace(/\.(tsx|ts|json)$/, '').replace(/\/index$/, '')
+        if (!wired || !mapLoads.has(normalized)) {
+          findings.push(`${item.id}: not loaded by the ${brand} preview map`)
+        }
+      }
+    }
+    generated.push(...entries)
+  }
+  const allItems = [...items, ...generated]
+  console.log(`\nFIDELITY`)
+  console.log(
+    `  ${allItems.length} items · ${allItems.length - new Set(findings.map((f) => f.split(':')[0])).size} source-true`,
+  )
+  for (const finding of findings) console.log(`  ${finding}`)
+  return findings
+}
+
+/* A select, a dialog or a command palette: the accessibility tree names the
+   popup, so every block that serves one is opened here. */
+const OVERLAY_TRIGGER = '[aria-haspopup], [role="combobox"]'
+
+const checkTheme = async (theme) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    /* The app follows this when no theme is stored, which is how the dark
+       run gets the same code path a dark-mode visitor gets. */
+    colorScheme: theme,
+  })
+  const page = await context.newPage()
+  /* A page with many shader blocks mounted is slow under software WebGL; a
+     sweep can raise this when the default 30s is not enough to reach a card. */
+  const actionTimeout = Number(process.env.GATE_TIMEOUT ?? 0)
+  if (actionTimeout > 0) page.setDefaultTimeout(actionTimeout)
+  const errors = []
+  let lastMeasured = 'startup'
+  page.on('pageerror', (error) => {
+    const where = error?.stack?.split('\n').find((line) => line.trim().startsWith('at '))?.trim() ?? 'no stack'
+    errors.push(`${theme} [${lastMeasured}]: ${String(error).slice(0, 150)} @ ${where}`)
+  })
+  page.on('console', (message) => {
+    if (message.type() !== 'error') return
+    const text = message.text()
+    /* A registry demo mounts an <img> with an empty src for one frame. React
+       warns about the transient attribute; nothing is left in the DOM and the
+       card still renders, so it is not a visual failure. */
+    if (text.includes('An empty string (""')) return
+    errors.push(`${theme} [${lastMeasured}]: ${text.slice(0, 150)}`)
+  })
+
+  const tap = async (locator) => {
+    /* Animated blocks never satisfy Playwright's stability wait; scroll the
+       element directly instead of waiting for its transforms to settle. */
+    await locator.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await page.waitForTimeout(120)
+    const box = await locator.boundingBox().catch(() => null)
+    /* A trigger inside a clipped preview frame can report no box at all; there
+       is nothing for a finger to land on, so leave it to the caller. */
+    if (!box) return false
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+    await page.waitForTimeout(250)
+    return true
+  }
+  const hold = async (locator) => {
+    /* The trigger can be replaced or unmounted between the visibility check
+       and the press (a demo that closes its own popup); a missing element is
+       simply nothing to hold. */
+    const ready = await locator
+      .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      .then(() => true)
+      .catch(() => false)
+    if (!ready) return false
+    await page.waitForTimeout(120)
+    const box = await locator.boundingBox().catch(() => null)
+    if (!box) return false
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 2
+    await page.touchscreen.tap(x, y)
+    /* touchscreen.tap cannot be held, so drive the long press through the
+       pointer events a finger produces. */
+    const pressed = await locator.evaluate(
+      (el, point) => {
+        /* A real pointer carries page coordinates too; a synthetic event that
+           leaves them off reports the client point as a page point, and a
+           menu that anchors to pageX/pageY lands far above the card. */
+        const page = { pageX: point.x + window.scrollX, pageY: point.y + window.scrollY }
+        const init = { bubbles: true, cancelable: true, clientX: point.x, clientY: point.y, ...page, pointerType: 'touch', pointerId: 1, isPrimary: true, buttons: 1 }
+        el.dispatchEvent(new PointerEvent('pointerdown', init))
+        window.__holdRelease = () =>
+          el.dispatchEvent(new PointerEvent('pointerup', { ...init, buttons: 0 }))
+      },
+      { x, y },
+    ).then(() => true).catch(() => false)
+    if (!pressed) return false
+    await page.waitForTimeout(800)
+    await page.evaluate(() => window.__holdRelease?.())
+    return true
+  }
+  const tab = (name) => page.getByRole('button', { name, exact: true }).first()
+  /* Catalogue cards only: a block can render its own <li> (the Timeline does),
+     and those are not previews to measure. */
+  const cards = () =>
+    brandFilter
+      ? page.locator(`[data-catalogue-item][data-brand="${brandFilter}"]`)
+      : page.locator('[data-catalogue-item]')
+  const rows = () => page.locator('main [data-studio-block]')
+
+  /* The app's sticky header and tab bar sit over the top of a card when
+     Playwright scrolls it into view; hide them only while a card is shot, so
+     the screenshot starts at the card's own top edge. */
+  const hideChrome = (hidden) =>
+    page.evaluate((on) => {
+      document.documentElement.classList.toggle('gate-shots', on)
+    }, hidden)
+
+  const closeOverlay = async () => {
+    await page.keyboard.press('Escape').catch(() => {})
+    await page.waitForTimeout(250)
+    if (!(await page.evaluate(overlayIsOpen))) return
+    /* A surface that ignores Escape still closes on a tap outside it. */
+    await page.mouse.click(4, 12).catch(() => {})
+    await page.waitForTimeout(300)
+    /* Radix keeps the portal until its exit animation ends; a trigger inside
+       it is not clickable during that window. Wait it out. */
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      if (!(await page.evaluate(overlayIsOpen))) return
+      await page.waitForTimeout(100)
+    }
+  }
+
+  const openOverlays = async (card, dir, prefix) => {
+    const triggers = card.locator(OVERLAY_TRIGGER)
+    const total = await triggers.count()
+    const overlays = []
+    for (let i = 0; i < total; i += 1) {
+      const trigger = triggers.nth(i)
+      if (!(await trigger.isVisible()) || !(await trigger.isEnabled())) continue
+      const kind =
+        (await trigger.getAttribute('aria-haspopup')) ??
+        (await trigger.getAttribute('role')) ??
+        'popup'
+      /* A demo can mount with its popup already open. Tapping the trigger then
+         closes it and measures a fading-out surface; measure what the card is
+         showing instead. */
+      const alreadyOpen = (await trigger.getAttribute('aria-expanded')) === 'true'
+      if (!alreadyOpen) await tap(trigger)
+      /* Long morphs are still scaling at 400ms; measure the settled surface. */
+      await page.waitForTimeout(700)
+      let overlay = await page.evaluate(measureOverlay)
+      /* A context menu opens on a long press, not a tap: hold the trigger for
+         a moment before calling it dead. */
+      /* A surface off the screen is a menu left behind by an earlier card, not
+         this trigger's panel. */
+      const onScreen = (found) => {
+        if (!found) return null
+        const r = found.rect
+        return r.y > -8 && r.y < 900 && r.x + r.width > 0 && r.x < 343 ? found : null
+      }
+      overlay = onScreen(overlay)
+      if (!overlay) {
+        /* The trigger can be replaced (or unmount) when its panel opens, so
+           only a trigger still in the document can take the long press. */
+        const attached = await trigger.evaluate((el) => el.isConnected).catch(() => false)
+        if (attached) await hold(trigger)
+        await page.waitForTimeout(700)
+        overlay = onScreen(await page.evaluate(measureOverlay))
+      }
+      if (!overlay) {
+        /* A context menu also opens on a right click, which is what a
+           long press stands in for on a phone. */
+        const box = await trigger.boundingBox().catch(() => null)
+        if (box) {
+          await trigger.evaluate((el, point) => {
+            el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: point.x, clientY: point.y, button: 2 }))
+          }, { x: box.x + box.width / 2, y: box.y + box.height / 2 })
+          await page.waitForTimeout(700)
+          overlay = onScreen(await page.evaluate(measureOverlay))
+        }
+      }
+      if (!overlay) {
+        overlays.push({ label: kind, shot: null, findings: [`${kind} trigger opened nothing`] })
+        await closeOverlay()
+        continue
+      }
+      const file = path.join(dir, `${prefix}-${kind}.png`)
+      /* The surface is portalled to the body, so the shot is the phone view
+         the block's card sits in, not just the card. */
+      await page.screenshot({ path: file })
+      overlays.push({ label: kind, shot: path.relative(root, file), findings: overlay.findings })
+      await closeOverlay()
+    }
+    return overlays
+  }
+
+  const report = async (surface, list, viewport, range) => {
+    const shots = viewport === 343 && !noShots
+    const dir = theme === 'light' ? path.join(outDir, surface) : path.join(outDir, theme, surface)
+    if (shots) await mkdir(dir, { recursive: true })
+    const found = []
+    const total = await list.count()
+    const { start, end } = range ?? rangeOf(total)
+    for (let i = start; i < end; i += 1) {
+      const card = list.nth(i)
+      /* GATE_TRACE names the card a stall is sitting on. */
+      if (process.env.GATE_TRACE) {
+        lastMeasured = `${surface} ${viewport} ${i} ${await card.getAttribute('data-studio-title')}`
+        console.log(`trace ${surface} ${theme} ${viewport} ${i} ${await card.getAttribute('data-studio-title')}`)
+      }
+      await card.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }))
+      /* The app header is sticky; leave room for it so the card's own top is
+         not hidden under it in the screenshot. */
+      await card.evaluate((el) => {
+        const rect = el.getBoundingClientRect()
+        window.scrollBy(0, rect.top - 132)
+      })
+      await page.waitForTimeout(200)
+      const row = await card.evaluate(measureCard)
+      if (row.skip) continue
+      if (only && !slug(row.title).includes(only)) continue
+      /* A generated block mounts lazily; measure it only after its component
+         has replaced the loading state. */
+      await card
+        .locator('[data-preview-pending]')
+        .first()
+        .waitFor({ state: 'detached', timeout: 6000 })
+        .catch(() => {})
+      if (await card.locator('[data-preview-pending]').count()) {
+        row.fidelity.push('preview did not finish mounting')
+      }
+      if (await card.locator('[data-preview-failed]').count()) {
+        row.fidelity.push('preview threw while mounting')
+      }
+      /* The frame width is set from a ResizeObserver, so give it two frames to
+         settle inside the stage before measuring; otherwise a block can be
+         measured while its frame is still the design width. */
+      await card.evaluate(async (el) => {
+        const stage = el.querySelector('[data-preview-stage]')
+        const frame = el.querySelector('[data-preview-frame]')
+        if (!stage || !frame) return
+        let last = -1
+        for (let i = 0; i < 60; i += 1) {
+          const width = frame.getBoundingClientRect().width
+          if (width <= stage.clientWidth + 1 && width === last) return
+          last = width
+          await new Promise((resolve) => requestAnimationFrame(() => resolve()))
+        }
+      })
+      const prefix = `${String(i + 1).padStart(2, '0')}-${slug(row.title)}`
+      let shot = null
+      let rightShot = null
+      let overlays = []
+      if (shots) {
+        const file = path.join(dir, `${prefix}.png`)
+        await hideChrome(true)
+        await card.screenshot({ path: file })
+        shot = path.relative(root, file)
+        /* A block wider than the card must be reachable: capture the far end
+           as well, so the shot proves nothing is hidden behind the card. */
+        const scrollable = await card.evaluate((el) =>
+          [...el.querySelectorAll('[data-preview-stage]')].some(
+            (stage) => stage.scrollWidth - stage.clientWidth > 1,
+          ),
+        )
+        if (scrollable) {
+          await card.evaluate((el) => {
+            for (const stage of el.querySelectorAll('[data-preview-stage]')) {
+              stage.scrollLeft = stage.scrollWidth
+            }
+          })
+          await page.waitForTimeout(200)
+          const rightFile = path.join(dir, `${prefix}-right.png`)
+          await card.screenshot({ path: rightFile })
+          rightShot = path.relative(root, rightFile)
+          await hideChrome(false)
+          await card.evaluate((el) => {
+            for (const stage of el.querySelectorAll('[data-preview-stage]')) stage.scrollLeft = 0
+          })
+        }
+        await hideChrome(false)
+      }
+      if (viewport === 343) overlays = await openOverlays(card, dir, prefix)
+      found.push({ ...row, viewport, overlays, shot, rightShot })
+    }
+    if (shots) {
+      console.log(`\n${surface.toUpperCase()} · ${theme.toUpperCase()} · ${viewport}px`)
+      console.table(
+        found.map(({ cuts, fidelity, overlays, shot, rightShot, ...rest }) => ({
+          ...rest,
+          cuts: cuts.length,
+          '1:1': fidelity.length ? 'no' : 'ok',
+          overlays: overlays.length,
+          shot,
+        })),
+      )
+    } else {
+      const bad = found.filter(
+        (row) => row.cuts.length || row.fidelity.length || row['empty below'] > 16,
+      ).length
+      console.log(
+        `${surface.toUpperCase()} · ${theme.toUpperCase()} · ${viewport}px · ${found.length} checked, ${bad} broken`,
+      )
+    }
+    for (const row of found) {
+      for (const cut of row.cuts) console.log(`  ${row.title}: ${cut}`)
+      for (const finding of row.fidelity) console.log(`  ${row.title}: ${finding}`)
+      if (row['empty below'] > 16) console.log(`  ${row.title}: ${row['empty below']}px empty below the block`)
+      for (const overlay of row.overlays) {
+        for (const finding of overlay.findings) {
+          console.log(`  ${row.title} · ${overlay.label}: ${finding}`)
+        }
+      }
+    }
+    return found
+  }
+
+  /* ?bench=1 opens the bench deck (src/app/studio/Editor.tsx). It is the
+     editor surface this gate measures; the product's editor is Ink Studio at
+     /studio, where blocks cannot be seeded one card at a time. */
+  await page.goto(`${base}/lab?bench=1`, { waitUntil: 'domcontentloaded' })
+  await page.addStyleTag({
+    content: '.gate-shots [data-gate-chrome]{visibility:hidden!important}',
+  })
+  await page.waitForTimeout(1800)
+  const applied = await page.evaluate(() => document.documentElement.dataset.theme)
+  if (applied !== theme) {
+    errors.push(`${theme}: the page applied ${applied || 'no theme'}, not ${theme}`)
+  }
+
+  /* Every card that has a preview to measure. Both surfaces must cover this
+     same set; a card with `data-no-preview` is source-only and is skipped. */
+  await tap(tab('Catalogue'))
+  await page.waitForTimeout(600)
+  const previewable = await page.evaluate(() =>
+    [...document.querySelectorAll('[data-catalogue-item]')]
+      .filter((card) => !card.querySelector('[data-no-preview]'))
+      .map((card) => card.getAttribute('data-studio-item'))
+      .filter(Boolean),
+  )
+
+  const results = []
+  /* Seed the editor with catalogue blocks, the way a visitor adds them. A
+     slice seeds only its own range, so the deck can be covered in runs that
+     each finish instead of one very long one. */
+  const seedEditor = async () => {
+    await page.setViewportSize({ width: 343, height: 844 })
+    await tab('Catalogue').evaluate((el) => el.click())
+    await page.waitForTimeout(300)
+    /* Count after the catalogue is on screen: the deck is empty until a card
+       is added, and the cards only exist on this tab. */
+    const range = rangeOf(await cards().count())
+    /* Seeding runs inside the page: a role query per card is slow once
+       hundreds of previews are mounted, and a DOM click does not need to be
+       unobstructed by the sticky header or a demo's backdrop. */
+    return page.evaluate(async ({ start, end }) => {
+      const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()))
+      const catalogueTab = () =>
+        [...document.querySelectorAll('button')].find((button) => button.textContent.trim() === 'Catalogue')
+      let added = 0
+      for (let i = start; i < end; i += 1) {
+        /* Adding switches to the Editor; come back for the next card. */
+        catalogueTab()?.click()
+        await frame()
+        const card = document.querySelectorAll('[data-catalogue-item]')[i]
+        const add = card
+          ? [...card.querySelectorAll('button')].find((button) => button.textContent.trim() === 'Add to editor')
+          : undefined
+        if (add) {
+          add.click()
+          added += 1
+        }
+        await frame()
+      }
+      return added
+    }, range)
+  }
+  if (!surfaceArg || surfaceArg === 'catalogue') {
+    await tap(tab('Catalogue'))
+    await page.waitForTimeout(500)
+    for (const viewport of WIDTHS) {
+      await page.setViewportSize({ width: viewport, height: 844 })
+      await page.waitForTimeout(350)
+      const found = await report('catalogue', cards(), viewport)
+      results.push(...found.map((row) => ({ ...row, surface: 'catalogue', theme })))
+    }
+  }
+  if (!surfaceArg || surfaceArg === 'editor') {
+    await page.setViewportSize({ width: 343, height: 844 })
+    const seeded = await seedEditor()
+    await tap(tab('Editor'))
+    await page.waitForTimeout(600)
+    /* The deck holds exactly the seeded blocks, in catalogue order, so its
+       rows start at zero even when the catalogue slice did not. */
+    const deckRange = { start: 0, end: await rows().count() }
+    if (!deckRange.end) {
+      errors.push(`${theme}: the editor did not seed (${seeded} cards added, 0 rows)`)
+    }
+    for (const viewport of WIDTHS) {
+      await page.setViewportSize({ width: viewport, height: 844 })
+      await page.waitForTimeout(350)
+      const found = await report('editor', rows(), viewport, deckRange)
+      results.push(...found.map((row) => ({ ...row, surface: 'editor', theme })))
+    }
+  }
+
+  /* A full run must measure every previewable card on each surface, not a
+     slice of them; sliced runs assert only what they were scoped to. */
+  if (!brandFilter && !offset && !limit && !only) {
+    const measured = { catalogue: new Set(), editor: new Set() }
+    for (const row of results) {
+      if (row.item && measured[row.surface]) measured[row.surface].add(row.item)
+    }
+    for (const id of previewable) {
+      if ((!surfaceArg || surfaceArg === 'catalogue') && !measured.catalogue.has(id)) {
+        errors.push(`${theme}: the catalogue never measured ${id}`)
+      }
+      if ((!surfaceArg || surfaceArg === 'editor') && !measured.editor.has(id)) {
+        errors.push(`${theme}: the editor never measured ${id}`)
+      }
+    }
+  }
+
+  if (process.env.GATE_COVERAGE) {
+    const sets = new Map()
+    for (const row of results) {
+      if (!row.item) continue
+      const key = `${row.surface} ${row.theme} ${row.viewport}`
+      if (!sets.has(key)) sets.set(key, new Set())
+      sets.get(key).add(row.item)
+    }
+    for (const [key, ids] of sets) {
+      console.log(`coverage ${key} ${ids.size} ${JSON.stringify([...ids].sort())}`)
+    }
+  }
+
+  await context.close()
+  return { results, errors }
+}
+
+try {
+  const fidelity = await checkFidelity()
+  const results = []
+  const errors = []
+  for (const theme of THEMES) {
+    const run = await checkTheme(theme)
+    results.push(...run.results)
+    errors.push(...run.errors)
+  }
+
+  const broken = results.filter(
+    (row) =>
+      row['empty below'] > 16 ||
+      row.cuts.length ||
+      row.fidelity.length ||
+      row.overlays.some((overlay) => overlay.findings.length),
+  )
+  const counts = THEMES.map((theme) => {
+    const list = results.filter((row) => row.theme === theme)
+    const bad = list.filter((row) => broken.includes(row))
+    return `${theme} ${list.length} checked, ${bad.length} broken`
+  }).join(' · ')
+  console.log(
+    `\n${results.length} card checks · ${broken.length} broken · ${counts}` +
+      `\n  screenshots in ${path.relative(root, outDir)}/`,
+  )
+  if (errors.length) console.log(`page errors: ${JSON.stringify(errors.slice(0, 5))}`)
+  if (fidelity.length) console.log(`fidelity: ${fidelity.length} finding(s), see above`)
+  process.exitCode = broken.length || errors.length || fidelity.length ? 1 : 0
+} finally {
+  await browser.close()
+}

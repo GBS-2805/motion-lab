@@ -1,0 +1,700 @@
+{
+  "635": {
+    "still": true,
+    "demo": "inspect",
+    "move": "The still as a document",
+    "why": "Two dense columns on one page: the value is the reading layout, not a transition between screens.",
+    "rebuild": [
+      "Print the page as two columns with 48px gutters at 853 × 763.",
+      "Mark one sentence in each column and compare them side by side.",
+      "Add no motion; the composition is the interaction."
+    ],
+    "try": "Read the page at 720px and then 320px: which line survives, which breaks?",
+    "watch": "A still can still be a source: keep the frame, not a broken loop."
+  },
+  "392548": {
+    "demo": "spring",
+    "move": "Onboarding hand-off",
+    "why": "The onboarding card slides away and the content scales up underneath, so the first screen hands over instead of cutting.",
+    "rebuild": [
+      "Hold the card over the first screen for one beat.",
+      "Translate the card up and scale it to 0.98 over 420ms ease-out.",
+      "Scale the content from 1.02 to 1 and let it take the focus."
+    ],
+    "try": "Play the hand-off twice: where should it stop being delightful?",
+    "watch": "Store that it was seen; never replay it on every render."
+  },
+  "925578": {
+    "demo": "count",
+    "move": "Quiet density",
+    "why": "In a dense panel only the active modulator moves, so the eye has one thing to watch and the rest stays as reference.",
+    "rebuild": [
+      "Build a grid of small graphs with one accent colour.",
+      "Animate a single graph with a slow LFO; freeze the others.",
+      "Highlight the active row on hover without moving it."
+    ],
+    "try": "Animate three graphs at once: when does the panel stop reading as a tool?",
+    "watch": "Do not animate every graph; density needs stillness."
+  },
+  "1650827": {
+    "demo": "count",
+    "move": "HUD cascade",
+    "why": "The bars fill one after another while the numbers tick, so the screen reports a system coming online rather than a static chart.",
+    "rebuild": [
+      "Lay out the bars with their tracks visible and the values at zero.",
+      "Scale each fill from the left with a 50ms stagger and ease-out.",
+      "Roll the numbers up on a short spring; hold the red block until the bars settle."
+    ],
+    "try": "Reverse the fill order: does the HUD still read as progress, or as a countdown?",
+    "watch": "Use tabular numbers; proportional digits shift the layout on every tick."
+  },
+  "1864795": {
+    "demo": "scroll",
+    "move": "Head-driven parallax",
+    "why": "The content shifts opposite the head's movement, with layers at different depths, so the screen gains a window.",
+    "rebuild": [
+      "Map device orientation to a 12px translation.",
+      "Give three layers different factors: 1, 0.6 and 0.3.",
+      "Damp the input so it settles when the head stops."
+    ],
+    "try": "Drive the same effect from scroll: does it still feel like a window?",
+    "watch": "The head is the clock; not every parallax needs a scroll."
+  },
+  "2657580": {
+    "demo": "scroll",
+    "move": "Map as a stage",
+    "why": "The camera zooms to a neighbourhood, the agents pop in, and the routes draw, so a map becomes a scene.",
+    "rebuild": [
+      "Animate the map camera to the neighbourhood.",
+      "Stagger the agent markers 40ms apart and scale them in.",
+      "Move the agents along paths; keep the tiles still."
+    ],
+    "try": "Animate the tiles instead of the camera: what becomes unreadable?",
+    "watch": "Do not animate the map tiles; move the camera and the markers."
+  },
+  "3325651": {
+    "still": true,
+    "demo": "inspect",
+    "move": "The still as a spec",
+    "why": "The source no longer moves: one frame of a CityTime feature phone is enough to read the layout, the type and the soft-key grid.",
+    "rebuild": [
+      "Trace the frame's grid: status bar, world map, four city clocks, soft keys.",
+      "Rebuild it as a static HTML mock at the frame's 730 × 1158 size.",
+      "Add no motion; decide which single element would have moved, and which was already still."
+    ],
+    "try": "Name the one element that should move and the one that must not: defend both from the frame.",
+    "watch": "A GIF that has stopped moving is a still; check the frame count before trusting a clip."
+  },
+  "3359637": {
+    "demo": "type",
+    "move": "Specimen that steps glyph by glyph",
+    "why": "The specimen swaps one large glyph per step while the measurement marks draw in, so you read the type's system instead of a slideshow.",
+    "rebuild": [
+      "Reserve the glyph's box so the page never reflows.",
+      "Crossfade and rise the next glyph over 240ms ease-out.",
+      "Draw the spacing and baseline ticks 80ms later, one after another."
+    ],
+    "try": "Let the ticks lead the glyph: which order teaches the measurement better?",
+    "watch": "Never animate two glyphs' layout; hold the box and move the ink."
+  },
+  "4631090": {
+    "demo": "construct",
+    "move": "Midpoint construction",
+    "why": "Each new vertex is the midpoint of two others, so the shape is built by a rule you can watch and repeat.",
+    "rebuild": [
+      "Place six points on a circle and draw the dashed guides.",
+      "Compute the midpoints and draw each new edge with stroke-dashoffset, 80ms apart.",
+      "Rotate the finished polygon once and stop."
+    ],
+    "try": "Run a second round of midpoints: how quickly does the shape become a hexagon?",
+    "watch": "Animate the dash, not the path points; moving points make the rule unreadable."
+  },
+  "5686324": {
+    "demo": "scroll",
+    "move": "Fisheye lens",
+    "why": "A cursor magnifies nearby dots and pushes the rest away, so the chart keeps its layout while the lens reveals detail.",
+    "rebuild": [
+      "Compute each dot's distance from the pointer.",
+      "Scale the nearby dots and translate them away from the lens centre.",
+      "Ease back on leave and keep the labels attached."
+    ],
+    "try": "Magnify without pushing: what does the lens lose?",
+    "watch": "Scale the dot and the label; never animate font size."
+  },
+  "5889649": {
+    "demo": "mask",
+    "move": "Grid under a moving window",
+    "why": "A red field travels over a text grid and reveals the words underneath, so the motion is a mask rather than a re-layout.",
+    "rebuild": [
+      "Set a grid of small white text on black.",
+      "Place a red rectangle above it with a clip or a blend mode.",
+      "Move the mask on the grid's columns, with a 60ms scale lag on the text."
+    ],
+    "try": "Let the mask stop on a word: does the pause make the grid legible?",
+    "watch": "Do not recolour glyphs one at a time; clip a single red layer."
+  },
+  "6102365": {
+    "demo": "drag",
+    "move": "Pull the excerpt",
+    "why": "A highlight can be dragged out of the document and pinned to the margin, so reading becomes a spatial act.",
+    "rebuild": [
+      "Cache the text rectangles for the visible page.",
+      "On drag, pull a highlight ghost out of the page under the finger.",
+      "Pin it to a margin zone with a spring and keep the page still."
+    ],
+    "try": "Let the excerpt snap back if the drop misses: is that forgiveness or friction?",
+    "watch": "Do not re-query the text on every move; use the cached rects."
+  },
+  "6826806": {
+    "demo": "type",
+    "move": "Digits that assemble",
+    "why": "Each minute builds its digits from type fragments that snap into the seven-segment frame, so the clock reads like a printing press.",
+    "rebuild": [
+      "Split the time into four digit groups of segments and shards.",
+      "On change, drop the shards into place with a 30ms per-digit stagger.",
+      "Keep the colon static and the time legible throughout."
+    ],
+    "try": "Change only the minutes: how few fragments can move before the digit is readable?",
+    "watch": "Do not animate all four digits; only the minute changed."
+  },
+  "8169019": {
+    "demo": "drag",
+    "move": "Drag with a preview",
+    "why": "The file follows the pointer as a scaled ghost, the target card lifts, and the card updates when the drop lands.",
+    "rebuild": [
+      "Capture the pointer and show a 0.8-scale ghost with a shadow.",
+      "Scale the drop zone to 1.02 and keep it still under the ghost.",
+      "On drop, swap the image and reset the ghost without a long fade."
+    ],
+    "try": "Delay the card update by 300ms: when does the drop feel disconnected?",
+    "watch": "The file should land at once; a slow fade makes the drop feel uncertain."
+  },
+  "8558873": {
+    "demo": "drag",
+    "move": "Brush trail",
+    "why": "Each pointer move flips a sequin, so the feedback is per-cell and immediate, with a small scatter like a real surface.",
+    "rebuild": [
+      "Lay out a dense grid of cells with two states.",
+      "Toggle the cell under the pointer on every enter, with no debounce.",
+      "Pop the cell to 1.04 and settle it back in 120ms."
+    ],
+    "try": "Drag slowly across three cells: can you feel each one?",
+    "watch": "Do not debounce the pointer; per-cell response is the point."
+  },
+  "10589433": {
+    "demo": "count",
+    "move": "Numbers that move",
+    "why": "A price ticks with a short colour flash while the row holds still, so the update is visible without moving the layout.",
+    "rebuild": [
+      "Update the number in place with tabular digits.",
+      "Flash the row's background green or red for 150ms.",
+      "Keep the row height and order stable."
+    ],
+    "try": "Slide the number instead: does the eye lose its place?",
+    "watch": "Do not move the row; flash the value and keep the grid."
+  },
+  "11812293": {
+    "demo": "enter",
+    "move": "Edge cards over a soft field",
+    "why": "Two small cards enter from the edges of a blurred image and settle, so the eye reads the cards before the field behind them.",
+    "rebuild": [
+      "Fill the frame with a softly blurred image and hold it perfectly still.",
+      "Place two small cards at opposite edges, 12px off-canvas.",
+      "Animate translateX and opacity with an 80ms stagger, then settle on a soft spring."
+    ],
+    "try": "Add a third card from the top: does the stagger still read as one gesture, or as three?",
+    "watch": "Do not animate the blur; a static blurred field keeps the compositor free."
+  },
+  "12526783": {
+    "demo": "press",
+    "move": "Gesture before touch",
+    "why": "The radar field reacts to a finger above the surface, so feedback starts before contact and the tap becomes a confirmation.",
+    "rebuild": [
+      "Track proximity to the surface.",
+      "Scale a ring or halo with distance, not with a tap.",
+      "Trigger the action on approach, then confirm on contact."
+    ],
+    "try": "Make the halo appear only on tap: what does the interaction lose?",
+    "watch": "Do not require a tap; the hover is the gesture."
+  },
+  "13955043": {
+    "demo": "spring",
+    "move": "Keyboard spring",
+    "why": "The keyboard rises with the home indicator and the content lifts by its height, so the screen changes without a jump.",
+    "rebuild": [
+      "Translate the keyboard up with a spring at damping 0.85.",
+      "Move the content by the keyboard's height and keep the caret visible.",
+      "Reverse on dismiss; never animate height."
+    ],
+    "try": "Use a linear 250ms slide: where does it feel mechanical?",
+    "watch": "Translate and let the safe area update; do not animate layout height."
+  },
+  "13960439": {
+    "demo": "enter",
+    "move": "Menu from a hairline",
+    "why": "A 1px rule draws down from a dot, then the items stagger in behind it, so the menu grows out of the page's own line.",
+    "rebuild": [
+      "Anchor a dot and a 1px rule at the menu's origin.",
+      "Scale the rule from zero to full height in 260ms ease-out.",
+      "Stagger the items 40ms apart, translating 8px and fading in."
+    ],
+    "try": "Close by reversing only the items: does the rule need to retract at all?",
+    "watch": "Animate scaleY, not height; height forces a layout on every frame."
+  },
+  "14592510": {
+    "demo": "scroll",
+    "move": "Scroll as a camera",
+    "why": "The scroll position drives the video's time and scale, so the page becomes a timeline and the user scrubs by moving.",
+    "rebuild": [
+      "Pin the video frame and map scrollY to currentTime.",
+      "Keep the video paused and wait until it can seek.",
+      "Add a caption that follows the same clock."
+    ],
+    "try": "Let the video play and scrub at once: which one wins?",
+    "watch": "Wait for the video to be seekable; never assume it can keep up."
+  },
+  "15063639": {
+    "demo": "drag",
+    "move": "Draw, constrain, repeat",
+    "why": "The drawing tool can also constrain: a line snaps to an angle or a length, and the constraint can be copied.",
+    "rebuild": [
+      "Draw a line on a canvas with a live preview.",
+      "While drawing, snap the angle to 15 degrees and show the length.",
+      "Apply the constraint to the next line without changing tools."
+    ],
+    "try": "Put every constraint behind a menu: how many drawings does it cost?",
+    "watch": "Avoid a mode switch for every constraint; use a modifier."
+  },
+  "16745294": {
+    "demo": "type",
+    "move": "Title-frame study",
+    "why": "The case study is a sequence of title frames, and the lesson is the cut between them, not a filter.",
+    "rebuild": [
+      "Capture six frames from the GFX sequence and lay them in a strip.",
+      "Mark what changes between frames: type, scale, crop, colour.",
+      "Rebuild one transition as a three-frame cut at 300 to 500ms."
+    ],
+    "try": "Replace the cut with a crossfade: what does the type lose?",
+    "watch": "Links rot; keep the captured frames beside the source."
+  },
+  "16749980": {
+    "demo": "drag",
+    "move": "Direct manipulation, no clock",
+    "why": "The hand is the timeline: the object follows the pointer and release carries the velocity, so no entrance animation is needed.",
+    "rebuild": [
+      "Map pointer position straight to the object's position.",
+      "On release, carry the pointer velocity and decay it with friction.",
+      "Add no keyframes; the input is the animation."
+    ],
+    "try": "Add a 200ms ease-out on grab: how much less direct does the tool feel?",
+    "watch": "Never delay a direct tool with an entrance; it makes the hand wait."
+  },
+  "16750096": {
+    "demo": "drag",
+    "move": "One finger, one object",
+    "why": "The interface is designed for a hand holding an object, not a cursor over a page, so every response is direct and local.",
+    "rebuild": [
+      "Pick one object and make it draggable with direct position mapping.",
+      "Add a physics release instead of a scroll hijack.",
+      "Remove every hover animation that competes with the hand."
+    ],
+    "try": "Add one tooltip while dragging: how much does the hand lose?",
+    "watch": "Never steal a gesture from the hand for chrome."
+  },
+  "16755121": {
+    "demo": "scroll",
+    "move": "Video as a surface",
+    "why": "A video plays behind a floating control panel; loop and opacity change at once, so the surface feels direct.",
+    "rebuild": [
+      "Place the video behind the canvas and keep it playing.",
+      "Float a panel with loop and opacity controls.",
+      "Animate the panel in 150ms; never restart the video."
+    ],
+    "try": "Pause the video whenever the panel opens: what does the editor lose?",
+    "watch": "Change opacity and loop without resetting the video's time."
+  },
+  "17262773": {
+    "demo": "split",
+    "move": "Grain as texture",
+    "why": "Film grain is a stable overlay on a moving image, so it adds texture without swimming or pulsing.",
+    "rebuild": [
+      "Generate a noise texture at the frame size.",
+      "Blend it at 8% over the video.",
+      "Keep it fixed to the frame, not the content."
+    ],
+    "try": "Animate the grain: when does it stop reading as film?",
+    "watch": "Do not move the grain with the content; stable texture."
+  },
+  "17414730": {
+    "demo": "type",
+    "move": "One signature movement",
+    "why": "A single hover or entrance carries the page's personality; everything else stays quiet so the signature reads.",
+    "rebuild": [
+      "Choose one link or card as the signature.",
+      "Give it a 1.02 scale and a spring on hover.",
+      "Remove every other hover animation on the page."
+    ],
+    "try": "Add the same spring to five elements: which one is the signature now?",
+    "watch": "One hero movement per view; the rest supports it."
+  },
+  "17414731": {
+    "demo": "split",
+    "move": "One experiment per screen",
+    "why": "The page is a lab: one interaction, tested, with a reset, rather than three effects competing.",
+    "rebuild": [
+      "Pick one effect and remove everything else.",
+      "Add a reset to the initial state.",
+      "Label what is being tested in one line."
+    ],
+    "try": "Stack three effects: which one can you still judge?",
+    "watch": "Do not decorate an experiment; isolate it."
+  },
+  "17678808": {
+    "demo": "knob",
+    "move": "Pick a word's colour",
+    "why": "The colour applies to the word immediately as the swatch is hovered, so the picker is a live preview.",
+    "rebuild": [
+      "Hover a swatch and set the word's colour with no transition.",
+      "Keep the swatch order and the text metrics fixed.",
+      "On pick, hold the colour and show the value."
+    ],
+    "try": "Animate the colour over 300ms: does the pick feel less certain?",
+    "watch": "Do not animate the colour change; the pick should be instant."
+  },
+  "17933708": {
+    "demo": "scroll",
+    "move": "Tilt as input",
+    "why": "The device's tilt becomes the camera, so the page responds without a scroll and the phone is the controller.",
+    "rebuild": [
+      "Request motion permission on iOS and provide a fallback.",
+      "Map beta and gamma to x and y; clamp and damp the values.",
+      "Move a camera or a layer, not the layout."
+    ],
+    "try": "Use the same tilt for a cursor: where does the metaphor break?",
+    "watch": "Never assume motion permission; ask and explain."
+  },
+  "18572046": {
+    "demo": "enter",
+    "move": "Network bloom",
+    "why": "Nodes appear outward from a centre and edges draw between them, so a graph grows like an organism instead of appearing fully formed.",
+    "rebuild": [
+      "Generate nodes and edges but keep the camera still.",
+      "Scale in the nodes 60ms apart from the centre outward, capped at eight.",
+      "Draw each edge with dashoffset once both of its nodes are visible."
+    ],
+    "try": "Add a node while the graph is still growing: does the bloom absorb it?",
+    "watch": "Do not animate a hundred nodes separately; group the stagger."
+  },
+  "18704410": {
+    "demo": "count",
+    "move": "E-ink feedback",
+    "why": "On e-ink the refresh is the transition: an inverted area for 80ms is more honest than a 300ms fade.",
+    "rebuild": [
+      "Design in black and white; avoid greys that flicker.",
+      "On change, invert only the changed area for 80ms.",
+      "Use a full refresh for screen changes and a partial one for values."
+    ],
+    "try": "Add a slide transition to an e-ink list: how much ghosting do you see?",
+    "watch": "Do not ease e-ink; the refresh is the feedback."
+  },
+  "18752836": {
+    "demo": "scroll",
+    "move": "Card surf",
+    "why": "The card expands from a row into a full screen with a shared element, so the back gesture can reverse exactly.",
+    "rebuild": [
+      "Use a matched geometry between the row and the detail.",
+      "Scale and translate the card while crossfading the content.",
+      "Make the dismiss interactive; keep one card, not two layouts."
+    ],
+    "try": "Give the detail a different layout: what breaks in the return?",
+    "watch": "One shared element, not a crossfade between two screens."
+  },
+  "18786728": {
+    "demo": "construct",
+    "move": "Generated beauty",
+    "why": "A parameter changes a generated field and the result responds immediately, so the feedback is causality, not easing.",
+    "rebuild": [
+      "Expose one parameter as a slider.",
+      "Generate the field from it on input.",
+      "Keep the output un-eased so the cause is visible."
+    ],
+    "try": "Ease the output over 400ms: does the system still feel responsive?",
+    "watch": "Do not hide the parameter; the causality is the point."
+  },
+  "19167895": {
+    "demo": "type",
+    "move": "Typewriter with a rhythm",
+    "why": "Characters arrive on a non-linear rhythm, so the text reads as typing rather than as a loading bar.",
+    "rebuild": [
+      "Render the full string invisibly to reserve the box.",
+      "Reveal characters one by one from a rhythm array: fast, fast, pause, slow.",
+      "Keep the caret on the last revealed character; snap it, never slide it."
+    ],
+    "try": "Read the same sentence with a metronome and then a human rhythm: which one do you finish?",
+    "watch": "Under reduced motion show the whole string; never leave the caret blinking alone."
+  },
+  "19232640": {
+    "demo": "drag",
+    "move": "Ink that computes",
+    "why": "A freehand stroke becomes a value or a constraint and the shape snaps into place, so the drawing is also the program.",
+    "rebuild": [
+      "Draw a stroke and keep the raw path visible.",
+      "On release, fit the stroke to a shape and snap it with a short spring.",
+      "Show the computed number beside the shape."
+    ],
+    "try": "Hide the raw stroke immediately: what does the user lose?",
+    "watch": "Do not disappear the stroke before the fit; the transformation is the lesson."
+  },
+  "19499324": {
+    "demo": "spring",
+    "move": "Collapse to a crumb",
+    "why": "The article title shrinks into a breadcrumb pill while a circular mask closes, so navigation is a continuation of the page.",
+    "rebuild": [
+      "Share one element between the title and the crumb.",
+      "Scale and translate it into the crumb's box.",
+      "Close a circular clip behind the title and crossfade the label."
+    ],
+    "try": "Remove the mask and leave the scale: does it still read as a collapse?",
+    "watch": "Animate transform and clip, not width."
+  },
+  "20343893": {
+    "demo": "count",
+    "move": "Inline metadata",
+    "why": "A tag appears inline with the journal text and settles without reflowing the paragraph, so the entry keeps its shape.",
+    "rebuild": [
+      "Reserve the tag's width in the line and render it inline.",
+      "Scale the pill from 0.9 to 1 with a spring on insert.",
+      "Keep the line height and the text's position fixed."
+    ],
+    "try": "Insert the tag at the start versus the end: which one moves the paragraph?",
+    "watch": "Never reflow the paragraph after the tag lands."
+  },
+  "20349261": {
+    "demo": "scroll",
+    "move": "HUD over the world",
+    "why": "The world moves and the HUD holds still, so the player reads the numbers without fighting the background.",
+    "rebuild": [
+      "Separate the world (video) and the HUD into two layers.",
+      "Keep the HUD fixed and give it a solid edge or a shadow.",
+      "Animate only the numbers and the state changes."
+    ],
+    "try": "Add a little camera shake to the HUD: when does it stop being readable?",
+    "watch": "Never animate the HUD with the world; the contrast is the point."
+  },
+  "22008671": {
+    "demo": "knob",
+    "move": "Virtual detents",
+    "why": "The knob's angle is quantised into detents and the LED ring answers at each tick, so the hand feels the steps before the eye sees them.",
+    "rebuild": [
+      "Rotate the knob with the drag and snap the angle to detents.",
+      "Spring toward the nearest detent, not toward the pointer.",
+      "Change the ring's colour on each step and keep the haptic in sync."
+    ],
+    "try": "Remove the detents and leave the ring: does the knob still feel stepped?",
+    "watch": "Do not smooth the snap away; the detent is the feedback."
+  },
+  "24175417": {
+    "demo": "count",
+    "move": "Live coding feedback",
+    "why": "The line that just evaluated flashes while the rest of the editor holds still, so the code's rhythm is the feedback.",
+    "rebuild": [
+      "Evaluate one line at a time.",
+      "Flash that line for 120ms and keep the caret where it is.",
+      "Leave the console and the rest of the editor still."
+    ],
+    "try": "Flash the whole editor on every beat: when does it become noise?",
+    "watch": "Animate the changed line only; the editor is not the show."
+  },
+  "24369591": {
+    "demo": "drag",
+    "move": "Click, drag, play",
+    "why": "The game is built by direct manipulation: drag the paddle, resize the ball, press play, and the result runs in the same place.",
+    "rebuild": [
+      "Build a scene with draggable handles for each object.",
+      "Add one play toggle that switches the handles off.",
+      "Run the simulation in place; no separate preview window."
+    ],
+    "try": "Keep the editor moving while playing: what becomes confusing?",
+    "watch": "Do not animate the editor while the user is dragging."
+  },
+  "24370903": {
+    "demo": "enter",
+    "move": "Spatial panels",
+    "why": "Panels sit in the room at a fixed depth and fade and scale in when the camera finds them, so the UI belongs to the space.",
+    "rebuild": [
+      "Anchor planes for the timers and the recipe.",
+      "Fade and scale each panel from 0.96 to 1 over 300ms when it is found.",
+      "Add a slight parallax with the camera; never move the panel itself."
+    ],
+    "try": "Pin one panel to the screen instead of the room: does it still feel spatial?",
+    "watch": "Move the camera, not the world position, every frame."
+  },
+  "25947179": {
+    "demo": "mask",
+    "move": "Shader overlay",
+    "why": "A shader layer reacts over a visualiser, so the audio has a surface without the base image becoming unreadable.",
+    "rebuild": [
+      "Render a full-screen shader over the visual.",
+      "Map the audio amplitude to the overlay's intensity.",
+      "Clamp the overlay below 20% opacity."
+    ],
+    "try": "Let the overlay take the whole frame: what disappears?",
+    "watch": "Keep the base readable; the overlay is a texture, not the subject."
+  },
+  "26514212": {
+    "demo": "spring",
+    "move": "Notifications land on a spring",
+    "why": "Each notification drops in from above and stacks, and the dark backdrop makes the glow the feedback.",
+    "rebuild": [
+      "Drop the notification from -120% with a spring and stack the older ones 8px down.",
+      "Dim the backdrop to 0.6 and keep the blur static.",
+      "Dismiss with the same spring in reverse."
+    ],
+    "try": "Add a fade to the drop: does the notification still feel like it landed?",
+    "watch": "Do not animate the blur; use a static overlay."
+  },
+  "27474049": {
+    "demo": "orbit",
+    "move": "Orbital periods",
+    "why": "Each body turns at its own period, so the chart never repeats and the eye keeps finding a new alignment.",
+    "rebuild": [
+      "Draw the zodiac ring and hold it fixed.",
+      "Give each body an angle equal to time divided by its own period.",
+      "Add one slow rotation to the whole system; keep the labels legible."
+    ],
+    "try": "Set two bodies to the same period: how long until the chart feels like a clock?",
+    "watch": "Never drive the whole system from one clock; the different periods are the motion."
+  },
+  "27838829": {
+    "demo": "split",
+    "move": "Code to image",
+    "why": "A code change updates the visual on the next frame, so the feedback is the delta, not a transition between screens.",
+    "rebuild": [
+      "Parse the code into the visual parameters.",
+      "Update the shader on the next frame and keep the canvas running.",
+      "Flash the changed line for 200ms as the only acknowledgement."
+    ],
+    "try": "Add a 500ms fade to every change: where does the instrument feel slow?",
+    "watch": "Batch keystrokes; never re-render the whole scene per character."
+  },
+  "27925966": {
+    "demo": "count",
+    "move": "Slow memory",
+    "why": "A photo drifts and zooms so slowly under a still title that the screen feels alive without asking for attention.",
+    "rebuild": [
+      "Scale the image from 1 to 1.06 over 20 seconds.",
+      "Add a 20px drift and loop it on a long, smooth curve.",
+      "Fade the edges and keep the title completely still."
+    ],
+    "try": "Speed the drift up four times: when does it become a slideshow?",
+    "watch": "Do not loop a fast Ken Burns; the memory should breathe."
+  },
+  "28037115": {
+    "demo": "inspect",
+    "move": "Paper code",
+    "why": "Code is printed like a document and marked with a highlighter, so selection behaves like a pen, not a text field.",
+    "rebuild": [
+      "Lay the code out as two columns on a page.",
+      "Draw a highlighter that follows the selection.",
+      "Keep the highlight static; no fade or pulse."
+    ],
+    "try": "Animate the highlight when it appears: does it still feel like ink?",
+    "watch": "Do not animate a mark; a highlight is a decision."
+  },
+  "29685090": {
+    "demo": "orbit",
+    "move": "Circular stagger",
+    "why": "The colour discs turn at different rates and settle at different times, so one wheel reads as many small decisions.",
+    "rebuild": [
+      "Place discs on a circle with sin and cos, each at its own radius.",
+      "Rotate the whole ring once, and each disc with a different duration and delay.",
+      "Settle the last disc with a small overshoot."
+    ],
+    "try": "Give every disc the same duration: how much of the wheel's character disappears?",
+    "watch": "Rotate the group and the discs; never animate their x/y layout."
+  },
+  "32043589": {
+    "demo": "deck",
+    "move": "Deck that snaps card by card",
+    "why": "The next photo rises and scales in as the stack moves one card, so the deck feels finite and physical rather than endless.",
+    "rebuild": [
+      "Stack six cards with 8px offsets and a slight scale falloff.",
+      "On scroll or swipe, translate the stack one card and scale the next from 0.92 to 1.",
+      "Snap to the card boundary and let a spring settle the overshoot."
+    ],
+    "try": "Stop mid-swipe: does the upcoming card already tell you it is next?",
+    "watch": "Cap the stack at six cards; a taller deck turns into a scrollbar."
+  },
+  "33395412": {
+    "demo": "orbit",
+    "move": "Parent to a null",
+    "why": "One null drives many layers, so the whole composition moves with offsets rather than with a keyframe on every layer.",
+    "rebuild": [
+      "Create a null and parent five layers to it.",
+      "Give each layer a delayed expression so the offsets cascade.",
+      "Move the null on a path; keep the layers' own keys untouched."
+    ],
+    "try": "Remove the delay: does the group read as one object or as five?",
+    "watch": "Do not key every layer; one driver keeps the motion coherent."
+  },
+  "34010360": {
+    "demo": "press",
+    "move": "Hand above the interface",
+    "why": "The hand's position becomes the pointer with a depth cue, so the interface answers in the air before a click.",
+    "rebuild": [
+      "Track a point above the surface.",
+      "Scale the cursor with distance and keep a visible depth ring.",
+      "Hover targets on proximity; confirm on a pinch."
+    ],
+    "try": "Remove the depth cue: can you still tell how far your hand is?",
+    "watch": "Hover only; an accidental click in the air is a broken promise."
+  },
+  "34692496": {
+    "demo": "spring",
+    "move": "Soft-body state change",
+    "why": "A glossy blob morphs between two shapes on a spring while its gradient shifts, so the state change reads as material, not a screen swap.",
+    "rebuild": [
+      "Build a metaball or an SDF blob from two or three control points.",
+      "Animate the control points between states with a spring at damping 0.8.",
+      "Shift the gradient with the same spring; keep the background calm."
+    ],
+    "try": "Freeze the gradient and move only the shape: does the blob still feel like one material?",
+    "watch": "Never animate the blur radius; move the geometry, not the filter."
+  },
+  "35582207": {
+    "demo": "spring",
+    "move": "Island states",
+    "why": "One pill morphs between compact, expanded and minimal states while the content fades inside it, so the states share a body.",
+    "rebuild": [
+      "Build one container with a mask for each state.",
+      "Spring the container between sizes and crossfade the content in 120ms.",
+      "Clip the content so the corners stay honest during the morph."
+    ],
+    "try": "Morph the size without a mask: where does the content spill?",
+    "watch": "Do not animate size and corner radius without clipping."
+  },
+  "35583544": {
+    "demo": "press",
+    "move": "Lift and blur",
+    "why": "Long-press lifts the card, blurs the world behind it, and the menu grows from the touch point, so the menu belongs to that card.",
+    "rebuild": [
+      "On long-press, scale the card to 0.97 and lift it above the backdrop.",
+      "Blur a static snapshot of the backdrop, not the live page.",
+      "Scale the menu from the touch point over 200ms; reverse on dismiss."
+    ],
+    "try": "Anchor the menu to the screen centre: does it still feel attached?",
+    "watch": "Blurring the live page every frame is expensive; use a snapshot."
+  },
+  "51216771": {
+    "demo": "drag",
+    "move": "Coordinates over layout",
+    "why": "The calendar reflows between dates by interpolating positions, so each item keeps its identity while the grid moves.",
+    "rebuild": [
+      "Compute each item's position for two dates, not a new layout.",
+      "Interpolate x, y and scale with a spring as the date scrubs.",
+      "Keep the images' crops fixed so they do not swim."
+    ],
+    "try": "Snap to the new layout instead: what do you lose between the dates?",
+    "watch": "Do not animate layout properties; position with transforms."
+  }
+}

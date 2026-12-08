@@ -1,0 +1,15 @@
+import { chromium } from 'playwright-core'
+const exe = `${process.env.HOME}/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell`
+const browser = await chromium.launch({ executablePath: exe, headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'] })
+const context = await browser.newContext({ viewport: { width: 343, height: 780 }, isMobile: true, hasTouch: true, colorScheme: 'dark' })
+const page = await context.newPage()
+page.on('crash', () => console.log('PAGE CRASHED'))
+page.on('pageerror', (e) => console.log('PAGEERROR', String(e).slice(0,150)))
+await page.goto('http://127.0.0.1:3000/lab', { waitUntil: 'domcontentloaded' })
+await page.waitForTimeout(2000)
+console.log('cards before', await page.locator('[data-catalogue-item]').count())
+await page.evaluate(() => { const b=[...document.querySelectorAll('button')].find((x)=>x.textContent.trim()==='Catalogue'); b.click() })
+await page.waitForTimeout(3000)
+console.log('cards after', await page.locator('[data-catalogue-item]').count())
+console.log('mem', JSON.stringify(await page.evaluate(() => performance.memory ? Math.round(performance.memory.usedJSHeapSize/1e6) : null)))
+await browser.close()

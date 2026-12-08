@@ -1,0 +1,10 @@
+import { chromium } from 'playwright-core'
+const browser = await chromium.launch({ executablePath: process.env.HOME + '/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell', args: ['--no-sandbox','--enable-unsafe-swiftshader'] })
+const page = await browser.newPage({ viewport: { width: 343, height: 844 } })
+await page.goto('http://127.0.0.1:3000/lab', { waitUntil: 'domcontentloaded' })
+await page.waitForTimeout(1200)
+await page.getByRole('button', { name: 'Catalogue', exact: true }).first().evaluate((el) => el.click())
+await page.waitForTimeout(1000)
+const ids = await page.evaluate(() => [...document.querySelectorAll('[data-catalogue-item]')].map((c) => c.getAttribute('data-studio-item')))
+console.log(JSON.stringify(ids.slice(360, 421)))
+await browser.close()

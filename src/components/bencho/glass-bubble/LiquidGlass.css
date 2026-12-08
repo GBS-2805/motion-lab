@@ -1,0 +1,23 @@
+/* ══ Liquid glass ══════════════════════════════════════════
+   lab/LiquidGlass.tsx. The photograph, the margin round it and
+   the glass are one WebGL canvas; the margin is painted in the
+   card's colour, so the canvas has no edge of its own. */
+.lqg {
+  position: relative;
+  display: grid;
+  place-items: center;}
+
+.lqg-canvas {
+  display: block;
+  /* The photograph and its margin fill the card, square at every width. */
+  width: 100%;
+  max-width: 620px;
+  aspect-ratio: 1;
+  height: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;}
+
+.lqg-canvas[data-over="true"] { cursor: grab; }
+
+.lqg-canvas[data-over="true"]:active { cursor: grabbing; }
