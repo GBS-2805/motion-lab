@@ -9,6 +9,9 @@
   --studio-ink: #13151A;
   --studio-muted: #64748B;
   --studio-accent: #EB631B;
+
+  /* Corner-wheel caption (ASSETS / TOOLS): readable on the pink goo. */
+  --wheel-caption: #3B1F4A;
 }
 
 html.dark {
@@ -17,6 +20,7 @@ html.dark {
   --studio-ink: #F4EFE6;
   --studio-muted: #71717A;
   --studio-accent: #EB631B;
+  --wheel-caption: #E3B4F5;
 }
 
 .font-mono-tabular {

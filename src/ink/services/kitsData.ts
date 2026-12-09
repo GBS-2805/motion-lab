@@ -655,6 +655,16 @@ export const ARTBOARD_PRESETS: Artboard[] = [
   { id: 'ab-banner', name: 'Banner 1500×500', x: 0, y: 0, width: 1500, height: 500, background: 'transparent' },
 ];
 
+/* Artboard presets, grouped by the device they stand for. The order here is
+   the order a person picks them: phone screens first, then tablet, desktop,
+   and the free canvas sizes. */
+export const ARTBOARD_GROUPS: { label: string; ids: string[] }[] = [
+  { label: 'Phone', ids: ['ab-first', 'ab-iphone', 'ab-flip7'] },
+  { label: 'Tablet', ids: ['ab-ipad'] },
+  { label: 'Desktop', ids: ['ab-desktop', 'ab-laptop'] },
+  { label: 'Canvas and print', ids: ['ab-square', 'ab-poster', 'ab-story', 'ab-feed', 'ab-a4', 'ab-banner'] },
+];
+
 export function createInitialScene(tokens: DesignTokens): SceneNode[] {
   return [
     {

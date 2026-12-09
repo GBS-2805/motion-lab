@@ -126,6 +126,8 @@ interface VectorCanvasProps {
   onCommitNodes: (nodes: SceneNode[], historyLabel?: string, baselineNodes?: SceneNode[]) => void;
   onLiveUpdateNodes: (nodes: SceneNode[]) => void;
   onAtomInfo?: (id: string, atoms: AtomInfo[]) => void;
+  /** Catalogue block pieces, collected from the block's own DOM. */
+  onLabAtoms?: (nodeId: string, atoms: import('../services/blockAtoms').BlockAtom[]) => void;
   onAtomPick?: (nodeId: string, atomId: string | null, atom: import('../services/blockAtoms').BlockAtom | null) => void;
   onNaturalSize?: (nodeId: string, natH: number) => void;
   onSourceEdit?: (nodeId: string, src: string) => void;
@@ -186,6 +188,7 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
   onCommitNodes,
   onLiveUpdateNodes,
   onAtomInfo,
+  onLabAtoms,
   onAtomPick,
   onNaturalSize,
   onSourceEdit,
@@ -2225,11 +2228,19 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
           {/* Artboard tags: Illustrator-style label chips hanging off each frame border */}
           {artboards.map((ab) => {
             const label = (ab.name.split(' ')[0] || 'AB').toUpperCase().slice(0, 6);
+            /* The tag hangs 26px above the frame, in screen pixels. At a low
+               zoom that lands under the fixed header and the artboard name is
+               cut by the back button and the presets pill. Push the tag down
+               until it clears the header; it never hides again. */
+            const tagScreenY =
+              canvasSize.h / 2 + viewport.panY + viewport.zoom * (ab.y - (artboard.y + artboard.height / 2)) - 26;
+            const HEADER_GUARD = 74;
+            const tagPush = tagScreenY < HEADER_GUARD ? Math.round(HEADER_GUARD - tagScreenY) : 0;
             const tagW = 16 + label.length * 6.2;
             const abActive = ab.id === activeArtboardId;
             const accentDot = WHEEL_ACCENTS[palette].dot;
             return (
-              <g key={`tag-${ab.id}`} transform={`translate(${ab.x}, ${ab.y}) scale(${1 / viewport.zoom})`}>
+              <g key={`tag-${ab.id}`} transform={`translate(${ab.x}, ${ab.y}) scale(${1 / viewport.zoom}) translate(0, ${tagPush})`}>
                 <g
                   id={`artboard-tag-${ab.id}`}
                   style={{ cursor: 'pointer' }}
@@ -2330,6 +2341,7 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
         onSelectIds={onSelectIds}
         onLiveUpdateNodes={onLiveUpdateNodes}
         onCommitNodes={onCommitNodes}
+        onAtoms={onLabAtoms}
       />
 
       {/* Real LandingKit items: bundled live previews mounted over the SVG scene */}

@@ -137,6 +137,8 @@ export interface SceneNode {
   labItem?: string;
   /* Bench tokens for that block: title, body, colours. */
   labStyle?: Partial<import('../lib/studio').BlockStyle>;
+  /* The whole block's own fill and border, painted over its card. */
+  labFrame?: { background?: string; borderWidth?: number; borderColor?: string };
   /* The block's own edited source (blocks.so / beUI source view). */
   srcSource?: string;
   iconId?: string;

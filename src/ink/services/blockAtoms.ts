@@ -35,6 +35,9 @@ export interface BlockAtom {
   fontSize: number;
   fontWeight: string;
   fontFamily: string;
+  /** Line height as a multiple of the font size; letter spacing in px. */
+  lineHeight?: number;
+  letterSpacing?: number;
   opacity: number;
   src?: string;
   /** True when the element's own background is a gradient or image (not flat). */
@@ -51,6 +54,8 @@ export interface AtomEdit {
    * on every collect (by area), so after a reload the same id can point at a
    * different piece. tag+original text pins the edit to the right element. */
   fp?: { tag: string; text: string; kind?: string };
+  /** CSS animation for this piece, written by the exporter as keyframes. */
+  motion?: import('./htmlExport').PieceMotion;
 }
 
 export type AtomEdits = Record<string, AtomEdit>;
@@ -64,12 +69,12 @@ const TEXTY = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'span', 'a', 'bu
  * is dropped, so buttons and headlines surface instead of their wrappers.
  */
 export function collectBlockAtoms(win: Window, root: Element, baseHref: string, natW: number, natH: number): BlockAtom[] {
-  // stale tags from earlier collects (partial layout, different roots) would
+  // Stale tags from earlier collects (partial layout, different roots) would
   // otherwise misdirect saved edits: strip them so every run tags fresh.
+  // Strip only inside this root: a same-document block (a catalogue block
+  // mounted inline) must not wipe the tags of the block next to it.
   try {
-    const doc = (root as Element).ownerDocument || (root as unknown as Document);
-    const scope = (doc && (doc as Document).body) || root;
-    scope.querySelectorAll('[data-ink-atom]').forEach((el) => el.removeAttribute('data-ink-atom'));
+    root.querySelectorAll('[data-ink-atom]').forEach((el) => el.removeAttribute('data-ink-atom'));
   } catch { /* ignore */ }
   const inlineKids = (el: Element) =>
     Array.prototype.every.call(el.children, (c: Element) => {
@@ -125,7 +130,41 @@ export function collectBlockAtoms(win: Window, root: Element, baseHref: string, 
   const kept: typeof cands = [];
   for (const c of cands) { if (c.el.tagName.toLowerCase() === 'button') kept.push(c); }
   const others = cands.filter((c) => c.el.tagName.toLowerCase() !== 'button');
-  others.sort((a, b) => b.r.width * b.r.height - a.r.width * a.r.height);
+  /* Smallest first: the label inside a card is the piece a person means to
+     edit. Largest first used to keep the wrapper and drop its labels, so a
+     text edit landed on a container holding two labels and the words merged. */
+  others.sort((a, b) => a.r.width * a.r.height - b.r.width * b.r.height);
+  const normT = (t: string | null) => (t || '').replace(/\s+/g, ' ').trim();
+  /* A button often holds its visible label twice: one text node of its own and
+     one span (the tab pill measures itself with the copy). Promote that inner
+     label to its own piece and demote the button to a box, so each tab label
+     is edited on its own instead of through a wrapper. */
+  const labelInside = (el: Element): Element | null => {
+    const all = normT(el.textContent);
+    if (!all) return null;
+    let found: Element | null = null;
+    let foundLen = 0;
+    el.querySelectorAll('*').forEach((d) => {
+      if (d.children.length) return;
+      const own = normT(d.textContent);
+      if (!own || own.length < 2) return;
+      if (!all.includes(own)) return;
+      if (own.length >= foundLen) {
+        found = d;
+        foundLen = own.length;
+      }
+    });
+    return found;
+  };
+  for (const k of [...kept]) {
+    const tag = k.el.tagName.toLowerCase();
+    if (tag !== 'button' && tag !== 'a') continue;
+    const lab = labelInside(k.el);
+    if (!lab) continue;
+    if (kept.some((o) => o.el === lab)) continue;
+    (k as { boxOnly?: boolean }).boxOnly = true;
+    kept.push({ el: lab, r: lab.getBoundingClientRect(), textRun: false });
+  }
   for (const c of others) {
     if (kept.some((k) => within(k.r, c.r))) continue; // contained by a kept button
     if (TEXTY.has(c.el.tagName.toLowerCase()) && kept.some((k) => within(c.r, k.r))) continue; // wraps a kept button
@@ -186,6 +225,8 @@ export function collectBlockAtoms(win: Window, root: Element, baseHref: string, 
     } else if (TEXTY.has(tag) || tag === 'svg' || c.textRun) {
       kind = 'text';
     }
+    /* The wrapper button of a promoted label is the pill, not the words. */
+    if ((c as { boxOnly?: boolean }).boxOnly) kind = 'box';
     const atom: BlockAtom = {
       id,
       x: Math.round(c.r.left), y: Math.round(c.r.top), w: Math.round(c.r.width), h: Math.round(c.r.height),
@@ -195,6 +236,12 @@ export function collectBlockAtoms(win: Window, root: Element, baseHref: string, 
       radius, stroke: strokeW > 0.5 ? cs.borderTopColor : 'transparent', strokeW,
       fontSize: parseFloat(cs.fontSize) || 12, fontWeight: cs.fontWeight,
       fontFamily: (cs.fontFamily.split(',')[0] || 'sans-serif').replace(/["']/g, ''),
+      lineHeight: (() => {
+        const lh = parseFloat(cs.lineHeight);
+        const fs = parseFloat(cs.fontSize) || 12;
+        return Number.isFinite(lh) ? Math.round((lh / fs) * 100) / 100 : 1.5;
+      })(),
+      letterSpacing: Number.isFinite(parseFloat(cs.letterSpacing)) ? parseFloat(cs.letterSpacing) : 0,
       opacity: parseFloat(cs.opacity) || 1,
       src,
     };
@@ -295,8 +342,9 @@ export function applyDirectEdits(root: Element, edits: AtomEdits | undefined, ic
       (el as HTMLImageElement).src = e.src;
     }
     if (e.text !== undefined) {
-      const first = el.children.length ? el.children[0] : null;
-      const target = first && first.tagName.toLowerCase() === 'span' && (first.textContent || '').trim() ? first : el;
+      /* Edit the piece itself. A promoted label piece is the span; the pill
+         that owns it is edited through its own piece. */
+      const target = el;
       const norm = (t: string | null) => (t || '').replace(/\s+/g, ' ').trim();
       if (norm(target.textContent) !== norm(e.text)) {
         // Swap only text nodes, never structure: the atom may wrap buttons,
@@ -306,10 +354,116 @@ export function applyDirectEdits(root: Element, edits: AtomEdits | undefined, ic
         let tn: Node | null;
         while ((tn = walker.nextNode())) { if ((tn.nodeValue || '').trim()) tns.push(tn as Text); }
         if (tns.length) {
-          tns[0].nodeValue = e.text;
-          tns.slice(1).forEach((t) => { t.nodeValue = ''; });
+          /* Pin the edit to the label it was made on, not to whichever text
+             node comes first: a wrapper with two labels must rename one and
+             leave the other alone. */
+          const want = norm(e.fp?.text ?? null);
+          const hit = want ? tns.find((t) => norm(t.nodeValue) === want) : undefined;
+          const chosen = hit || tns[0];
+          const oldValue = norm(chosen.nodeValue);
+          if (hit) {
+            /* A label can be drawn twice inside one control (a copy for the
+               sliding pill's width). Update every copy of THAT label, and
+               leave a neighbour with a different label alone. */
+            const nextText = e.text ?? '';
+            tns.forEach((t) => {
+              if (norm(t.nodeValue) === oldValue) t.nodeValue = nextText;
+            });
+          } else {
+            chosen.nodeValue = e.text;
+            tns.forEach((t) => {
+              if (t !== chosen && norm(t.nodeValue) === oldValue) t.nodeValue = '';
+            });
+          }
+          /* A tab draws its label twice: once in the button's own text and
+             once in the span the piece points at. Keep that copy in step, or
+             the visible tab keeps the old word. */
+          const owner = target.closest('button, a');
+          if (owner && owner !== target) {
+            const nextText = e.text ?? '';
+            Array.prototype.forEach.call(owner.childNodes, (n: Node) => {
+              if (n.nodeType === 3 && norm(n.nodeValue) === oldValue) n.nodeValue = nextText;
+            });
+          }
         } else if (!target.children.length) target.textContent = e.text;
       }
     }
   }
+}
+
+/** A stable address for one element inside the block: its tag and position at
+ *  every level. A text edit does not change it, so a piece keeps its id after
+ *  its label is rewritten. */
+export function domPath(root: Element, el: Element): string {
+  const parts: string[] = [];
+  let cur: Element | null = el;
+  while (cur && cur !== root) {
+    const parent: Element | null = cur.parentElement;
+    if (!parent) break;
+    const index = Array.prototype.indexOf.call(parent.children, cur) + 1;
+    parts.unshift(`${cur.tagName.toLowerCase()}:${index}`);
+    cur = parent;
+  }
+  return parts.join('>');
+}
+
+export interface PieceIdNode {
+  pieceIds?: Record<string, string>;
+  atomEdits?: AtomEdits;
+}
+
+/**
+ * Gives every piece a stable id (p1, p2, …) instead of the collect-order id
+ * (a0, a1, …). The map lives on the node, keyed by the element's path, with
+ * the collected text as a second chance. An edit made today still finds its
+ * piece after a reload. Pure DOM work, so the self-test can exercise it.
+ */
+export function assignPieceIds(
+  node: PieceIdNode,
+  atoms: BlockAtom[],
+  root: Element,
+): { atoms: BlockAtom[]; map: Record<string, string> } {
+  const norm = (t: string) => (t || '').replace(/\s+/g, ' ').trim();
+  const saved = node.pieceIds || {};
+  const edits = node.atomEdits || {};
+  const byEditText: Record<string, string> = {};
+  const byFpText: Record<string, string> = {};
+  for (const [pid, e] of Object.entries(edits)) {
+    if (e.text) byEditText[norm(e.text)] = pid;
+    if (e.fp?.text) byFpText[norm(e.fp.text)] = pid;
+  }
+  let seq = 0;
+  for (const v of Object.values(saved)) seq = Math.max(seq, Number.parseInt(String(v).replace(/\D+/g, ''), 10) || 0);
+  const used = new Set<string>();
+  const map: Record<string, string> = {};
+  /* A text edit changes the atom's text, so the exact text key stops matching.
+     Fold the edited and original text into the current one to keep the id. */
+  const loose = (text: string): string => {
+    for (const [pid, t] of Object.entries(byEditText)) {
+      if (!used.has(pid) && t && (text.includes(t) || t.includes(text))) return pid;
+    }
+    for (const [pid, t] of Object.entries(byFpText)) {
+      if (!used.has(pid) && t && (text.includes(t) || t.includes(text))) return pid;
+    }
+    return '';
+  };
+  const out = atoms.map((a) => {
+    if (a.id === 'bg') return a;
+    const el = root.querySelector(`[data-ink-atom="${a.id}"]`);
+    const text = norm(a.text);
+    const textKey = `${a.tag}|${a.kind}|${text}`;
+    const key = el ? domPath(root, el) || textKey : textKey;
+    let pid = saved[key] || saved[textKey] || byEditText[text] || byFpText[text] || loose(text) || '';
+    if (!pid || used.has(pid)) {
+      do {
+        seq += 1;
+        pid = `p${seq}`;
+      } while (used.has(pid));
+    }
+    used.add(pid);
+    map[key] = pid;
+    if (el) el.setAttribute('data-ink-atom', pid);
+    return { ...a, id: pid };
+  });
+  return { atoms: out, map };
 }

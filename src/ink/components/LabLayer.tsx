@@ -7,10 +7,12 @@
   that frame at the node's scene transform, the same camera transform BenchoLayer
   uses, so a block sits on the artboard next to vector nodes.
 */
-import { Suspense, useCallback, useLayoutEffect, useRef } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { StudioBlockView } from '../../app/studio/Block'
 import { styleFor, type StudioBlock } from '../../lib/studio'
 import { itemOf } from '../../studio'
+import { applyDirectEdits, assignPieceIds, collectBlockAtoms, remapEdits, type AtomEdits, type BlockAtom } from '../services/blockAtoms'
+import { motionEasing, pieceMotionKeyframes } from '../services/htmlExport'
 import type { Artboard, SceneNode } from '../types'
 
 interface LabLayerProps {
@@ -22,6 +24,8 @@ interface LabLayerProps {
   onSelectIds: (ids: string[]) => void
   onLiveUpdateNodes: (nodes: SceneNode[]) => void
   onCommitNodes: (nodes: SceneNode[], historyLabel?: string, baselineNodes?: SceneNode[]) => void
+  /** The block's editable pieces, reported after each collect. */
+  onAtoms?: (nodeId: string, atoms: BlockAtom[]) => void
 }
 
 export const LabLayer: React.FC<LabLayerProps> = ({
@@ -33,6 +37,7 @@ export const LabLayer: React.FC<LabLayerProps> = ({
   onSelectIds,
   onLiveUpdateNodes,
   onCommitNodes,
+  onAtoms,
 }) => {
   const labNodes = nodes.filter((n) => (n as { labItem?: string }).labItem)
   if (labNodes.length === 0) return null
@@ -59,6 +64,7 @@ export const LabLayer: React.FC<LabLayerProps> = ({
             onSelectIds={onSelectIds}
             onLiveUpdateNodes={onLiveUpdateNodes}
             onCommitNodes={onCommitNodes}
+            onAtoms={onAtoms}
           />
         ))}
       </div>
@@ -74,7 +80,8 @@ const LabMount: React.FC<{
   onSelectIds: (ids: string[]) => void
   onLiveUpdateNodes: (nodes: SceneNode[]) => void
   onCommitNodes: (nodes: SceneNode[], historyLabel?: string) => void
-}> = ({ node, nodes, selected, zoom, onSelectIds, onLiveUpdateNodes, onCommitNodes }) => {
+  onAtoms?: (nodeId: string, atoms: BlockAtom[]) => void
+}> = ({ node, nodes, selected, zoom, onSelectIds, onLiveUpdateNodes, onCommitNodes, onAtoms }) => {
   const itemId = (node as { labItem?: string }).labItem as string
   const item = itemOf(itemId)
   const host = useRef<HTMLDivElement | null>(null)
@@ -146,6 +153,122 @@ const LabMount: React.FC<{
       )
     }
   }, [move, node.id, onCommitNodes])
+
+  /* Pieces: the block is a live component in this same document, so the atom
+     engine reads its DOM directly. No iframe, no bridge. Piece ids are stable,
+     saved edits re-apply on every mount, and the inspector lists what is here. */
+  const lastMap = useRef<string>('')
+  /* One running animation per piece. A collect runs several times while the
+     block paints, so motion restarts only when the record changes. */
+  const anims = useRef<Map<string, Animation>>(new Map())
+  const motionSig = useRef<string>('')
+  /* The edit record is the only thing here that must re-collect: a drag
+     changes the node every frame and must not re-walk the block. */
+  const pieceEdits = (node as { atomEdits?: AtomEdits }).atomEdits
+  useEffect(() => {
+    const root = host.current
+    if (!root) return
+    let dead = false
+    const run = () => {
+      if (dead || !root.isConnected) return
+      if (!root.querySelector('*')) return
+      const cur = (nodesRef.current.find((n) => n.id === node.id) || node) as SceneNode & {
+        pieceIds?: Record<string, string>
+        atomEdits?: AtomEdits
+      }
+      const atoms = collectBlockAtoms(window, root, location.href, node.width, Math.max(8, node.height))
+      if (!atoms.length) return
+      const { atoms: pieces, map } = assignPieceIds(cur, atoms, root)
+      const remapped = remapEdits(cur.atomEdits, pieces)
+      for (const [id, e] of Object.entries(remapped.eff)) {
+        const el = root.querySelector<HTMLElement>(`[data-ink-atom="${id}"]`)
+        if (el && e.css) {
+          for (const [k, v] of Object.entries(e.css)) el.style.setProperty(k, v, 'important')
+        }
+      }
+      applyDirectEdits(root, remapped.eff)
+      /* Piece motion: the same keyframes the exporter writes as CSS. */
+      const sig = JSON.stringify(
+        Object.entries(remapped.eff)
+          .filter(([, e]) => e.motion)
+          .map(([id, e]) => [id, e.motion])
+      )
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const restart = sig !== motionSig.current
+      if (restart) {
+        for (const a of anims.current.values()) a.cancel()
+        anims.current.clear()
+        motionSig.current = sig
+      }
+      if (restart && !reduced) {
+        for (const [id, e] of Object.entries(remapped.eff)) {
+          if (!e.motion) continue
+          const el = root.querySelector<HTMLElement>(`[data-ink-atom="${id}"]`)
+          if (!el) continue
+          const m = e.motion
+          try {
+            const anim = el.animate(pieceMotionKeyframes(m), {
+              duration: Math.max(80, Math.min(4000, m.durationMs || 600)),
+              delay: Math.max(0, Math.min(4000, m.delayMs || 0)),
+              iterations: m.loop ? Infinity : 1,
+              easing: motionEasing(m),
+              fill: 'both',
+            })
+            anims.current.set(id, anim)
+          } catch {
+            /* older browsers: the piece keeps its rest look */
+          }
+        }
+      }
+      onAtoms?.(node.id, pieces)
+      const mapJson = JSON.stringify(map)
+      if (mapJson !== lastMap.current) {
+        lastMap.current = mapJson
+        if (JSON.stringify(cur.pieceIds || {}) !== mapJson) {
+          onLiveUpdateNodes(nodesRef.current.map((n) => (n.id === node.id ? { ...n, pieceIds: map } : n)))
+        }
+      }
+    }
+    /* Live components size themselves after mount, so measure a few times: a
+       single early read collects half a block. */
+    const timers = [80, 400, 1100, 2400].map((ms) => window.setTimeout(run, ms))
+    return () => {
+      dead = true
+      timers.forEach((t) => window.clearTimeout(t))
+    }
+  }, [node.id, node.width, node.height, pieceEdits, onAtoms, onLiveUpdateNodes])
+
+  useEffect(() => {
+    const running = anims.current
+    return () => {
+      for (const a of running.values()) a.cancel()
+      running.clear()
+    }
+  }, [])
+
+  /* The block's own fill and border, painted on the card the bench draws.
+     A live block mounts late, so retry for the first couple of seconds. */
+  const frame = node.labFrame
+  useEffect(() => {
+    const apply = () => {
+      const root = host.current?.firstElementChild as HTMLElement | null
+      if (!root) return false
+      root.style.removeProperty('background-color')
+      root.style.removeProperty('border-style')
+      root.style.removeProperty('border-width')
+      root.style.removeProperty('border-color')
+      if (frame?.background) root.style.setProperty('background-color', frame.background, 'important')
+      if (frame?.borderWidth && frame.borderWidth > 0) {
+        root.style.setProperty('border-style', 'solid', 'important')
+        root.style.setProperty('border-width', `${frame.borderWidth}px`, 'important')
+        root.style.setProperty('border-color', frame.borderColor || '#18181b', 'important')
+      }
+      return true
+    }
+    if (apply()) return
+    const timers = [120, 420, 1200, 2400].map((ms) => window.setTimeout(apply, ms))
+    return () => timers.forEach((t) => window.clearTimeout(t))
+  }, [frame?.background, frame?.borderWidth, frame?.borderColor])
 
   if (!item) return null
 

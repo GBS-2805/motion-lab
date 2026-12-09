@@ -31,7 +31,7 @@ export function usePath(): string {
   )
 }
 
-export type Route = { name: 'studio' } | { name: 'explore' } | { name: 'notfound' }
+export type Route = { name: 'studio' } | { name: 'explore' } | { name: 'selftest' } | { name: 'notfound' }
 
 /*
   The studio is the site: the root opens it. Explore is the lab — the intake,
@@ -42,5 +42,6 @@ export function matchRoute(path: string): Route {
   const p = path.replace(/\/+$/, '') || '/'
   if (p === '/' || p === '/studio') return { name: 'studio' }
   if (p === '/lab' || p === '/explore') return { name: 'explore' }
+  if (p === '/selftest') return { name: 'selftest' }
   return { name: 'notfound' }
 }

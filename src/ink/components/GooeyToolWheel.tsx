@@ -382,6 +382,11 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
   });
   const downSlotRef = useRef<{ idx: number; id: string } | null>(null);
   const handledByPointerRef = useRef<number>(0);
+  /* One tap must fire once. pointerup already runs the tap, and the browser
+     follows it with a click. A busy render (the Kits catalogue) can delay that
+     click past any time window, so remember the handled gesture and swallow
+     the next pointer-made click outright. */
+  const suppressClickRef = useRef(false);
   const heatLevelRef = useRef<number>(slots.some((s) => s.active) ? 1 : 0);
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -822,7 +827,12 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
         const el = btnRefs.current[i];
         const p = iconPositions[i];
         if (el && p.visible) {
-          el.style.transform = `translate3d(${(p.x - 22).toFixed(1)}px, ${(p.y - 22).toFixed(1)}px, 0)`;
+          /* Clamp the 44px hit box inside the wheel box: an orb near the bottom
+             edge used to lose part of its tap area to overflow: hidden. This
+             loop owns the transform, so the clamp lives here too. */
+          const bx = Math.min(Math.max(p.x, 22), Math.max(22, width - 22));
+          const by = Math.min(Math.max(p.y, 22), Math.max(22, height - 22));
+          el.style.transform = `translate3d(${(bx - 22).toFixed(1)}px, ${(by - 22).toFixed(1)}px, 0)`;
           el.style.setProperty('--orb-s', (p.scale || 1).toFixed(3));
         }
       }
@@ -1002,6 +1012,7 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
     movedRef.current = false;
     wasDraggedRef.current = false;
     pointerCapturedRef.current = false;
+    suppressClickRef.current = false;
     pointerDownXYRef.current = { x: e.clientX, y: e.clientY };
     downSlotRef.current = findTappedSlot(e.clientX, e.clientY);
     snapTargetOffsetRef.current = null;
@@ -1063,6 +1074,7 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
       const hit = findTappedSlot(e.clientX, e.clientY) || downSlotRef.current;
       if (hit) {
         handledByPointerRef.current = performance.now();
+        suppressClickRef.current = true;
         triggerSlotTap(hit.idx, hit.id, e.clientX, e.clientY);
       }
     }
@@ -1099,7 +1111,13 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
           }`}
           style={{ bottom: Math.round(128 * s) }}
         >
-          <span className="pointer-events-none text-[9px] font-mono-tabular font-semibold tracking-[0.2em] uppercase ${theme === 'dark' ? 'text-[#E3B4F5]/80' : 'text-[#3B1F4A]/75'}">
+          {/* The colour used to sit in a plain string, so the theme branch
+              never ran and the caption inherited a near-invisible ink. It now
+              reads one token that follows <html data-theme>. */}
+          <span
+            className="pointer-events-none text-[9px] font-mono-tabular font-semibold tracking-[0.2em] uppercase"
+            style={{ color: 'var(--wheel-caption, var(--color-ink-muted))', opacity: 0.85 }}
+          >
             {caption}
           </span>
         </div>
@@ -1129,18 +1147,24 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
             title={item.label}
             onClick={(e) => {
               e.stopPropagation();
-              // Pointer taps & double-taps are handled directly in handlePointerUp for reliable mobile touch response.
-              // Keep onClick as fallback for keyboard activation (Enter/Space) or assistive clicks.
-              if (performance.now() - handledByPointerRef.current < 500) return;
+              // Pointer taps are handled in handlePointerUp for reliable mobile
+              // touch response; this click is its ghost. `detail` is 0 for a
+              // keyboard activation, which has no pointerup, so only guard the
+              // pointer-made clicks here.
+              if (e.detail > 0) {
+                if (suppressClickRef.current) {
+                  suppressClickRef.current = false;
+                  return;
+                }
+                if (performance.now() - handledByPointerRef.current < 500) return;
+              }
               if (!movedRef.current) {
                 triggerSlotTap(idx, item.id, e.clientX || pos.x, e.clientY || pos.y);
               }
             }}
-            style={{
-              left: 0,
-              top: 0,
-              transform: `translate3d(${(pos.x - 22).toFixed(1)}px, ${(pos.y - 22).toFixed(1)}px, 0)`,
-            }}
+            /* Position only: the animation loop owns the transform and applies
+               the clamp that keeps the hit box inside the wheel. */
+            style={{ left: 0, top: 0 }}
             className={`pointer-events-auto touch-none absolute min-w-[44px] min-h-[44px] w-11 h-11 rounded-full flex items-center justify-center focus-ring will-change-transform ${
               item.active
                 ? 'text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]'

@@ -56,7 +56,9 @@ import { ensureCatalog, getCatalog, type IconGeom } from './services/blockIcons'
 import { GooeyToolWheel, WheelItem } from './components/GooeyToolWheel';
 import { WheelSettingsSheet } from './components/WheelSettingsSheet';
 import { exportPoster, exportPosterBlob, exportSvg } from './services/posterExport';
+import { blockCardElement, blockCssText, downloadBlockCss, downloadBlockHtml, downloadBlockPng, downloadBlockZip } from './services/htmlExport';
 import { TopBar } from './components/TopBar';
+import { downloadBoardFile, parseBoardEnvelope } from './services/boardFile';
 import { StudioSheet } from './components/StudioSheet';
 import { SourcePanel } from './components/SourcePanel';
 import { DsPanel, type DsEntry } from './components/DsPanel';
@@ -222,6 +224,11 @@ export const App: React.FC = () => {
   // Live aria-live announcement
   const [announcement, setAnnouncement] = useState<string>('');
   const [atomPick, setAtomPick] = useState<{ nodeId: string; atomId: string; atom: BlockAtom } | null>(null);
+  /* Pieces of the catalogue blocks, reported by LabLayer after each collect. */
+  const [labAtoms, setLabAtoms] = useState<Record<string, BlockAtom[]>>({});
+  const handleLabAtoms = useCallback((nodeId: string, atoms: BlockAtom[]) => {
+    setLabAtoms((prev) => ({ ...prev, [nodeId]: atoms }));
+  }, []);
   const [iconPaths, setIconPaths] = useState<Record<string, string>>({});
   useEffect(() => {
     let dead = false;
@@ -336,6 +343,10 @@ export const App: React.FC = () => {
   const undoStackRef = useRef<EditorSnapshot[]>([]);
   const redoStackRef = useRef<EditorSnapshot[]>([]);
   const [historyTick, setHistoryTick] = useState(0);
+  /* A slider fires many commits for one gesture. Puck groups them: the same
+     piece edited again inside the window keeps one history entry. */
+  const lastCommitKeyRef = useRef('');
+  const lastCommitAtRef = useRef(0);
 
   const snapshotCurrent = useCallback((): EditorSnapshot => ({
     nodes: JSON.parse(JSON.stringify(nodes)),
@@ -347,7 +358,7 @@ export const App: React.FC = () => {
   }), [nodes, selectedIds, artboard, artboards, activeArtboardId, tokens]);
 
   const commitNodes = useCallback(
-    (nextNodes: SceneNode[], label?: string, baselineNodes?: SceneNode[]) => {
+    (nextNodes: SceneNode[], label?: string, baselineNodes?: SceneNode[], coalesceKey?: string) => {
       const snap = snapshotCurrent();
       /* Gesture commits (drag/resize/rotate) arrive AFTER live updates already
          changed `nodes`, so snapshotCurrent() alone would snapshot the moved
@@ -356,11 +367,20 @@ export const App: React.FC = () => {
       if (baselineNodes) {
         snap.nodes = JSON.parse(JSON.stringify(baselineNodes));
       }
-      undoStackRef.current.push(snap);
-      if (undoStackRef.current.length > MAX_HISTORY) {
-        undoStackRef.current.shift();
+      const now = Date.now();
+      const merge = !!coalesceKey
+        && lastCommitKeyRef.current === coalesceKey
+        && now - lastCommitAtRef.current < 1200
+        && undoStackRef.current.length > 0;
+      lastCommitKeyRef.current = coalesceKey || '';
+      lastCommitAtRef.current = now;
+      if (!merge) {
+        undoStackRef.current.push(snap);
+        if (undoStackRef.current.length > MAX_HISTORY) {
+          undoStackRef.current.shift();
+        }
+        redoStackRef.current = [];
       }
-      redoStackRef.current = [];
       setNodes(nextNodes);
       setHistoryTick((t) => t + 1);
       if (label) announce(label);
@@ -371,6 +391,7 @@ export const App: React.FC = () => {
   const handleUndo = useCallback(() => {
     const prev = undoStackRef.current.pop();
     if (!prev) return;
+    lastCommitKeyRef.current = '';
     redoStackRef.current.push(snapshotCurrent());
     setNodes(prev.nodes);
     setSelectedIds(prev.selectedIds);
@@ -390,6 +411,7 @@ export const App: React.FC = () => {
   const handleRedo = useCallback(() => {
     const next = redoStackRef.current.pop();
     if (!next) return;
+    lastCommitKeyRef.current = '';
     undoStackRef.current.push(snapshotCurrent());
     setNodes(next.nodes);
     setSelectedIds(next.selectedIds);
@@ -833,6 +855,101 @@ export const App: React.FC = () => {
     [commitNodes]
   );
 
+  /* The block's own fill and border: one change per commit. */
+  const handleLabFrame = useCallback(
+    (nodeId: string, patch: { background?: string; borderWidth?: number; borderColor?: string }) => {
+      setNodes((prev) => {
+        const next = prev.map((n) =>
+          n.id === nodeId ? { ...n, labFrame: { ...(n.labFrame || {}), ...patch } } : n
+        );
+        const moved = next.find((n) => n.id === nodeId);
+        if (moved) queueMicrotask(() => commitNodes(next, `Framed ${moved.name}`, prev));
+        return next;
+      });
+    },
+    [commitNodes]
+  );
+
+  /* Writes the block's real files from the card on screen plus its record. */
+  const handleExportBlockHtml = useCallback(
+    (nodeId: string) => {
+      const node = nodesRef.current.find((n) => n.id === nodeId);
+      const card = blockCardElement(nodeId);
+      if (!node || !card) {
+        announce('Open the block on the canvas, then export');
+        return;
+      }
+      try {
+        announce(`Exported ${downloadBlockHtml(node, card, labAtoms[nodeId])}`);
+      } catch (e) {
+        announce(`Export failed: ${e instanceof Error ? e.message : 'unknown'}`);
+      }
+    },
+    [announce, labAtoms]
+  );
+
+  const handleExportBlockCss = useCallback(
+    (nodeId: string) => {
+      const node = nodesRef.current.find((n) => n.id === nodeId);
+      if (!node) return;
+      try {
+        announce(`Exported ${downloadBlockCss(node, labAtoms[nodeId])}`);
+      } catch (e) {
+        announce(`Export failed: ${e instanceof Error ? e.message : 'unknown'}`);
+      }
+    },
+    [announce, labAtoms]
+  );
+
+  /* Folder export: index.html, block.css, frame.html, manifest, assets. */
+  const handleExportBlockZip = useCallback(
+    async (nodeId: string) => {
+      const node = nodesRef.current.find((n) => n.id === nodeId);
+      const card = blockCardElement(nodeId);
+      if (!node || !card) {
+        announce('Open the block on the canvas, then export');
+        return;
+      }
+      try {
+        announce(`Exported ${await downloadBlockZip(node, card, labAtoms[nodeId])}`);
+      } catch (e) {
+        announce(`Export failed: ${e instanceof Error ? e.message : 'unknown'}`);
+      }
+    },
+    [announce, labAtoms]
+  );
+
+  /* PNG still of the block, drawn from the same markup and CSS. */
+  const handleExportBlockPng = useCallback(
+    async (nodeId: string) => {
+      const node = nodesRef.current.find((n) => n.id === nodeId);
+      const card = blockCardElement(nodeId);
+      if (!node || !card) {
+        announce('Open the block on the canvas, then export');
+        return;
+      }
+      try {
+        announce(`Exported ${await downloadBlockPng(node, card, labAtoms[nodeId])}`);
+      } catch (e) {
+        announce(`PNG export failed: ${e instanceof Error ? e.message : 'unknown'}`);
+      }
+    },
+    [announce, labAtoms]
+  );
+
+  const handleCopyBlockCss = useCallback(
+    (nodeId: string) => {
+      const node = nodesRef.current.find((n) => n.id === nodeId);
+      if (!node) return;
+      const text = blockCssText(node, labAtoms[nodeId]);
+      void navigator.clipboard
+        .writeText(text)
+        .then(() => announce('Block CSS copied'))
+        .catch(() => announce('Copy failed; export the CSS file instead'));
+    },
+    [announce, labAtoms]
+  );
+
   const handleNaturalSize = useCallback((nodeId: string, natH: number) => {
     setNodes((prev) => {
       const n = prev.find((q) => q.id === nodeId);
@@ -859,7 +976,7 @@ export const App: React.FC = () => {
     );
   }, [commitNodes]);
 
-  const handleAtomEdit = useCallback((nodeId: string, atomId: string, patch: { css?: Record<string, string>; text?: string; icon?: string; src?: string; fp?: { tag: string; text: string; kind?: string } }) => {
+  const handleAtomEdit = useCallback((nodeId: string, atomId: string, patch: { css?: Record<string, string>; text?: string; icon?: string; src?: string; motion?: import('./services/htmlExport').PieceMotion; fp?: { tag: string; text: string; kind?: string } }) => {
     const src = nodesRef.current.find((n) => n.id === nodeId);
     if (!src) return;
     // Source-rail nodes: icon swaps ride the node's iconOverrides (the harness
@@ -889,7 +1006,9 @@ export const App: React.FC = () => {
     const next: Record<string, unknown> = { ...cur, [atomId]: merged };
     commitNodes(
       nodesRef.current.map((n) => (n.id === nodeId ? { ...n, atomEdits: next } : n)),
-      'Edited block piece'
+      'Edited block piece',
+      undefined,
+      `atom:${nodeId}:${atomId}`
     );
     if (atomPick && atomPick.nodeId === nodeId) setAtomPick({ ...atomPick, atom: { ...atomPick.atom } });
   }, [commitNodes, atomPick]);
@@ -911,8 +1030,8 @@ export const App: React.FC = () => {
       return;
     }
     if (selectedIds.length === 1) {
-      const n = nodesRef.current.find((x) => x.id === selectedIds[0]) as (SceneNode & { bsId?: string; buId?: string }) | undefined;
-      if (n && (n.bsId || n.buId)) {
+      const n = nodesRef.current.find((x) => x.id === selectedIds[0]) as (SceneNode & { bsId?: string; buId?: string; lkSlug?: string }) | undefined;
+      if (n && (n.bsId || n.buId || n.lkSlug)) {
         setUngroupTick((t) => t + 1);
         announce('Ungrouping block into pieces');
       }
@@ -1498,6 +1617,70 @@ export const App: React.FC = () => {
   const [dsOpen, setDsOpen] = useState(false);
 
   const importImageRef = useRef<HTMLInputElement>(null);
+
+  /* Board file: the whole board as one JSON on disk. This is the backup path
+     while cloud sync is off, and the way to carry a board between devices. */
+  const boardFileRef = useRef<HTMLInputElement>(null);
+  const handleSaveBoardFile = useCallback(() => {
+    const cur = latestRef.current;
+    try {
+      const name = downloadBoardFile(
+        {
+          nodes: JSON.parse(JSON.stringify(cur.nodes)),
+          artboard: { ...cur.artboard },
+          artboards: JSON.parse(JSON.stringify(cur.artboards)),
+          tokens: { ...cur.tokens },
+          motion: { durationMs: cur.motion.durationMs, loop: cur.motion.loop, cutOnMotion: cur.motion.cutOnMotion },
+        },
+        cur.artboard.name || 'Board',
+      );
+      announce(`Saved ${name}`);
+    } catch (e) {
+      announce((e as Error)?.message || 'Could not save the board file');
+    }
+  }, [announce]);
+
+  /* Opens a board file as a NEW board, so a file can never overwrite the
+     board that is open. The file is checked before anything is written. */
+  const handleOpenBoardFile = useCallback(async (file: File) => {
+    try {
+      const parsed = parseBoardEnvelope(await file.text());
+      const id = `b${Date.now().toString(36)}${Math.floor(Math.random() * 46656).toString(36)}`;
+      const base = (parsed.board.artboard ?? {}) as Partial<Artboard>;
+      const wanted = (typeof base.name === 'string' && base.name.trim() ? base.name.trim() : parsed.name).slice(0, 60);
+      /* Never land two boards with one name: a copy gets a number. */
+      const taken = new Set(boardCloud.listBoards().map((b) => b.name));
+      let name = wanted;
+      for (let n = 2; taken.has(name) && n < 100; n += 1) name = `${wanted} ${n}`;
+      const list = parsed.board.artboards;
+      /* Rename the copy's own artboard too: the auto-save upserts the index
+         row from artboards[0].name, so a numbered name must live there or it
+         is overwritten on the next tick. */
+      const snapshot = {
+        ...parsed.board,
+        artboard: { ...(base as object), name },
+        ...(Array.isArray(list)
+          ? { artboards: list.map((a, i) => (i === 0 && a && typeof a === 'object' ? { ...(a as object), name } : a)) }
+          : {}),
+      };
+      boardCloud.save(id, snapshot);
+      boardCloud.upsertBoard({
+        id,
+        name,
+        createdAt: Date.now(),
+        savedAt: Date.now(),
+        w: typeof base.width === 'number' ? base.width : 1080,
+        h: typeof base.height === 'number' ? base.height : 1080,
+        boards: Array.isArray(list) ? list.length : 1,
+      });
+      setBoards(boardCloud.listBoards());
+      hydrateBoard(id);
+      setPhoneNav('canvas');
+      announce(`Opened ${name}`);
+    } catch (e) {
+      announce((e as Error)?.message || 'Could not open that file');
+    }
+  }, [announce, hydrateBoard]);
   const handleImportImagePick = useCallback((file: File) => {
     const reader = new FileReader();
     reader.onload = () => {
@@ -1609,6 +1792,8 @@ export const App: React.FC = () => {
         onExportSvg={() => { void exportSvg(artboard); }}
         onSave={handleSaveNow}
         onSaveAs={handleSaveAs}
+        onSaveFile={handleSaveBoardFile}
+        onOpenFile={() => boardFileRef.current?.click()}
         variant={isPhone ? 'phone' : 'desktop'}
         onBack={() => { setAnnouncement(''); setPhoneNav('boards'); }}
         boardTheme={theme}
@@ -1624,6 +1809,18 @@ export const App: React.FC = () => {
         onChange={(e) => {
           const f = e.target.files?.[0];
           if (f) handleImportImagePick(f);
+          e.target.value = '';
+        }}
+      />
+
+      <input
+        ref={boardFileRef}
+        type="file"
+        accept=".json,application/json"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) void handleOpenBoardFile(f);
           e.target.value = '';
         }}
       />
@@ -1671,6 +1868,7 @@ export const App: React.FC = () => {
           onCommitNodes={commitNodes}
           onLiveUpdateNodes={setNodes}
           onAtomPick={handleAtomPick}
+          onLabAtoms={handleLabAtoms}
           onSourceEdit={handleSourceEdit}
           ungroupTick={ungroupTick}
           onNaturalSize={handleNaturalSize}
@@ -1864,7 +2062,7 @@ export const App: React.FC = () => {
         const selNodes = nodes.filter((n) => selectedIds.includes(n.id));
         const selOneGroup = selNodes.length > 0 && selNodes.every((n) => n.groupId) && new Set(selNodes.map((n) => n.groupId)).size === 1;
         const canGroup = selNodes.length >= 2 && !selOneGroup;
-        const selBlockOne = selNodes.length === 1 && !!((selNodes[0] as { bsId?: string }).bsId || (selNodes[0] as { buId?: string }).buId);
+        const selBlockOne = selNodes.length === 1 && !!((selNodes[0] as { lkSlug?: string }).lkSlug || (selNodes[0] as { bsId?: string }).bsId || (selNodes[0] as { buId?: string }).buId);
         const canUngroup = selOneGroup || selBlockOne;
         const extraB = canGroup || canUngroup ? 1 : 0;
         const bh = 40 + (variantChip ? 46 : 0), bw = (variantChip ? 252 : 140) + extraB * 84;
@@ -2081,7 +2279,19 @@ export const App: React.FC = () => {
         onDropLab={handleDropLab}
         onLabLive={handleLabLive}
         onLabCommit={handleLabCommit}
+        onLabFrame={handleLabFrame}
+        onExportBlockHtml={handleExportBlockHtml}
+        onExportBlockCss={handleExportBlockCss}
+        onExportBlockZip={(nodeId) => void handleExportBlockZip(nodeId)}
+        onExportBlockPng={(nodeId) => void handleExportBlockPng(nodeId)}
+        onCopyBlockCss={handleCopyBlockCss}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+        canUndo={canUndo}
+        canRedo={canRedo}
         atomPick={atomPick}
+        labAtoms={labAtoms}
+        onPickAtom={handleAtomPick}
         onAtomEdit={handleAtomEdit}
         onOpenIconSearch={(nodeId, atomId, iconName) => setSwapTarget({ kind: 'atom', nodeId, atomId, iconName })}
         onClearAtom={() => setAtomPick(null)}

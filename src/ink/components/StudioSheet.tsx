@@ -60,12 +60,59 @@ import {
   SheetTab,
   ToolId,
 } from '../types';
-import { ARTBOARD_PRESETS, MOTION_ATOMS } from '../services/kitsData';
+import { ARTBOARD_GROUPS, ARTBOARD_PRESETS, MOTION_ATOMS } from '../services/kitsData';
+import { DEFAULT_SPRING, PIECE_MOTION_PRESETS, type PieceMotion } from '../services/htmlExport';
 import { BENCHO_BLOCKS, KIT_PURPOSES, kitPurposeOf, kitScreensOf, type KitPurpose, type KitScreen } from '../services/benchoKit';
 import { LabCatalogue } from './LabCatalogue';
 import { LabInspector } from './LabInspector';
 import type { BlockStyle } from '../../lib/studio';
 import type { BenchoCat } from '../services/benchoKit';
+
+/* Text pieces get a short list of stacks, not a font browser. "Block font"
+   keeps whatever the block already uses. */
+const PIECE_FONTS: { id: string; label: string; stack: string }[] = [
+  { id: 'sans', label: 'Sans', stack: "ui-sans-serif, system-ui, 'Google Sans', sans-serif" },
+  { id: 'serif', label: 'Serif', stack: "Georgia, 'Times New Roman', serif" },
+  { id: 'mono', label: 'Mono', stack: "ui-monospace, SFMono-Regular, Menlo, monospace" },
+];
+
+/* Artboard presets grouped by device, with the real size on every choice. */
+const ArtboardPresetGrid: React.FC<{ artboard: Artboard; onPick: (ab: Artboard) => void }> = ({ artboard, onPick }) => (
+  <div className="space-y-2.5">
+    {ARTBOARD_GROUPS.map((group) => {
+      const items = group.ids
+        .map((id) => ARTBOARD_PRESETS.find((p) => p.id === id))
+        .filter((p): p is Artboard => !!p);
+      if (!items.length) return null;
+      return (
+        <div key={group.label} className="space-y-1">
+          <div className="text-[9px] font-mono-tabular uppercase tracking-[0.16em] text-ink-muted">{group.label}</div>
+          <div className="grid grid-cols-2 gap-1.5">
+            {items.map((ab) => {
+              const active = artboard.width === ab.width && artboard.height === ab.height;
+              return (
+                <button
+                  key={ab.id}
+                  type="button"
+                  onClick={() => onPick(ab)}
+                  aria-label={`${ab.name} artboard`}
+                  className={`min-h-[40px] rounded-lg border px-2 py-1 text-left focus-ring ${
+                    active
+                      ? 'border-[var(--wheel-accent)] bg-[var(--wheel-accent)]/15'
+                      : 'border-line bg-surface-2 hover:border-line-strong'
+                  }`}
+                >
+                  <span className="block truncate text-[11px] font-semibold text-ink">{ab.name.replace(/\s+\d.*$/, '')}</span>
+                  <span className={`block font-mono-tabular text-[9px] ${active ? 'text-ink-2' : 'text-ink-muted'}`}>{ab.width}×{ab.height}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      );
+    })}
+  </div>
+);
 import { BenchoLivePreview } from './BenchoLivePreview';
 import {
   applyKineticPreset,
@@ -208,6 +255,17 @@ interface StudioSheetProps {
   onDropLab: (itemId: string) => void;
   onLabLive?: (nodeId: string, patch: Partial<BlockStyle>) => void;
   onLabCommit?: (nodeId: string, patch: Partial<BlockStyle>) => void;
+  onLabFrame?: (nodeId: string, patch: { background?: string; borderWidth?: number; borderColor?: string }) => void;
+  onExportBlockHtml?: (nodeId: string) => void;
+  onExportBlockCss?: (nodeId: string) => void;
+  onExportBlockZip?: (nodeId: string) => void;
+  onExportBlockPng?: (nodeId: string) => void;
+  onCopyBlockCss?: (nodeId: string) => void;
+  /** The same history the header undo uses, offered where a piece is edited. */
+  onUndo?: () => void;
+  onRedo?: () => void;
+  canUndo?: boolean;
+  canRedo?: boolean;
   onDropKit: (kitId: string) => void;
   onMotionChange: (patch: Partial<MotionState>) => void;
   onDuplicate?: () => void;
@@ -218,7 +276,10 @@ interface StudioSheetProps {
   onSwapBlockIcon?: (nodeId: string, iconName: string) => void;
   onOpenIconSearch?: (nodeId: string, atomId: string, iconName: string) => void;
   atomPick?: { nodeId: string; atomId: string; atom: BlockAtom } | null;
-  onAtomEdit?: (nodeId: string, atomId: string, patch: { css?: Record<string, string>; text?: string; icon?: string; src?: string; fp?: { tag: string; text: string; kind?: string } }) => void;
+  /** Pieces of each catalogue block, keyed by node id. */
+  labAtoms?: Record<string, BlockAtom[]>;
+  onPickAtom?: (nodeId: string, atomId: string, atom: BlockAtom) => void;
+  onAtomEdit?: (nodeId: string, atomId: string, patch: { css?: Record<string, string>; text?: string; icon?: string; src?: string; motion?: PieceMotion; fp?: { tag: string; text: string; kind?: string } }) => void;
   onClearAtom?: () => void;
   iconPaths?: Record<string, string>;
 }
@@ -349,9 +410,21 @@ export const StudioSheet: React.FC<StudioSheetProps> = ({
   onDropLab,
   onLabLive,
   onLabCommit,
+  onLabFrame,
+  onExportBlockHtml,
+  onExportBlockCss,
+  onExportBlockZip,
+  onExportBlockPng,
+  onCopyBlockCss,
+  onUndo,
+  onRedo,
+  canUndo,
+  canRedo,
   onSwapBlockIcon,
   onOpenIconSearch,
   atomPick,
+  labAtoms,
+  onPickAtom,
   onAtomEdit,
   onClearAtom,
   iconPaths,
@@ -706,6 +779,18 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
             </button>
           ))}
         </div>
+        {/* A dropped block lands as one card, which is hard to move. This sits in
+            the header, above every tab, so it is reachable without scrolling. */}
+        {onUngroupSelection && (selOneGroup || selOneBlock) && (
+          <button
+            type="button"
+            onClick={onUngroupSelection}
+            aria-label={selOneGroup ? 'Ungroup selection' : 'Separate block into pieces'}
+            className="min-h-[44px] px-3 rounded-xl bg-[var(--wheel-accent)] text-[#18181B] text-xs font-semibold whitespace-nowrap shrink-0 focus-ring"
+          >
+            {selOneGroup ? 'Ungroup' : 'Separate'}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => onChangeTab(null)}
@@ -736,14 +821,37 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
         {atomPick && activeTab === 'inspector' && (() => {
           const atom = atomPick.atom;
           const selNode = nodes.find((n) => n.id === atomPick.nodeId);
-          const saved = ((selNode as { atomEdits?: Record<string, Record<string, unknown>> })?.atomEdits || {})[atomPick.atomId] as { css?: Record<string, string>; text?: string; icon?: string; src?: string } | undefined;
+          const saved = ((selNode as { atomEdits?: Record<string, Record<string, unknown>> })?.atomEdits || {})[atomPick.atomId] as { css?: Record<string, string>; text?: string; icon?: string; src?: string; motion?: PieceMotion } | undefined;
+          const motion = saved?.motion;
+          const setMotion = (next: PieceMotion | undefined) => onAtomEdit?.(atomPick.nodeId, atomPick.atomId, { motion: next });
           const css = saved?.css || {};
           const setCss = (prop: string, value: string | undefined) => {
             const next = { ...css };
             if (value === undefined) delete next[prop]; else next[prop] = value;
             onAtomEdit?.(atomPick.nodeId, atomPick.atomId, { css: Object.keys(next).length ? next : undefined });
           };
-          const setText = (v: string) => onAtomEdit?.(atomPick.nodeId, atomPick.atomId, { text: v || undefined, fp: { tag: atom.tag, text: atom.text, kind: atom.kind } });
+          /* A container atom repeats its children's words ("TabsTabs"). The
+             editor and the fingerprint use one label, so the write lands on
+             one label instead of the whole wrapper. */
+          const cleanLabel = (t: string) => {
+            const s = (t || '').replace(/\s+/g, ' ').trim();
+            if (s.length >= 4 && s.length % 2 === 0 && s.slice(0, s.length / 2) === s.slice(s.length / 2)) {
+              return s.slice(0, s.length / 2);
+            }
+            return s;
+          };
+          const label = cleanLabel(atom.text);
+          const setText = (v: string) => onAtomEdit?.(atomPick.nodeId, atomPick.atomId, { text: v || undefined, fp: { tag: atom.tag, text: label, kind: atom.kind } });
+          /* Saved css wins over the block's own value, so the field shows what
+             is on screen even before the live block re-collects. */
+          const fontValue = PIECE_FONTS.find((f) => f.stack === css['font-family'])?.id ?? '';
+          const lhRaw = String(css['line-height'] ?? '');
+          const lhNum = parseFloat(lhRaw);
+          const lineHeightPct = Number.isFinite(lhNum)
+            ? Math.round(lhRaw.includes('%') ? lhNum : lhNum * 100)
+            : Math.round((atom.lineHeight ?? 1.5) * 100);
+          const spNum = parseFloat(String(css['letter-spacing'] ?? ''));
+          const spacingPx = Number.isFinite(spNum) ? spNum : (atom.letterSpacing ?? 0);
           const hexRow = (label: string, cur: string, onHex: (v: string) => void) => (
             <div className="flex items-center gap-2">
               <span className="w-16 text-[10px] font-mono-tabular uppercase tracking-wider text-ink-muted">{label}</span>
@@ -768,13 +876,20 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
             <section className="space-y-3 rounded-xl border border-line bg-surface-2 p-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-semibold text-ink-2">Block piece</h3>
-                <button type="button" onClick={() => onClearAtom?.()} className="rounded-full px-2 py-0.5 text-[10px] font-mono-tabular uppercase tracking-wider  hover:text-ink-2 text-ink-muted hover:text-ink">done</button>
+                <div className="flex items-center gap-1">
+                  {/* Puck-style history controls next to the fields they undo. */}
+                  <button type="button" onClick={onUndo} disabled={!canUndo} aria-label="Undo piece edit" className="min-h-[32px] rounded-md px-1.5 text-[10px] font-mono-tabular uppercase tracking-wider text-ink-muted hover:text-ink disabled:opacity-35">undo</button>
+                  <button type="button" onClick={onRedo} disabled={!canRedo} aria-label="Redo piece edit" className="min-h-[32px] rounded-md px-1.5 text-[10px] font-mono-tabular uppercase tracking-wider text-ink-muted hover:text-ink disabled:opacity-35">redo</button>
+                  <button type="button" onClick={() => onClearAtom?.()} className="rounded-full px-2 py-0.5 text-[10px] font-mono-tabular uppercase tracking-wider  hover:text-ink-2 text-ink-muted hover:text-ink">done</button>
+                </div>
               </div>
               <p className="truncate text-[11px] text-ink-muted">{atom.tag} · {atom.text || atom.kind}</p>
               {atom.kind === 'text' || atom.text ? (
                 <div className="flex items-center gap-2">
                   <span className="w-16 text-[10px] font-mono-tabular uppercase tracking-wider text-ink-muted">text</span>
-                  <input defaultValue={saved?.text ?? atom.text} onBlur={(e) => setText(e.target.value)} placeholder={atom.text} className="min-w-0 flex-1 rounded-md border   px-2 py-1 text-xs  border-line bg-surface text-ink" />
+                  {/* key: the field is uncontrolled, so a new piece must get a
+                      new input, or it keeps the label of the piece before it. */}
+                  <input key={atomPick.atomId} defaultValue={saved?.text ?? label} onBlur={(e) => setText(e.target.value)} placeholder={label} className="min-w-0 flex-1 rounded-md border   px-2 py-1 text-xs  border-line bg-surface text-ink" />
                 </div>
               ) : null}
               {atom.kind === 'text' || atom.text ? (
@@ -792,6 +907,95 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
                   ))}
                 </div>
               ) : null}
+              {atom.kind === 'text' || atom.text ? (
+                <div className="flex items-center gap-2">
+                  <span className="w-16 text-[10px] font-mono-tabular uppercase tracking-wider text-ink-muted">font</span>
+                  <select
+                    value={fontValue}
+                    onChange={(e) => setCss('font-family', PIECE_FONTS.find((f) => f.id === e.target.value)?.stack)}
+                    aria-label="Font family"
+                    className="min-w-0 flex-1 rounded-md border border-line bg-surface px-2 py-1 text-xs text-ink"
+                  >
+                    <option value="">Block font</option>
+                    {PIECE_FONTS.map((f) => (
+                      <option key={f.id} value={f.id}>{f.label}</option>
+                    ))}
+                  </select>
+                </div>
+              ) : null}
+              {atom.kind === 'text' || atom.text
+                ? rangeRow('line height', lineHeightPct, 80, 240, (v) => setCss('line-height', String(Math.round(v) / 100)), '%', 1)
+                : null}
+              {atom.kind === 'text' || atom.text ? (
+                <div className="flex items-center gap-2">
+                  <span className="w-16 text-[10px] font-mono-tabular uppercase tracking-wider text-ink-muted">tracking</span>
+                  <input
+                    key={`${atomPick.atomId}-tracking`}
+                    type="number"
+                    step={0.1}
+                    min={-2}
+                    max={10}
+                    defaultValue={Number(spacingPx.toFixed(2))}
+                    onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
+                    onBlur={(e) => {
+                      const n = parseFloat(e.target.value);
+                      if (!Number.isFinite(n)) return;
+                      const v = Math.max(-2, Math.min(10, Math.round(n * 100) / 100));
+                      setCss('letter-spacing', v === 0 ? undefined : `${v}px`);
+                    }}
+                    aria-label="Letter spacing"
+                    className="w-16 rounded-md border border-line bg-surface px-2 py-1 text-xs text-ink"
+                  />
+                  <span className="text-[10px] font-mono-tabular text-ink-muted">px</span>
+                </div>
+              ) : null}
+              {/* PIECE MOTION: the same presets the exporter turns into
+                  @keyframes. It plays on the canvas and in the exported file. */}
+              <div className="space-y-1.5 rounded-lg border border-line bg-surface p-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-mono-tabular uppercase tracking-wider text-ink-muted">motion</span>
+                  {motion ? (
+                    <button type="button" onClick={() => setMotion(undefined)} className="text-[10px] font-mono-tabular uppercase tracking-wider text-ink-muted hover:text-ink">clear</button>
+                  ) : null}
+                </div>
+                <select
+                  aria-label="Piece motion"
+                  value={motion?.preset ?? ''}
+                  onChange={(e) => {
+                    const preset = e.target.value as PieceMotion['preset'] | '';
+                    if (!preset) { setMotion(undefined); return; }
+                    setMotion({
+                      preset,
+                      durationMs: motion?.durationMs ?? 600,
+                      delayMs: motion?.delayMs ?? 0,
+                      loop: preset === 'spring' ? false : (motion?.loop ?? true),
+                      ...(preset === 'spring' ? { spring: motion?.spring ?? DEFAULT_SPRING } : {}),
+                    });
+                  }}
+                  className="w-full rounded-md border border-line bg-surface px-2 py-1 text-xs text-ink"
+                >
+                  <option value="">None</option>
+                  {PIECE_MOTION_PRESETS.map((p) => (
+                    <option key={p.id} value={p.id}>{p.label}</option>
+                  ))}
+                </select>
+                {motion ? (
+                  <>
+                    {motion.preset === 'spring' ? (
+                      <>
+                        {rangeRow('stiffness', motion.spring?.stiffness ?? DEFAULT_SPRING.stiffness, 40, 400, (v) => setMotion({ ...motion, spring: { ...DEFAULT_SPRING, ...motion.spring, stiffness: Math.round(v) } }))}
+                        {rangeRow('damping', motion.spring?.damping ?? DEFAULT_SPRING.damping, 4, 40, (v) => setMotion({ ...motion, spring: { ...DEFAULT_SPRING, ...motion.spring, damping: Math.round(v) } }))}
+                      </>
+                    ) : null}
+                    {rangeRow('duration', motion.durationMs, 200, 2400, (v) => setMotion({ ...motion, durationMs: Math.round(v) }), 'ms')}
+                    {rangeRow('delay', motion.delayMs, 0, 1200, (v) => setMotion({ ...motion, delayMs: Math.round(v) }), 'ms')}
+                    <label className="flex min-h-[32px] items-center gap-2 text-[11px] text-ink-2">
+                      <input type="checkbox" checked={!!motion.loop} onChange={(e) => setMotion({ ...motion, loop: e.target.checked })} className="accent-[#E3B4F5]" />
+                      Loop
+                    </label>
+                  </>
+                ) : null}
+              </div>
               {hexRow('text color', css.color || atom.color, (v) => setCss('color', v === atom.color ? undefined : v))}
               {!atom.gradient && hexRow('fill', css['background-color'] || atom.bg, (v) => setCss('background-color', v === atom.bg ? undefined : v))}
               {rangeRow('radius', parseFloat(String(css['border-radius'] ?? atom.radius)) || 0, 0, 48, (v) => setCss('border-radius', v ? v + 'px' : undefined), 'px')}
@@ -903,22 +1107,7 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
                   <h3 className="text-xs font-semibold font-mono-tabular uppercase tracking-wider text-ink-muted">
                     Artboard Frame
                   </h3>
-                  <div className="grid grid-cols-3 gap-2">
-                    {ARTBOARD_PRESETS.map((ab) => (
-                      <button
-                        key={ab.id}
-                        type="button"
-                        onClick={() => onChangeArtboard(ab)}
-                        className={`min-h-[44px] px-2 rounded-xl border text-xs font-medium focus-ring ${
-                          artboard.id === ab.id
-                            ? 'border-[var(--wheel-accent)] bg-[var(--wheel-accent)] text-[#18181B] font-semibold'
-                            : 'border-line text-ink-2'
-                        }`}
-                      >
-                        {ab.name.split(' ')[0]}
-                      </button>
-                    ))}
-                  </div>
+                  <ArtboardPresetGrid artboard={artboard} onPick={onChangeArtboard} />
                 </section>
 
                 <div className="py-4 px-3 text-center text-xs text-ink-muted border border-dashed border-line-strong rounded-xl">
@@ -1554,6 +1743,157 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
                   );
                 })()}
 
+
+                {/* MOTION LAB BLOCK PIECES: every editable element the block
+                    draws, collected from its own DOM. Tapping one opens the
+                    same piece editor the other blocks use. */}
+                {selectedNode.labItem ? (() => {
+                  /* Labels first, wrappers last: a person edits words far more
+                     often than the pill that holds them. */
+                  const rank = (k: string) => (k === 'text' ? 0 : k === 'icon' ? 1 : k === 'image' ? 2 : 3);
+                  const pieces = (labAtoms?.[selectedNode.id] || [])
+                    .filter((a) => a.id !== 'bg')
+                    .sort((a, b) => rank(a.kind) - rank(b.kind));
+                  /* A collected container repeats its children's words
+                     ("TabsTabs"). Show the label once. */
+                  const cleanLabel = (t: string) => {
+                    const s = t.replace(/\s+/g, ' ').trim();
+                    if (s.length >= 4 && s.length % 2 === 0 && s.slice(0, s.length / 2) === s.slice(s.length / 2)) {
+                      return s.slice(0, s.length / 2);
+                    }
+                    return s;
+                  };
+                  return (
+                    <section className="space-y-2 rounded-xl border border-line bg-surface p-3">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-xs font-semibold text-ink-muted">Pieces</h3>
+                        <span className="text-[11px] font-mono-tabular text-ink-muted">{pieces.length}</span>
+                      </div>
+                      {pieces.length === 0 ? (
+                        <p className="text-[11px] text-ink-muted">Waiting for the block to draw its parts…</p>
+                      ) : (
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {pieces.map((a) => {
+                            const active = atomPick?.nodeId === selectedNode.id && atomPick.atomId === a.id;
+                            const label = a.text ? cleanLabel(a.text).slice(0, 22) : a.kind === 'icon' ? 'Icon' : a.kind === 'image' ? 'Image' : a.tag;
+                            return (
+                              <button
+                                key={a.id}
+                                type="button"
+                                onClick={() => onPickAtom?.(selectedNode.id, a.id, a)}
+                                className={`min-h-[40px] rounded-lg border px-2 py-1.5 text-left focus-ring ${
+                                  active
+                                    ? 'border-[var(--wheel-accent)] bg-[var(--wheel-accent)]/15 text-ink'
+                                    : 'border-line bg-surface-2 text-ink-2 hover:border-line-strong'
+                                }`}
+                              >
+                                <span className="block text-[9px] font-mono-tabular uppercase tracking-wider text-ink-muted">{a.kind} · {a.id}</span>
+                                <span className="block truncate text-[11px] font-semibold">{label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </section>
+                  );
+                })() : null}
+
+                {/* MOTION LAB BLOCK FRAME: the whole block's own fill and
+                    border, drawn on the block's card. It lives on the node
+                    (`labFrame`), so the board saves it and the layer paints it
+                    again on every load. */}
+                {selectedNode.labItem ? (() => {
+                  const frame = selectedNode.labFrame || {};
+                  const bgAtom = (labAtoms?.[selectedNode.id] || []).find((a) => a.id === 'bg');
+                  /* The atom reports rgb(...), the field needs hex. A block with
+                     no saved frame shows the colour it already paints, so the
+                     swatch is a full-colour slider, not a blank box. */
+                  const toHex = (c: string | undefined): string => {
+                    const v = (c || '').trim();
+                    if (/^#[0-9a-fA-F]{6}$/.test(v)) return v.toLowerCase();
+                    const m = v.match(/^rgba?\(([^)]+)\)$/);
+                    if (!m) return '';
+                    const px = m[1].split(',').map((x) => Number.parseFloat(x.trim()));
+                    if (px.length < 3 || px.some((x) => !Number.isFinite(x))) return '';
+                    return '#' + px.slice(0, 3).map((x) => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
+                  };
+                  /* The card's own colour is the block token; the bg atom can
+                     land on an inner layer, so it is only the fallback. */
+                  const ownHex = toHex(selectedNode.labStyle?.bg) || toHex(bgAtom?.bg);
+                  const fill = toHex(frame.background) || ownHex || '#ffffff';
+                  const borderW = Math.max(0, Math.min(8, frame.borderWidth || 0));
+                  const borderC = frame.borderColor || '#18181b';
+                  const swatch = (label: string, value: string, onHex: (v: string) => void) => (
+                    <div className="flex items-center gap-2">
+                      <span className="w-16 text-[10px] font-mono-tabular uppercase tracking-wider text-ink-muted">{label}</span>
+                      <label className="relative h-7 w-7 shrink-0 overflow-hidden rounded-md border border-black/15" style={{ background: value }} title={value}>
+                        <input type="color" value={/^#[0-9a-fA-F]{6}$/.test(value) ? value : '#888888'} onChange={(e) => onHex(e.target.value)} aria-label={`${label} colour`} className="absolute inset-0 cursor-pointer opacity-0" />
+                      </label>
+                      <input defaultValue={/^#[0-9a-fA-F]{6}$/.test(value) ? value : ''} placeholder="hex" onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} onBlur={(e) => { const raw = e.target.value.trim().replace(/^#/, ''); const v = /^[0-9a-fA-F]{6}$/.test(raw) ? '#' + raw.toLowerCase() : ''; if (v && v !== value.toLowerCase()) onHex(v); }} className="min-w-0 flex-1 rounded-md border border-line bg-surface px-2 py-1 text-xs text-ink" />
+                    </div>
+                  );
+                  return (
+                    <section className="space-y-3 rounded-xl border border-line bg-surface p-3">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-xs font-semibold text-ink-muted">Block frame</h3>
+                        <button type="button" onClick={() => onLabFrame?.(selectedNode.id, { background: undefined, borderWidth: 0, borderColor: undefined })} className="rounded-full px-2 py-0.5 text-[10px] font-mono-tabular uppercase tracking-wider text-ink-muted hover:text-ink">reset</button>
+                      </div>
+                      {swatch('background', fill, (v) => onLabFrame?.(selectedNode.id, { background: ownHex && v.toLowerCase() === ownHex ? undefined : v }))}
+                      <div className="flex items-center gap-2">
+                        <span className="w-16 text-[10px] font-mono-tabular uppercase tracking-wider text-ink-muted">border</span>
+                        {/* A width alone draws nothing: the border also needs a
+                            style, so the two always travel together. */}
+                        <input type="range" min={0} max={8} step={1} value={borderW} onChange={(e) => onLabFrame?.(selectedNode.id, { borderWidth: Number(e.target.value) })} className="min-w-0 flex-1 accent-[#E3B4F5]" />
+                        <span className="w-10 text-right text-[10px] font-mono-tabular text-ink-muted">{borderW}px</span>
+                      </div>
+                      {borderW > 0 ? swatch('border colour', borderC, (v) => onLabFrame?.(selectedNode.id, { borderColor: v })) : null}
+                      {/* One file per tap: two downloads from one tap get
+                          dropped by the browser. */}
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onExportBlockHtml?.(selectedNode.id)}
+                          aria-label="Export HTML file"
+                          className="min-h-[40px] rounded-lg bg-[var(--wheel-accent)] text-[11px] font-semibold uppercase tracking-wider text-[#18181B] focus-ring"
+                        >
+                          HTML
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onExportBlockCss?.(selectedNode.id)}
+                          aria-label="Export CSS file"
+                          className="min-h-[40px] rounded-lg border border-line bg-surface-2 text-[11px] font-semibold uppercase tracking-wider text-ink-2 focus-ring"
+                        >
+                          CSS
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onExportBlockZip?.(selectedNode.id)}
+                          aria-label="Export block folder"
+                          className="min-h-[40px] rounded-lg border border-line bg-surface-2 text-[11px] font-semibold uppercase tracking-wider text-ink-2 focus-ring"
+                        >
+                          Folder
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onExportBlockPng?.(selectedNode.id)}
+                          aria-label="Export PNG still"
+                          className="min-h-[40px] rounded-lg border border-line bg-surface-2 text-[11px] font-semibold uppercase tracking-wider text-ink-2 focus-ring"
+                        >
+                          PNG
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onCopyBlockCss?.(selectedNode.id)}
+                        aria-label="Copy block CSS"
+                        className="min-h-[34px] w-full rounded-lg border border-dashed border-line-strong text-[10px] font-mono-tabular uppercase tracking-wider text-ink-muted hover:text-ink focus-ring"
+                      >
+                        Copy CSS
+                      </button>
+                    </section>
+                  );
+                })() : null}
 
                 {/* MOTION LAB BLOCK CONTENT: title, body, colours */}
                 {selectedNode.labItem ? (
@@ -2357,22 +2697,7 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
           <div className="space-y-4">
             <section className="space-y-2">
               <h3 className="text-xs font-semibold text-ink-muted">Artboard Frame</h3>
-              <div className="grid grid-cols-3 gap-2">
-                {ARTBOARD_PRESETS.map((ab) => (
-                  <button
-                    key={ab.id}
-                    type="button"
-                    onClick={() => onChangeArtboard(ab)}
-                    className={`min-h-[44px] px-2 rounded-xl border text-xs font-medium focus-ring ${
-                      artboard.id === ab.id
-                        ? 'border-[var(--wheel-accent)] bg-[var(--wheel-accent)] text-[#18181B] font-semibold'
-                        : 'border-line text-ink-2'
-                    }`}
-                  >
-                    {ab.name.split(' ')[0]}
-                  </button>
-                ))}
-              </div>
+              <ArtboardPresetGrid artboard={artboard} onPick={onChangeArtboard} />
             </section>
 
             <section className="space-y-2">

@@ -110,6 +110,23 @@ export function LabPage() {
 
   /* Set once the workshop has a list entry pushed under it (see below). */
   const guarded = useRef(false)
+  /* The tab rail scrolls on a phone. Keep the active tab in view, so a
+     switch never leaves half a label cut at the rail's edge. */
+  const tabRail = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const rail = tabRail.current
+    if (!rail) return
+    const btn = rail.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!btn) return
+    const left = btn.offsetLeft
+    const right = left + btn.offsetWidth
+    const pad = 8
+    if (left - pad < rail.scrollLeft) rail.scrollTo({ left: Math.max(0, left - pad), behavior: 'smooth' })
+    else if (right + pad > rail.scrollLeft + rail.clientWidth) {
+      rail.scrollTo({ left: right + pad - rail.clientWidth, behavior: 'smooth' })
+    }
+  }, [view])
 
   const picks = lane === 'all' ? PICKS : PICKS.filter((p) => p.lane === lane)
   const active = PICKS.find((p) => p.id === openId) ?? null
@@ -381,8 +398,11 @@ export function LabPage() {
           </div>
         </section>
 
-        <div data-gate-chrome className="sticky top-14 z-20 mt-8 flex items-end justify-between gap-4 border-b border-line bg-canvas/95 backdrop-blur">
-          <div role="group" aria-label="Channel views" className="no-scrollbar -mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1">
+        {/* The bar tiles under the 57px site header: top-14 (56px) left a 1px
+            seam the page showed through. The fill is opaque, so a scrolled
+            card never tints the labels. */}
+        <div data-gate-chrome className="sticky top-[57px] z-20 mt-8 flex items-end justify-between gap-4 border-b border-line bg-canvas">
+          <div ref={tabRail} role="group" aria-label="Channel views" className="no-scrollbar -mx-1 flex min-w-0 flex-1 gap-0.5 overflow-x-auto px-1 sm:gap-1">
             {(
               [
                 ['collection', `Collection`],
@@ -414,7 +434,7 @@ export function LabPage() {
                     }
                   : {})}
                 className={cx(
-                  '-mb-px flex min-h-11 items-center gap-1.5 whitespace-nowrap border-b-2 px-1.5 text-[13px] font-medium transition-colors sm:gap-2 sm:px-2.5 sm:text-[14px]',
+                  '-mb-px flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap border-b-2 px-1 text-[12.5px] font-medium transition-colors sm:gap-2 sm:px-2.5 sm:text-[14px]',
                   view === id
                     ? 'border-ink text-ink'
                     : 'border-transparent text-ink-muted hover:border-line-strong hover:text-ink-2',

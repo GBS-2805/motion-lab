@@ -111,8 +111,35 @@ function isDark(style: BlockStyle) {
   return (r * 299 + g * 587 + b * 114) / 1000 < 128
 }
 
+function relativeLum(hex: string): number | null {
+  const h = hex.replace('#', '')
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return null
+  const n = Number.parseInt(full, 16)
+  const channel = (v: number) => {
+    const s = v / 255
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+  }
+  return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255)
+}
+
+/* Text on an accent fill. This used the page background, so a pale accent (a
+   pastel tab pill, a soft button) got a near-white label at about 1.1:1. Keep
+   the background while it reads; otherwise use the ink. */
+function onFill(fill: string, ink: string, bg: string): string {
+  const f = relativeLum(fill)
+  const i = relativeLum(ink)
+  const b = relativeLum(bg)
+  if (f === null || i === null || b === null) return bg
+  const ratio = (a: number) => (Math.max(a, f) + 0.05) / (Math.min(a, f) + 0.05)
+  const onBg = ratio(b)
+  const onInk = ratio(i)
+  return onBg >= 4.5 || onInk <= onBg ? bg : ink
+}
+
 function canvas(style: BlockStyle): CSSProperties {
   const font = FONTS.find((entry) => entry.id === style.font)!
+  const accentInk = onFill(style.accent, style.ink, style.bg)
   return {
     '--background': style.bg,
     '--foreground': style.ink,
@@ -121,13 +148,13 @@ function canvas(style: BlockStyle): CSSProperties {
     '--popover': style.surface,
     '--popover-foreground': style.ink,
     '--primary': style.accent,
-    '--primary-foreground': style.bg,
+    '--primary-foreground': accentInk,
     '--secondary': style.surface,
     '--secondary-foreground': style.ink,
     '--muted': style.surface,
     '--muted-foreground': style.ink,
     '--accent': style.accent,
-    '--accent-foreground': style.bg,
+    '--accent-foreground': accentInk,
     '--border': `${style.ink}22`,
     '--input': `${style.ink}22`,
     '--ring': style.accent,

@@ -19,9 +19,12 @@ import {
   Trash2,
   Save as SaveIcon,
   FilePlus2,
+  Upload,
+  Bug,
   Check,
   X,
 } from 'lucide-react';
+import { navigate } from '../../lib/router';
 import { Artboard, GridMode, SheetTab } from '../types';
 import { ARTBOARD_PRESETS } from '../services/kitsData';
 import { loadWheelSettings, subscribeWheelSettings, WHEEL_ACCENTS, type WheelPalette } from '../services/wheelSettings';
@@ -51,6 +54,10 @@ interface TopBarProps {
   onImportImage?: () => void;
   onSave?: () => void;
   onSaveAs?: (name: string) => void;
+  /* Board file: the whole board as one JSON on disk; the backup path while
+     cloud sync is off. */
+  onSaveFile?: () => void;
+  onOpenFile?: () => void;
   /* Kept for the phone header's callers. The bar itself now paints from the
      app tokens (var(--color-ink) and friends), which follow <html data-theme>
      on their own, so no branch on the theme is needed here. */
@@ -81,6 +88,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   onImportImage,
   onSave,
   onSaveAs,
+  onSaveFile,
+  onOpenFile,
 }) => {
   const [boardMenuOpen, setBoardMenuOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
@@ -173,8 +182,11 @@ export const TopBar: React.FC<TopBarProps> = ({
             >
               <svg width="21" height="21" viewBox="0 0 24 24" fill={ink}><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></svg>
             </button>
+            {/* The phone menu is taller than the screen, and the corner wheels
+                sit under it: scroll it inside the viewport so every row stays
+                reachable. */}
             {moreMenuOpen && (
-              <div className={`absolute right-0 top-10 w-56 rounded-2xl p-1.5 z-50 space-y-1 ${pillSurface}`}>
+              <div className={`absolute right-0 top-10 w-56 rounded-2xl p-1.5 z-50 space-y-1 max-h-[calc(100dvh-116px)] overflow-y-auto overscroll-contain studio-scroll ${pillSurface}`}>
                 <button type="button" onClick={() => { onSave?.(); setSavedFlash(true); window.setTimeout(() => setSavedFlash(false), 1400); }} className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring">
                   {savedFlash ? <Check size={15} /> : <SaveIcon size={15} />} {savedFlash ? 'Saved' : 'Save'}
                 </button>
@@ -218,8 +230,17 @@ export const TopBar: React.FC<TopBarProps> = ({
                 <button type="button" onClick={() => { onExportSvg?.(); setMoreMenuOpen(false); }} className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring">
                   <FileCode size={15} /> Export SVG
                 </button>
+                <button type="button" onClick={() => { onSaveFile?.(); setMoreMenuOpen(false); }} className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring">
+                  <Download size={15} /> Save board file
+                </button>
+                <button type="button" onClick={() => { onOpenFile?.(); setMoreMenuOpen(false); }} className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring">
+                  <Upload size={15} /> Open board file
+                </button>
                 <button type="button" onClick={() => { onOpenWheelSettings?.(); setMoreMenuOpen(false); }} className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring">
                   <Settings2 size={15} /> Wheel settings
+                </button>
+                <button type="button" onClick={() => { setMoreMenuOpen(false); navigate('/selftest'); }} className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring">
+                  <Bug size={15} /> Self-test
                 </button>
                 <button type="button" onClick={() => { onToggleTheme(); setMoreMenuOpen(false); }} className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring">
                   {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />} {theme === 'dark' ? 'Light mode' : 'Dark mode'}
@@ -345,7 +366,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           </button>
 
           {moreMenuOpen && (
-            <div className={`absolute right-0 top-12 w-56 rounded-2xl p-1.5 z-50 space-y-1 ${pillSurface}`}>
+            <div className={`absolute right-0 top-12 w-56 rounded-2xl p-1.5 z-50 space-y-1 max-h-[calc(100dvh-96px)] overflow-y-auto overscroll-contain studio-scroll ${pillSurface}`}>
               <button type="button" onClick={() => { onSave?.(); setSavedFlash(true); window.setTimeout(() => setSavedFlash(false), 1400); }} className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring">
                 {savedFlash ? <Check size={15} /> : <SaveIcon size={15} />} {savedFlash ? 'Saved' : 'Save'}
               </button>
@@ -438,12 +459,42 @@ export const TopBar: React.FC<TopBarProps> = ({
               <button
                 type="button"
                 onClick={() => {
+                  onSaveFile?.();
+                  setMoreMenuOpen(false);
+                }}
+                className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring"
+              >
+                <Download size={15} /> Save board file
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenFile?.();
+                  setMoreMenuOpen(false);
+                }}
+                className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring"
+              >
+                <Upload size={15} /> Open board file
+              </button>
+              <button
+                type="button"
+                onClick={() => {
                   onOpenWheelSettings?.();
                   setMoreMenuOpen(false);
                 }}
                 className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring"
               >
                 <Settings2 size={15} /> Wheel settings
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  navigate('/selftest');
+                }}
+                className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring"
+              >
+                <Bug size={15} /> Self-test
               </button>
               <div className="my-1 border-t border-line " />
               <button
