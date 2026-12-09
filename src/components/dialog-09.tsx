@@ -60,7 +60,7 @@ export default function Dialog09() {
             </Label>
             <div className="relative">
               <Input
-                className="pe-9"
+                className="pe-9 text-xs"
                 id="share-link"
                 readOnly
                 ref={inputRef}

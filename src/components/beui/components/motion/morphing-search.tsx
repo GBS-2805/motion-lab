@@ -111,7 +111,7 @@ function isEditableTarget(target: EventTarget | null) {
 }
 
 export function MorphingSearch({
-	items,
+	items = [],
 	placeholder: placeholderProp,
 	shortcut = "f",
 	iconOnly = false,

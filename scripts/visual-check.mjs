@@ -299,6 +299,19 @@ function measureOverlay() {
       const [r, g, b] = oklabToRgb([parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0])
       return [r, g, b, parts.length > 3 ? parts[3] : 1]
     }
+    /* Chrome serialises a resolved color-mix() as color(srgb ...), with the
+       channels in 0–1. Reading those as 0–255 turned every mixed colour into
+       near-black and reported false contrast failures. */
+    const srgb = color.match(/color\(srgb\s+([^)]+)\)/)
+    if (srgb) {
+      const parts = srgb[1].split(/[\s/]+/).filter(Boolean).map(Number)
+      return [
+        Math.round((parts[0] ?? 0) * 255),
+        Math.round((parts[1] ?? 0) * 255),
+        Math.round((parts[2] ?? 0) * 255),
+        parts.length > 3 ? parts[3] : 1,
+      ]
+    }
     return [0, 0, 0, 1]
   }
 
@@ -860,13 +873,27 @@ const checkTheme = async (theme) => {
       const file = path.join(dir, `${prefix}-${kind}.png`)
       /* The surface is portalled to the body, so the shot is the phone view
          the block's card sits in, not just the card. */
-      await page.screenshot({ path: file })
+      /* An endless animation never becomes stable, so the screenshot waits
+         until its timeout. Freeze animations for the evidence shot only; the
+         layout was measured before this point. */
+      await page.screenshot({ path: file, animations: 'disabled' })
       overlays.push({ label: kind, shot: path.relative(root, file), findings: overlay.findings })
       await closeOverlay()
     }
     return overlays
   }
 
+  /* A block with a script-driven animation never becomes stable, and a plain
+     element screenshot then waits until its timeout. The layout was already
+     measured, so a bounded wait and a phone-view fallback is enough evidence
+     and lets the sweep reach every card. */
+  const shoot = async (locator, file) => {
+    try {
+      await locator.screenshot({ path: file, animations: 'disabled', timeout: 8000 })
+    } catch {
+      await page.screenshot({ path: file, animations: 'disabled' })
+    }
+  }
   const report = async (surface, list, viewport, range) => {
     const shots = viewport === 343 && !noShots
     const dir = theme === 'light' ? path.join(outDir, surface) : path.join(outDir, theme, surface)
@@ -927,7 +954,7 @@ const checkTheme = async (theme) => {
       if (shots) {
         const file = path.join(dir, `${prefix}.png`)
         await hideChrome(true)
-        await card.screenshot({ path: file })
+        await shoot(card, file)
         shot = path.relative(root, file)
         /* A block wider than the card must be reachable: capture the far end
            as well, so the shot proves nothing is hidden behind the card. */
@@ -944,7 +971,7 @@ const checkTheme = async (theme) => {
           })
           await page.waitForTimeout(200)
           const rightFile = path.join(dir, `${prefix}-right.png`)
-          await card.screenshot({ path: rightFile })
+          await shoot(card, rightFile)
           rightShot = path.relative(root, rightFile)
           await hideChrome(false)
           await card.evaluate((el) => {

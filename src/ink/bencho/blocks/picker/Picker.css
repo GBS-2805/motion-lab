@@ -189,7 +189,8 @@
 
 .pik-role {
   font-size: 11px;
-  color: color-mix(in srgb, var(--fill-on, #17181a) 52%, var(--fill-slab, #ffffff));
+  /* 11px secondary text on the block's dark card; 6.0:1. */
+  color: #a1a1aa;
   letter-spacing: 0em;}
 
 /* ── the mark ───────────────────────────────────────────────
