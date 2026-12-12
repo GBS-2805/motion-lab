@@ -1,0 +1,8 @@
+/**
+ * Bundled by jsDelivr using Rollup v4.62.2 and esbuild v0.28.1.
+ * Original file: /npm/@use-gesture/react@10.3.1/dist/use-gesture-react.esm.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+import{registerAction as o,dragAction as f,pinchAction as s,wheelAction as l,scrollAction as d,moveAction as a,hoverAction as p}from"./use-gesture-core-actions.js";export*from"./use-gesture-core-actions.js";import i from"./react-named.js";import{parseMergedHandlers as v,Controller as A}from"./use-gesture-core.js";export*from"./use-gesture-core-utils.js";export*from"./use-gesture-core-types.js";function t(e,r={},u,c){const n=i.useMemo(()=>new A(e),[]);if(n.applyHandlers(e,c),n.applyConfig(r,u),i.useEffect(n.effect.bind(n)),i.useEffect(()=>n.clean.bind(n),[]),r.target===void 0)return n.bind.bind(n)}function b(e,r){return o(f),t({drag:e},r||{},"drag")}function w(e,r){return o(s),t({pinch:e},r||{},"pinch")}function x(e,r){return o(l),t({wheel:e},r||{},"wheel")}function H(e,r){return o(d),t({scroll:e},r||{},"scroll")}function E(e,r){return o(a),t({move:e},r||{},"move")}function G(e,r){return o(p),t({hover:e},r||{},"hover")}function h(e){return e.forEach(o),function(u,c){const{handlers:n,nativeHandlers:m,config:g}=v(u,c||{});return t(n,g,void 0,m)}}function M(e,r){return h([f,s,d,l,a,p])(e,r||{})}export{h as createUseGesture,b as useDrag,M as useGesture,G as useHover,E as useMove,w as usePinch,H as useScroll,x as useWheel};
+//# sourceMappingURL=/sm/5b30dd0965a8659b880e161d70af9ab14cc9e60526a3ee1d87f6541acdaead18.map

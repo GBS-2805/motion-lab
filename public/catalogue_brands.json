@@ -1,0 +1,130 @@
+[
+  {
+    "id": "beui",
+    "name": "beUI",
+    "url": "https://beui.dev",
+    "tagline": "Animated components for React and React Native.",
+    "read": "238 items installed through the shadcn registry. Built with Motion and Tailwind, from buttons and tabs to timelines and command palettes.",
+    "stack": [
+      "React",
+      "TypeScript",
+      "Tailwind CSS 4",
+      "Motion"
+    ],
+    "licence": "Open source · Pro for the full set",
+    "install": "npx shadcn@latest add @beui/<name>",
+    "registry": "https://beui.dev/r/registry.json",
+    "atoms": {
+      "colour": [
+        "#18181b",
+        "#fafafa",
+        "#71717a",
+        "#e4e4e7",
+        "#4f46e5"
+      ],
+      "type": "Medium weight, tight tracking, tight leading",
+      "radius": "8 / 12 / 16px",
+      "motion": "Springs, shared layout, press feedback"
+    },
+    "counts": {
+      "atoms": 238,
+      "blocks": 26
+    }
+  },
+  {
+    "id": "reactbits",
+    "name": "React Bits",
+    "url": "https://reactbits.dev",
+    "tagline": "Animated text, backgrounds and components to copy.",
+    "read": "1,294 registry files — every component in JS or TS and CSS or Tailwind, about 323 components across five categories. The free registry installed Split Text, Blur Text, Shiny Text and Dock.",
+    "stack": [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "GSAP · Motion · Three.js · OGL"
+    ],
+    "licence": "MIT + Commons Clause",
+    "install": "npx shadcn@latest add @react-bits/<Name>-TS-TW",
+    "registry": "https://reactbits.dev/r/registry.json",
+    "atoms": {
+      "colour": [
+        "#050510",
+        "#8b5cf6",
+        "#22d3ee",
+        "#f472b6",
+        "#f5f3ff"
+      ],
+      "type": "Display sizes, wide tracking on chips, tight leading",
+      "radius": "Pills on controls, 12 / 16px panels",
+      "motion": "Staggered reveals, pointer effects, shaders"
+    },
+    "counts": {
+      "atoms": 323,
+      "blocks": 48
+    }
+  },
+  {
+    "id": "blocksso",
+    "name": "blocks.so",
+    "url": "https://blocks.so",
+    "tagline": "App screens as copy-paste shadcn blocks.",
+    "read": "82 installed blocks in 13 categories — stats, dialogs, login, uploads, sidebar, forms, tables and more. Built on shadcn/ui and Radix, with Tabler and Lucide icons.",
+    "stack": [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "shadcn/ui · Radix"
+    ],
+    "licence": "MIT",
+    "install": "npx shadcn@latest add @blocks-so/<block>",
+    "registry": "https://blocks.so/r/registry.json",
+    "atoms": {
+      "colour": [
+        "#0a0a0a",
+        "#ffffff",
+        "#f4f4f5",
+        "#e4e4e7",
+        "#2563eb"
+      ],
+      "type": "14–30px, medium weight, tight tracking",
+      "radius": "8 / 12px, pill on tags",
+      "motion": "Quiet: durations, no decorative loops"
+    },
+    "counts": {
+      "atoms": 82,
+      "blocks": 82
+    }
+  },
+  {
+    "id": "bencho",
+    "name": "Bencho",
+    "url": "https://bencho.dev",
+    "tagline": "Live micro-interactions you can tune and take.",
+    "read": "44 items in the registry, free and MIT licensed: likes, signatures, toggles, sliders and more, built with React, TypeScript and framer-motion on their own --bencho- tokens.",
+    "stack": [
+      "React",
+      "TypeScript",
+      "framer-motion",
+      "lucide-react"
+    ],
+    "licence": "MIT for the free blocks · Pro for all",
+    "install": "npx shadcn@latest add @bencho/<name>",
+    "registry": "https://bencho.dev/r/registry.json",
+    "atoms": {
+      "colour": [
+        "#1c1b19",
+        "#f4f0e8",
+        "#ff5c39",
+        "#c7c2b7",
+        "#26241f"
+      ],
+      "type": "Small labels, one strong number, mono for values",
+      "radius": "12 / 16px, full rounds on sliders",
+      "motion": "Drags, holds, swipes and meaningful springs"
+    },
+    "counts": {
+      "atoms": 44,
+      "blocks": 44
+    }
+  }
+]

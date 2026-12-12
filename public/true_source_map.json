@@ -1,0 +1,3506 @@
+{
+ "beui-button-base": {
+  "kit": "beui",
+  "slug": "button-base",
+  "src": "sources/src/components/motion/button/base.tsx.txt",
+  "path": "src/components/motion/button/base.tsx"
+ },
+ "beui-tabs": {
+  "kit": "beui",
+  "slug": "tabs",
+  "src": "beui-src/tabs.txt",
+  "path": ""
+ },
+ "beui-timeline": {
+  "kit": "beui",
+  "slug": "timeline",
+  "src": "beui-src/timeline.txt",
+  "path": ""
+ },
+ "beui-command-palette": {
+  "kit": "beui",
+  "slug": "command-palette",
+  "src": "beui-src/command-palette.txt",
+  "path": ""
+ },
+ "reactbits-split-text": {
+  "kit": "",
+  "slug": "split-text",
+  "src": "sources/src/components/SplitText.tsx.txt",
+  "path": "src/components/SplitText.tsx"
+ },
+ "reactbits-blur-text": {
+  "kit": "",
+  "slug": "blur-text",
+  "src": "sources/src/components/BlurText.tsx.txt",
+  "path": "src/components/BlurText.tsx"
+ },
+ "reactbits-shiny-text": {
+  "kit": "",
+  "slug": "shiny-text",
+  "src": "sources/src/components/ShinyText.tsx.txt",
+  "path": "src/components/ShinyText.tsx"
+ },
+ "reactbits-dock": {
+  "kit": "",
+  "slug": "dock",
+  "src": "sources/src/components/Dock.tsx.txt",
+  "path": "src/components/Dock.tsx"
+ },
+ "beui-action-swap-blur": {
+  "kit": "beui",
+  "slug": "action-swap-blur",
+  "src": "sources/src/vendor/beui/components/motion/action-swap-blur.tsx.txt",
+  "path": "src/vendor/beui/components/motion/action-swap-blur.tsx"
+ },
+ "beui-action-swap-cascade": {
+  "kit": "beui",
+  "slug": "action-swap-cascade",
+  "src": "sources/src/vendor/beui/components/motion/action-swap-cascade.tsx.txt",
+  "path": "src/vendor/beui/components/motion/action-swap-cascade.tsx"
+ },
+ "beui-action-swap-roll": {
+  "kit": "beui",
+  "slug": "action-swap-roll",
+  "src": "sources/src/vendor/beui/components/motion/action-swap-roll.tsx.txt",
+  "path": "src/vendor/beui/components/motion/action-swap-roll.tsx"
+ },
+ "beui-adaptive-stepper": {
+  "kit": "beui",
+  "slug": "adaptive-stepper",
+  "src": "beui-src/adaptive-stepper.txt",
+  "path": ""
+ },
+ "beui-add-to-cart": {
+  "kit": "beui",
+  "slug": "add-to-cart",
+  "src": "beui-src/add-to-cart.txt",
+  "path": ""
+ },
+ "beui-agent-activity": {
+  "kit": "beui",
+  "slug": "agent-activity",
+  "src": "beui-src/agent-activity.txt",
+  "path": ""
+ },
+ "beui-agent-progress": {
+  "kit": "beui",
+  "slug": "agent-progress",
+  "src": "sources/src/components/beui/components/agents/loading-states/agent-progress.tsx.txt",
+  "path": "src/components/beui/components/agents/loading-states/agent-progress.tsx"
+ },
+ "beui-reasoning-text": {
+  "kit": "beui",
+  "slug": "reasoning-text",
+  "src": "sources/src/components/beui/components/agents/loading-states/reasoning-text.tsx.txt",
+  "path": "src/components/beui/components/agents/loading-states/reasoning-text.tsx"
+ },
+ "beui-thinking-shimmer": {
+  "kit": "beui",
+  "slug": "thinking-shimmer",
+  "src": "sources/src/components/beui/components/agents/loading-states/thinking-shimmer.tsx.txt",
+  "path": "src/components/beui/components/agents/loading-states/thinking-shimmer.tsx"
+ },
+ "beui-ai-sidebar": {
+  "kit": "beui",
+  "slug": "ai-sidebar",
+  "src": "beui-src/ai-sidebar.txt",
+  "path": ""
+ },
+ "beui-alert": {
+  "kit": "beui",
+  "slug": "alert",
+  "src": "beui-src/alert.txt",
+  "path": ""
+ },
+ "beui-avatar-group": {
+  "kit": "beui",
+  "slug": "avatar-group",
+  "src": "beui-src/avatar-group.txt",
+  "path": ""
+ },
+ "beui-animated-badge": {
+  "kit": "beui",
+  "slug": "animated-badge",
+  "src": "beui-src/animated-badge.txt",
+  "path": ""
+ },
+ "beui-breadcrumb": {
+  "kit": "beui",
+  "slug": "breadcrumb",
+  "src": "beui-src/breadcrumb.txt",
+  "path": ""
+ },
+ "beui-collapsible": {
+  "kit": "beui",
+  "slug": "collapsible",
+  "src": "beui-src/collapsible.txt",
+  "path": ""
+ },
+ "beui-color-selector": {
+  "kit": "beui",
+  "slug": "color-selector",
+  "src": "beui-src/color-selector.txt",
+  "path": ""
+ },
+ "beui-context-menu": {
+  "kit": "beui",
+  "slug": "context-menu",
+  "src": "beui-src/context-menu.txt",
+  "path": ""
+ },
+ "beui-expanding-arrow-button": {
+  "kit": "beui",
+  "slug": "expanding-arrow-button",
+  "src": "beui-src/expanding-arrow-button.txt",
+  "path": ""
+ },
+ "beui-hold-action-button": {
+  "kit": "beui",
+  "slug": "hold-action-button",
+  "src": "sources/src/components/beui/components/motion/hold-action-button.tsx.txt",
+  "path": "src/components/beui/components/motion/hold-action-button.tsx"
+ },
+ "beui-slide-action-button": {
+  "kit": "beui",
+  "slug": "slide-action-button",
+  "src": "sources/src/components/beui/components/motion/slide-action-button.tsx.txt",
+  "path": "src/components/beui/components/motion/slide-action-button.tsx"
+ },
+ "beui-pagination": {
+  "kit": "beui",
+  "slug": "pagination",
+  "src": "beui-src/pagination.txt",
+  "path": ""
+ },
+ "beui-animated-sidebar": {
+  "kit": "beui",
+  "slug": "animated-sidebar",
+  "src": "beui-src/animated-sidebar.txt",
+  "path": ""
+ },
+ "beui-animated-toast-stack": {
+  "kit": "beui",
+  "slug": "animated-toast-stack",
+  "src": "beui-src/animated-toast-stack.txt",
+  "path": ""
+ },
+ "beui-approval-card": {
+  "kit": "beui",
+  "slug": "approval-card",
+  "src": "sources/src/components/beui/components/agents/approval-card/index.tsx.txt",
+  "path": "src/components/beui/components/agents/approval-card/index.tsx"
+ },
+ "beui-arc-picker": {
+  "kit": "beui",
+  "slug": "arc-picker",
+  "src": "beui-src/arc-picker.txt",
+  "path": ""
+ },
+ "beui-aspect-ratio": {
+  "kit": "beui",
+  "slug": "aspect-ratio",
+  "src": "beui-src/aspect-ratio.txt",
+  "path": ""
+ },
+ "beui-availability-scheduler": {
+  "kit": "beui",
+  "slug": "availability-scheduler",
+  "src": "beui-src/availability-scheduler.txt",
+  "path": ""
+ },
+ "beui-bar-chart": {
+  "kit": "beui",
+  "slug": "bar-chart",
+  "src": "beui-src/bar-chart.txt",
+  "path": ""
+ },
+ "beui-before-after-slider": {
+  "kit": "beui",
+  "slug": "before-after-slider",
+  "src": "beui-src/before-after-slider.txt",
+  "path": ""
+ },
+ "beui-bell-sound": {
+  "kit": "beui",
+  "slug": "bell-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/bell.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/bell.ts"
+ },
+ "beui-bloom-menu": {
+  "kit": "beui",
+  "slug": "bloom-menu",
+  "src": "beui-src/bloom-menu.txt",
+  "path": ""
+ },
+ "beui-bookmark-button": {
+  "kit": "beui",
+  "slug": "bookmark-button",
+  "src": "beui-src/bookmark-button.txt",
+  "path": ""
+ },
+ "beui-bookshelf": {
+  "kit": "beui",
+  "slug": "bookshelf",
+  "src": "beui-src/bookshelf.txt",
+  "path": ""
+ },
+ "beui-bottom-sheet": {
+  "kit": "beui",
+  "slug": "bottom-sheet",
+  "src": "beui-src/bottom-sheet.txt",
+  "path": ""
+ },
+ "beui-bounce-sidebar": {
+  "kit": "beui",
+  "slug": "bounce-sidebar",
+  "src": "beui-src/bounce-sidebar.txt",
+  "path": ""
+ },
+ "beui-bouncy-accordion": {
+  "kit": "beui",
+  "slug": "bouncy-accordion",
+  "src": "beui-src/bouncy-accordion.txt",
+  "path": ""
+ },
+ "beui-bubble-sound": {
+  "kit": "beui",
+  "slug": "bubble-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/bubble.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/bubble.ts"
+ },
+ "beui-bump-chart": {
+  "kit": "beui",
+  "slug": "bump-chart",
+  "src": "beui-src/bump-chart.txt",
+  "path": ""
+ },
+ "beui-burst-sound": {
+  "kit": "beui",
+  "slug": "burst-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/burst.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/burst.ts"
+ },
+ "beui-button-magnetic": {
+  "kit": "beui",
+  "slug": "button-magnetic",
+  "src": "sources/src/components/beui/components/motion/button/magnetic.tsx.txt",
+  "path": "src/components/beui/components/motion/button/magnetic.tsx"
+ },
+ "beui-button-metallic": {
+  "kit": "beui",
+  "slug": "button-metallic",
+  "src": "sources/src/components/beui/components/motion/button/metallic.tsx.txt",
+  "path": "src/components/beui/components/motion/button/metallic.tsx"
+ },
+ "beui-button-stateful": {
+  "kit": "beui",
+  "slug": "button-stateful",
+  "src": "sources/src/components/beui/components/motion/button/stateful.tsx.txt",
+  "path": "src/components/beui/components/motion/button/stateful.tsx"
+ },
+ "beui-buzz-sound": {
+  "kit": "beui",
+  "slug": "buzz-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/buzz.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/buzz.ts"
+ },
+ "beui-camera-sound": {
+  "kit": "beui",
+  "slug": "camera-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/camera.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/camera.ts"
+ },
+ "beui-candlestick-chart": {
+  "kit": "beui",
+  "slug": "candlestick-chart",
+  "src": "beui-src/candlestick-chart.txt",
+  "path": ""
+ },
+ "beui-card": {
+  "kit": "beui",
+  "slug": "card",
+  "src": "beui-src/card.txt",
+  "path": ""
+ },
+ "beui-card-dealer": {
+  "kit": "beui",
+  "slug": "card-dealer",
+  "src": "beui-src/card-dealer.txt",
+  "path": ""
+ },
+ "beui-card-folder": {
+  "kit": "beui",
+  "slug": "card-folder",
+  "src": "beui-src/card-folder.txt",
+  "path": ""
+ },
+ "beui-center-morph-modal": {
+  "kit": "beui",
+  "slug": "center-morph-modal",
+  "src": "beui-src/center-morph-modal.txt",
+  "path": ""
+ },
+ "beui-chat-app": {
+  "kit": "beui",
+  "slug": "chat-app",
+  "src": "beui-src/chat-app.txt",
+  "path": ""
+ },
+ "beui-check-sound": {
+  "kit": "beui",
+  "slug": "check-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/check.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/check.ts"
+ },
+ "beui-checkbox": {
+  "kit": "beui",
+  "slug": "checkbox",
+  "src": "beui-src/checkbox.txt",
+  "path": ""
+ },
+ "beui-chime-sound": {
+  "kit": "beui",
+  "slug": "chime-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/chime.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/chime.ts"
+ },
+ "beui-citations": {
+  "kit": "beui",
+  "slug": "citations",
+  "src": "beui-src/citations.txt",
+  "path": ""
+ },
+ "beui-click-burst": {
+  "kit": "beui",
+  "slug": "click-burst",
+  "src": "beui-src/click-burst.txt",
+  "path": ""
+ },
+ "beui-close-sound": {
+  "kit": "beui",
+  "slug": "close-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/close.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/close.ts"
+ },
+ "beui-code-block": {
+  "kit": "beui",
+  "slug": "code-block",
+  "src": "beui-src/code-block.txt",
+  "path": ""
+ },
+ "beui-coin-sound": {
+  "kit": "beui",
+  "slug": "coin-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/coin.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/coin.ts"
+ },
+ "beui-collapse-sound": {
+  "kit": "beui",
+  "slug": "collapse-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/collapse.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/collapse.ts"
+ },
+ "beui-color-picker": {
+  "kit": "beui",
+  "slug": "color-picker",
+  "src": "beui-src/color-picker.txt",
+  "path": ""
+ },
+ "beui-combobox": {
+  "kit": "beui",
+  "slug": "combobox",
+  "src": "beui-src/combobox.txt",
+  "path": ""
+ },
+ "beui-composition-chart": {
+  "kit": "beui",
+  "slug": "composition-chart",
+  "src": "beui-src/composition-chart.txt",
+  "path": ""
+ },
+ "beui-confetti": {
+  "kit": "beui",
+  "slug": "confetti",
+  "src": "beui-src/confetti.txt",
+  "path": ""
+ },
+ "beui-connect-sound": {
+  "kit": "beui",
+  "slug": "connect-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/connect.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/connect.ts"
+ },
+ "beui-context-meter": {
+  "kit": "beui",
+  "slug": "context-meter",
+  "src": "beui-src/context-meter.txt",
+  "path": ""
+ },
+ "beui-copy-button": {
+  "kit": "beui",
+  "slug": "copy-button",
+  "src": "beui-src/copy-button.txt",
+  "path": ""
+ },
+ "beui-copy-sound": {
+  "kit": "beui",
+  "slug": "copy-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/copy.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/copy.ts"
+ },
+ "beui-crash-balloon": {
+  "kit": "beui",
+  "slug": "crash-balloon",
+  "src": "sources/src/components/beui/components/motion/crash/crash-balloon.tsx.txt",
+  "path": "src/components/beui/components/motion/crash/crash-balloon.tsx"
+ },
+ "beui-crash": {
+  "kit": "beui",
+  "slug": "crash",
+  "src": "sources/src/components/beui/components/motion/crash.tsx.txt",
+  "path": "src/components/beui/components/motion/crash.tsx"
+ },
+ "beui-crash-tower": {
+  "kit": "beui",
+  "slug": "crash-tower",
+  "src": "sources/src/components/beui/components/motion/crash/crash-tower.tsx.txt",
+  "path": "src/components/beui/components/motion/crash/crash-tower.tsx"
+ },
+ "beui-cylinder-carousel": {
+  "kit": "beui",
+  "slug": "cylinder-carousel",
+  "src": "beui-src/cylinder-carousel.txt",
+  "path": ""
+ },
+ "beui-date-range-picker": {
+  "kit": "beui",
+  "slug": "date-range-picker",
+  "src": "beui-src/date-range-picker.txt",
+  "path": ""
+ },
+ "beui-delete-button": {
+  "kit": "beui",
+  "slug": "delete-button",
+  "src": "beui-src/delete-button.txt",
+  "path": ""
+ },
+ "beui-delete-sound": {
+  "kit": "beui",
+  "slug": "delete-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/delete.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/delete.ts"
+ },
+ "beui-disconnect-sound": {
+  "kit": "beui",
+  "slug": "disconnect-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/disconnect.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/disconnect.ts"
+ },
+ "beui-dismiss-sound": {
+  "kit": "beui",
+  "slug": "dismiss-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/dismiss.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/dismiss.ts"
+ },
+ "beui-dock": {
+  "kit": "beui",
+  "slug": "dock",
+  "src": "beui-src/dock.txt",
+  "path": ""
+ },
+ "beui-dock-sound": {
+  "kit": "beui",
+  "slug": "dock-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/dock.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/dock.ts"
+ },
+ "beui-donut-chart": {
+  "kit": "beui",
+  "slug": "donut-chart",
+  "src": "beui-src/donut-chart.txt",
+  "path": ""
+ },
+ "beui-download-button": {
+  "kit": "beui",
+  "slug": "download-button",
+  "src": "beui-src/download-button.txt",
+  "path": ""
+ },
+ "beui-drawer": {
+  "kit": "beui",
+  "slug": "drawer",
+  "src": "beui-src/drawer.txt",
+  "path": ""
+ },
+ "beui-drop-sound": {
+  "kit": "beui",
+  "slug": "drop-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/drop.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/drop.ts"
+ },
+ "beui-dropdown-menu": {
+  "kit": "beui",
+  "slug": "dropdown-menu",
+  "src": "beui-src/dropdown-menu.txt",
+  "path": ""
+ },
+ "beui-dynamic-island": {
+  "kit": "beui",
+  "slug": "dynamic-island",
+  "src": "beui-src/dynamic-island.txt",
+  "path": ""
+ },
+ "beui-error-sound": {
+  "kit": "beui",
+  "slug": "error-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/error.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/error.ts"
+ },
+ "beui-expand-sound": {
+  "kit": "beui",
+  "slug": "expand-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/expand.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/expand.ts"
+ },
+ "beui-expandable-action-bar": {
+  "kit": "beui",
+  "slug": "expandable-action-bar",
+  "src": "beui-src/expandable-action-bar.txt",
+  "path": ""
+ },
+ "beui-expandable-control": {
+  "kit": "beui",
+  "slug": "expandable-control",
+  "src": "beui-src/expandable-control.txt",
+  "path": ""
+ },
+ "beui-expandable-tabs": {
+  "kit": "beui",
+  "slug": "expandable-tabs",
+  "src": "beui-src/expandable-tabs.txt",
+  "path": ""
+ },
+ "beui-feedback-widget": {
+  "kit": "beui",
+  "slug": "feedback-widget",
+  "src": "beui-src/feedback-widget.txt",
+  "path": ""
+ },
+ "beui-file-diff": {
+  "kit": "beui",
+  "slug": "file-diff",
+  "src": "beui-src/file-diff.txt",
+  "path": ""
+ },
+ "beui-file-tree": {
+  "kit": "beui",
+  "slug": "file-tree",
+  "src": "beui-src/file-tree.txt",
+  "path": ""
+ },
+ "beui-attachment-upload": {
+  "kit": "beui",
+  "slug": "attachment-upload",
+  "src": "sources/src/components/beui/components/motion/attachment-upload.tsx.txt",
+  "path": "src/components/beui/components/motion/attachment-upload.tsx"
+ },
+ "beui-file-upload": {
+  "kit": "beui",
+  "slug": "file-upload",
+  "src": "beui-src/file-upload.txt",
+  "path": ""
+ },
+ "beui-knockout-bracket": {
+  "kit": "beui",
+  "slug": "knockout-bracket",
+  "src": "beui-src/knockout-bracket.txt",
+  "path": ""
+ },
+ "beui-knockout-wheel": {
+  "kit": "beui",
+  "slug": "knockout-wheel",
+  "src": "sources/src/vendor/beui/components/motion/knockout-wheel.tsx.txt",
+  "path": "src/vendor/beui/components/motion/knockout-wheel.tsx"
+ },
+ "beui-flight-seat-map": {
+  "kit": "beui",
+  "slug": "flight-seat-map",
+  "src": "beui-src/flight-seat-map.txt",
+  "path": ""
+ },
+ "beui-follow-button": {
+  "kit": "beui",
+  "slug": "follow-button",
+  "src": "beui-src/follow-button.txt",
+  "path": ""
+ },
+ "beui-funnel-chart": {
+  "kit": "beui",
+  "slug": "funnel-chart",
+  "src": "beui-src/funnel-chart.txt",
+  "path": ""
+ },
+ "beui-heart-sound": {
+  "kit": "beui",
+  "slug": "heart-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/heart.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/heart.ts"
+ },
+ "beui-heat-calendar": {
+  "kit": "beui",
+  "slug": "heat-calendar",
+  "src": "beui-src/heat-calendar.txt",
+  "path": ""
+ },
+ "beui-image-generation": {
+  "kit": "beui",
+  "slug": "image-generation",
+  "src": "beui-src/image-generation.txt",
+  "path": ""
+ },
+ "beui-morphing-lightbox": {
+  "kit": "beui",
+  "slug": "morphing-lightbox",
+  "src": "sources/src/vendor/beui/components/motion/morphing-lightbox.tsx.txt",
+  "path": "src/vendor/beui/components/motion/morphing-lightbox.tsx"
+ },
+ "beui-infinite-masonry": {
+  "kit": "beui",
+  "slug": "infinite-masonry",
+  "src": "beui-src/infinite-masonry.txt",
+  "path": ""
+ },
+ "beui-input": {
+  "kit": "beui",
+  "slug": "input",
+  "src": "beui-src/input.txt",
+  "path": ""
+ },
+ "beui-lift-sound": {
+  "kit": "beui",
+  "slug": "lift-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/lift.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/lift.ts"
+ },
+ "beui-like-button": {
+  "kit": "beui",
+  "slug": "like-button",
+  "src": "beui-src/like-button.txt",
+  "path": ""
+ },
+ "beui-line-chart": {
+  "kit": "beui",
+  "slug": "line-chart",
+  "src": "beui-src/line-chart.txt",
+  "path": ""
+ },
+ "beui-liquidity-heatmap": {
+  "kit": "beui",
+  "slug": "liquidity-heatmap",
+  "src": "beui-src/liquidity-heatmap.txt",
+  "path": ""
+ },
+ "beui-loader": {
+  "kit": "beui",
+  "slug": "loader",
+  "src": "beui-src/loader.txt",
+  "path": ""
+ },
+ "beui-lock-sound": {
+  "kit": "beui",
+  "slug": "lock-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/lock.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/lock.ts"
+ },
+ "beui-lock-toggle": {
+  "kit": "beui",
+  "slug": "lock-toggle",
+  "src": "beui-src/lock-toggle.txt",
+  "path": ""
+ },
+ "beui-marquee": {
+  "kit": "beui",
+  "slug": "marquee",
+  "src": "beui-src/marquee.txt",
+  "path": ""
+ },
+ "beui-message": {
+  "kit": "beui",
+  "slug": "message",
+  "src": "beui-src/message.txt",
+  "path": ""
+ },
+ "beui-message-bubble": {
+  "kit": "beui",
+  "slug": "message-bubble",
+  "src": "beui-src/message-bubble.txt",
+  "path": ""
+ },
+ "beui-message-scroller": {
+  "kit": "beui",
+  "slug": "message-scroller",
+  "src": "beui-src/message-scroller.txt",
+  "path": ""
+ },
+ "beui-message-status": {
+  "kit": "beui",
+  "slug": "message-status",
+  "src": "beui-src/message-status.txt",
+  "path": ""
+ },
+ "beui-mines": {
+  "kit": "beui",
+  "slug": "mines",
+  "src": "sources/src/components/beui/components/motion/mines.tsx.txt",
+  "path": "src/components/beui/components/motion/mines.tsx"
+ },
+ "beui-morphing-modal": {
+  "kit": "beui",
+  "slug": "morphing-modal",
+  "src": "beui-src/morphing-modal.txt",
+  "path": ""
+ },
+ "beui-morphing-search-chips": {
+  "kit": "beui",
+  "slug": "morphing-search-chips",
+  "src": "sources/src/components/beui/components/motion/morphing-search-chips.tsx.txt",
+  "path": "src/components/beui/components/motion/morphing-search-chips.tsx"
+ },
+ "beui-morphing-search": {
+  "kit": "beui",
+  "slug": "morphing-search",
+  "src": "beui-src/morphing-search.txt",
+  "path": ""
+ },
+ "beui-morphing-tabs": {
+  "kit": "beui",
+  "slug": "morphing-tabs",
+  "src": "beui-src/morphing-tabs.txt",
+  "path": ""
+ },
+ "beui-multi-select": {
+  "kit": "beui",
+  "slug": "multi-select",
+  "src": "beui-src/multi-select.txt",
+  "path": ""
+ },
+ "beui-swap": {
+  "kit": "beui",
+  "slug": "swap",
+  "src": "beui-src/swap.txt",
+  "path": ""
+ },
+ "beui-mute-toggle": {
+  "kit": "beui",
+  "slug": "mute-toggle",
+  "src": "beui-src/mute-toggle.txt",
+  "path": ""
+ },
+ "beui-navigate-sound": {
+  "kit": "beui",
+  "slug": "navigate-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/navigate.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/navigate.ts"
+ },
+ "beui-notification-bell": {
+  "kit": "beui",
+  "slug": "notification-bell",
+  "src": "beui-src/notification-bell.txt",
+  "path": ""
+ },
+ "beui-notification-stack": {
+  "kit": "beui",
+  "slug": "notification-stack",
+  "src": "beui-src/notification-stack.txt",
+  "path": ""
+ },
+ "beui-notify-sound": {
+  "kit": "beui",
+  "slug": "notify-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/notify.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/notify.ts"
+ },
+ "beui-animated-number": {
+  "kit": "beui",
+  "slug": "animated-number",
+  "src": "sources/src/components/beui/components/motion/animated-number.tsx.txt",
+  "path": "src/components/beui/components/motion/animated-number.tsx"
+ },
+ "beui-digit-swap": {
+  "kit": "beui",
+  "slug": "digit-swap",
+  "src": "sources/src/components/beui/components/motion/digit-swap.tsx.txt",
+  "path": "src/components/beui/components/motion/digit-swap.tsx"
+ },
+ "beui-number-ticker": {
+  "kit": "beui",
+  "slug": "number-ticker",
+  "src": "sources/src/components/beui/components/motion/number-ticker.tsx.txt",
+  "path": "src/components/beui/components/motion/number-ticker.tsx"
+ },
+ "beui-open-sound": {
+  "kit": "beui",
+  "slug": "open-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/open.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/open.ts"
+ },
+ "beui-order-book": {
+  "kit": "beui",
+  "slug": "order-book",
+  "src": "beui-src/order-book.txt",
+  "path": ""
+ },
+ "beui-otp-input": {
+  "kit": "beui",
+  "slug": "otp-input",
+  "src": "beui-src/otp-input.txt",
+  "path": ""
+ },
+ "beui-overflow-actions": {
+  "kit": "beui",
+  "slug": "overflow-actions",
+  "src": "beui-src/overflow-actions.txt",
+  "path": ""
+ },
+ "beui-ping-sound": {
+  "kit": "beui",
+  "slug": "ping-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/ping.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/ping.ts"
+ },
+ "beui-plinko": {
+  "kit": "beui",
+  "slug": "plinko",
+  "src": "sources/src/components/beui/components/motion/plinko.tsx.txt",
+  "path": "src/components/beui/components/motion/plinko.tsx"
+ },
+ "beui-poll-vote": {
+  "kit": "beui",
+  "slug": "poll-vote",
+  "src": "beui-src/poll-vote.txt",
+  "path": ""
+ },
+ "beui-pop-sound": {
+  "kit": "beui",
+  "slug": "pop-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/pop.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/pop.ts"
+ },
+ "beui-popover": {
+  "kit": "beui",
+  "slug": "popover",
+  "src": "beui-src/popover.txt",
+  "path": ""
+ },
+ "beui-popover-morph": {
+  "kit": "beui",
+  "slug": "popover-morph",
+  "src": "sources/src/components/beui/components/motion/popover-morph.tsx.txt",
+  "path": "src/components/beui/components/motion/popover-morph.tsx"
+ },
+ "beui-prediction-market-card": {
+  "kit": "beui",
+  "slug": "prediction-market-card",
+  "src": "sources/src/vendor/beui/components/motion/prediction-market-card.tsx.txt",
+  "path": "src/vendor/beui/components/motion/prediction-market-card.tsx"
+ },
+ "beui-prediction-market": {
+  "kit": "beui",
+  "slug": "prediction-market",
+  "src": "beui-src/prediction-market.txt",
+  "path": ""
+ },
+ "beui-press-sound": {
+  "kit": "beui",
+  "slug": "press-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/press.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/press.ts"
+ },
+ "beui-preview-rail": {
+  "kit": "beui",
+  "slug": "preview-rail",
+  "src": "beui-src/preview-rail.txt",
+  "path": ""
+ },
+ "beui-price-target-fan": {
+  "kit": "beui",
+  "slug": "price-target-fan",
+  "src": "beui-src/price-target-fan.txt",
+  "path": ""
+ },
+ "beui-project-folder": {
+  "kit": "beui",
+  "slug": "project-folder",
+  "src": "beui-src/project-folder.txt",
+  "path": ""
+ },
+ "beui-prompt-input": {
+  "kit": "beui",
+  "slug": "prompt-input",
+  "src": "beui-src/prompt-input.txt",
+  "path": ""
+ },
+ "beui-pull-to-refresh": {
+  "kit": "beui",
+  "slug": "pull-to-refresh",
+  "src": "beui-src/pull-to-refresh.txt",
+  "path": ""
+ },
+ "beui-qr-code": {
+  "kit": "beui",
+  "slug": "qr-code",
+  "src": "beui-src/qr-code.txt",
+  "path": ""
+ },
+ "beui-radio": {
+  "kit": "beui",
+  "slug": "radio",
+  "src": "beui-src/radio.txt",
+  "path": ""
+ },
+ "beui-range-slider-bubble": {
+  "kit": "beui",
+  "slug": "range-slider-bubble",
+  "src": "sources/src/components/beui/components/motion/range-slider-bubble.tsx.txt",
+  "path": "src/components/beui/components/motion/range-slider-bubble.tsx"
+ },
+ "beui-range-slider-fluid": {
+  "kit": "beui",
+  "slug": "range-slider-fluid",
+  "src": "sources/src/components/beui/components/motion/range-slider-fluid.tsx.txt",
+  "path": "src/components/beui/components/motion/range-slider-fluid.tsx"
+ },
+ "beui-range-slider-inline": {
+  "kit": "beui",
+  "slug": "range-slider-inline",
+  "src": "sources/src/components/beui/components/motion/range-slider-inline.tsx.txt",
+  "path": "src/components/beui/components/motion/range-slider-inline.tsx"
+ },
+ "beui-range-slider": {
+  "kit": "beui",
+  "slug": "range-slider",
+  "src": "beui-src/range-slider.txt",
+  "path": ""
+ },
+ "beui-range-slider-ruler": {
+  "kit": "beui",
+  "slug": "range-slider-ruler",
+  "src": "sources/src/components/beui/components/motion/range-slider-ruler.tsx.txt",
+  "path": "src/components/beui/components/motion/range-slider-ruler.tsx"
+ },
+ "beui-range-slider-wave": {
+  "kit": "beui",
+  "slug": "range-slider-wave",
+  "src": "sources/src/components/beui/components/motion/range-slider-wave.tsx.txt",
+  "path": "src/components/beui/components/motion/range-slider-wave.tsx"
+ },
+ "beui-reaction-picker": {
+  "kit": "beui",
+  "slug": "reaction-picker",
+  "src": "beui-src/reaction-picker.txt",
+  "path": ""
+ },
+ "beui-receive-sound": {
+  "kit": "beui",
+  "slug": "receive-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/receive.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/receive.ts"
+ },
+ "beui-refresh-button": {
+  "kit": "beui",
+  "slug": "refresh-button",
+  "src": "beui-src/refresh-button.txt",
+  "path": ""
+ },
+ "beui-refresh-sound": {
+  "kit": "beui",
+  "slug": "refresh-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/refresh.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/refresh.ts"
+ },
+ "beui-returns-calendar": {
+  "kit": "beui",
+  "slug": "returns-calendar",
+  "src": "beui-src/returns-calendar.txt",
+  "path": ""
+ },
+ "beui-reveal-sound": {
+  "kit": "beui",
+  "slug": "reveal-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/reveal.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/reveal.ts"
+ },
+ "beui-sankey-chart": {
+  "kit": "beui",
+  "slug": "sankey-chart",
+  "src": "beui-src/sankey-chart.txt",
+  "path": ""
+ },
+ "beui-parallax": {
+  "kit": "beui",
+  "slug": "parallax",
+  "src": "sources/src/components/beui/components/motion/parallax.tsx.txt",
+  "path": "src/components/beui/components/motion/parallax.tsx"
+ },
+ "beui-scroll-progress": {
+  "kit": "beui",
+  "slug": "scroll-progress",
+  "src": "sources/src/components/beui/components/motion/scroll-progress.tsx.txt",
+  "path": "src/components/beui/components/motion/scroll-progress.tsx"
+ },
+ "beui-scroll-reveal": {
+  "kit": "beui",
+  "slug": "scroll-reveal",
+  "src": "sources/src/components/beui/components/motion/scroll-reveal.tsx.txt",
+  "path": "src/components/beui/components/motion/scroll-reveal.tsx"
+ },
+ "beui-scroll-to": {
+  "kit": "beui",
+  "slug": "scroll-to",
+  "src": "sources/src/components/beui/components/motion/scroll-to.tsx.txt",
+  "path": "src/components/beui/components/motion/scroll-to.tsx"
+ },
+ "beui-smooth-scroll": {
+  "kit": "beui",
+  "slug": "smooth-scroll",
+  "src": "sources/src/components/beui/components/motion/smooth-scroll.tsx.txt",
+  "path": "src/components/beui/components/motion/smooth-scroll.tsx"
+ },
+ "beui-select-morph": {
+  "kit": "beui",
+  "slug": "select-morph",
+  "src": "sources/src/components/beui/components/motion/select-morph.tsx.txt",
+  "path": "src/components/beui/components/motion/select-morph.tsx"
+ },
+ "beui-select": {
+  "kit": "beui",
+  "slug": "select",
+  "src": "beui-src/select.txt",
+  "path": ""
+ },
+ "beui-select-sound": {
+  "kit": "beui",
+  "slug": "select-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/select.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/select.ts"
+ },
+ "beui-send-button": {
+  "kit": "beui",
+  "slug": "send-button",
+  "src": "beui-src/send-button.txt",
+  "path": ""
+ },
+ "beui-send-sound": {
+  "kit": "beui",
+  "slug": "send-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/send.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/send.ts"
+ },
+ "beui-shader-background": {
+  "kit": "beui",
+  "slug": "shader-background",
+  "src": "beui-src/shader-background.txt",
+  "path": ""
+ },
+ "beui-share-button": {
+  "kit": "beui",
+  "slug": "share-button",
+  "src": "beui-src/share-button.txt",
+  "path": ""
+ },
+ "beui-shared-layout-bg": {
+  "kit": "beui",
+  "slug": "shared-layout-bg",
+  "src": "beui-src/shared-layout-bg.txt",
+  "path": ""
+ },
+ "beui-shutter-sound": {
+  "kit": "beui",
+  "slug": "shutter-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/shutter.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/shutter.ts"
+ },
+ "beui-signup-form": {
+  "kit": "beui",
+  "slug": "signup-form",
+  "src": "beui-src/signup-form.txt",
+  "path": ""
+ },
+ "beui-slide-game": {
+  "kit": "beui",
+  "slug": "slide-game",
+  "src": "sources/src/components/beui/components/motion/slide-game.tsx.txt",
+  "path": "src/components/beui/components/motion/slide-game.tsx"
+ },
+ "beui-snap-sound": {
+  "kit": "beui",
+  "slug": "snap-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/snap.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/snap.ts"
+ },
+ "beui-sortable-stack": {
+  "kit": "beui",
+  "slug": "sortable-stack",
+  "src": "beui-src/sortable-stack.txt",
+  "path": ""
+ },
+ "beui-sound-kit": {
+  "kit": "beui",
+  "slug": "sound-kit",
+  "src": "sources/src/vendor/beui/lib/sounds/index.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/index.ts"
+ },
+ "beui-sparkline": {
+  "kit": "beui",
+  "slug": "sparkline",
+  "src": "beui-src/sparkline.txt",
+  "path": ""
+ },
+ "beui-star-rating": {
+  "kit": "beui",
+  "slug": "star-rating",
+  "src": "beui-src/star-rating.txt",
+  "path": ""
+ },
+ "beui-star-sound": {
+  "kit": "beui",
+  "slug": "star-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/star.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/star.ts"
+ },
+ "beui-status-bar": {
+  "kit": "beui",
+  "slug": "status-bar",
+  "src": "beui-src/status-bar.txt",
+  "path": ""
+ },
+ "beui-status-icon": {
+  "kit": "beui",
+  "slug": "status-icon",
+  "src": "beui-src/status-icon.txt",
+  "path": ""
+ },
+ "beui-streaming-response": {
+  "kit": "beui",
+  "slug": "streaming-response",
+  "src": "beui-src/streaming-response.txt",
+  "path": ""
+ },
+ "beui-success-sound": {
+  "kit": "beui",
+  "slug": "success-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/success.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/success.ts"
+ },
+ "beui-swipe-deck": {
+  "kit": "beui",
+  "slug": "swipe-deck",
+  "src": "beui-src/swipe-deck.txt",
+  "path": ""
+ },
+ "beui-swipe-sound": {
+  "kit": "beui",
+  "slug": "swipe-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/swipe.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/swipe.ts"
+ },
+ "beui-swipeable-list": {
+  "kit": "beui",
+  "slug": "swipeable-list",
+  "src": "beui-src/swipeable-list.txt",
+  "path": ""
+ },
+ "beui-switch": {
+  "kit": "beui",
+  "slug": "switch",
+  "src": "beui-src/switch.txt",
+  "path": ""
+ },
+ "beui-switch-sound": {
+  "kit": "beui",
+  "slug": "switch-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/switch.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/switch.ts"
+ },
+ "beui-table-async": {
+  "kit": "beui",
+  "slug": "table-async",
+  "src": "sources/src/vendor/beui/components/motion/table/index.tsx.txt",
+  "path": "src/vendor/beui/components/motion/table/index.tsx"
+ },
+ "beui-table": {
+  "kit": "beui",
+  "slug": "table",
+  "src": "beui-src/table.txt",
+  "path": ""
+ },
+ "beui-table-editable": {
+  "kit": "beui",
+  "slug": "table-editable",
+  "src": "sources/src/vendor/beui/components/motion/table/index.tsx.txt",
+  "path": "src/vendor/beui/components/motion/table/index.tsx"
+ },
+ "beui-tap-sound": {
+  "kit": "beui",
+  "slug": "tap-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/tap.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/tap.ts"
+ },
+ "beui-chromatic-text-reveal": {
+  "kit": "beui",
+  "slug": "chromatic-text-reveal",
+  "src": "sources/src/vendor/beui/components/motion/chromatic-text-reveal.tsx.txt",
+  "path": "src/vendor/beui/components/motion/chromatic-text-reveal.tsx"
+ },
+ "beui-text-cascade": {
+  "kit": "beui",
+  "slug": "text-cascade",
+  "src": "sources/src/components/beui/components/motion/text-cascade.tsx.txt",
+  "path": "src/components/beui/components/motion/text-cascade.tsx"
+ },
+ "beui-text-reveal": {
+  "kit": "beui",
+  "slug": "text-reveal",
+  "src": "sources/src/vendor/beui/components/motion/text-reveal.tsx.txt",
+  "path": "src/vendor/beui/components/motion/text-reveal.tsx"
+ },
+ "beui-text-scramble": {
+  "kit": "beui",
+  "slug": "text-scramble",
+  "src": "sources/src/components/beui/components/motion/text-scramble.tsx.txt",
+  "path": "src/components/beui/components/motion/text-scramble.tsx"
+ },
+ "beui-text-shimmer": {
+  "kit": "beui",
+  "slug": "text-shimmer",
+  "src": "sources/src/components/beui/components/motion/text-shimmer.tsx.txt",
+  "path": "src/components/beui/components/motion/text-shimmer.tsx"
+ },
+ "beui-text-morph": {
+  "kit": "beui",
+  "slug": "text-morph",
+  "src": "beui-src/text-morph.txt",
+  "path": ""
+ },
+ "beui-theme-toggle": {
+  "kit": "beui",
+  "slug": "theme-toggle",
+  "src": "beui-src/theme-toggle.txt",
+  "path": ""
+ },
+ "beui-tick-sound": {
+  "kit": "beui",
+  "slug": "tick-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/tick.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/tick.ts"
+ },
+ "beui-tilt-card": {
+  "kit": "beui",
+  "slug": "tilt-card",
+  "src": "beui-src/tilt-card.txt",
+  "path": ""
+ },
+ "beui-timer-sound": {
+  "kit": "beui",
+  "slug": "timer-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/timer.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/timer.ts"
+ },
+ "beui-todo-list": {
+  "kit": "beui",
+  "slug": "todo-list",
+  "src": "beui-src/todo-list.txt",
+  "path": ""
+ },
+ "beui-toggle-sound": {
+  "kit": "beui",
+  "slug": "toggle-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/toggle.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/toggle.ts"
+ },
+ "beui-tool-approval": {
+  "kit": "beui",
+  "slug": "tool-approval",
+  "src": "beui-src/tool-approval.txt",
+  "path": ""
+ },
+ "beui-tool-result": {
+  "kit": "beui",
+  "slug": "tool-result",
+  "src": "sources/src/components/beui/components/agents/tool-result.tsx.txt",
+  "path": "src/components/beui/components/agents/tool-result.tsx"
+ },
+ "beui-tooltip": {
+  "kit": "beui",
+  "slug": "tooltip",
+  "src": "beui-src/tooltip.txt",
+  "path": ""
+ },
+ "beui-trash-sound": {
+  "kit": "beui",
+  "slug": "trash-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/trash.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/trash.ts"
+ },
+ "beui-treemap": {
+  "kit": "beui",
+  "slug": "treemap",
+  "src": "beui-src/treemap.txt",
+  "path": ""
+ },
+ "beui-type-sound": {
+  "kit": "beui",
+  "slug": "type-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/type.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/type.ts"
+ },
+ "beui-unlock-sound": {
+  "kit": "beui",
+  "slug": "unlock-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/unlock.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/unlock.ts"
+ },
+ "beui-upvote-button": {
+  "kit": "beui",
+  "slug": "upvote-button",
+  "src": "beui-src/upvote-button.txt",
+  "path": ""
+ },
+ "beui-voice-note": {
+  "kit": "beui",
+  "slug": "voice-note",
+  "src": "beui-src/voice-note.txt",
+  "path": ""
+ },
+ "beui-voice-orb": {
+  "kit": "beui",
+  "slug": "voice-orb",
+  "src": "beui-src/voice-orb.txt",
+  "path": ""
+ },
+ "beui-volume-profile": {
+  "kit": "beui",
+  "slug": "volume-profile",
+  "src": "beui-src/volume-profile.txt",
+  "path": ""
+ },
+ "beui-wallet-card": {
+  "kit": "beui",
+  "slug": "wallet-card",
+  "src": "beui-src/wallet-card.txt",
+  "path": ""
+ },
+ "beui-warning-sound": {
+  "kit": "beui",
+  "slug": "warning-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/warning.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/warning.ts"
+ },
+ "beui-wave-reveal": {
+  "kit": "beui",
+  "slug": "wave-reveal",
+  "src": "beui-src/wave-reveal.txt",
+  "path": ""
+ },
+ "beui-wheel-picker": {
+  "kit": "beui",
+  "slug": "wheel-picker",
+  "src": "beui-src/wheel-picker.txt",
+  "path": ""
+ },
+ "beui-whisper-sound": {
+  "kit": "beui",
+  "slug": "whisper-sound",
+  "src": "sources/src/vendor/beui/lib/sounds/whisper.ts.txt",
+  "path": "src/vendor/beui/lib/sounds/whisper.ts"
+ },
+ "beui-not-found-glitch": {
+  "kit": "beui",
+  "slug": "not-found-glitch",
+  "src": "sources/src/components/beui/components/motion/not-found/glitch.tsx.txt",
+  "path": "src/components/beui/components/motion/not-found/glitch.tsx"
+ },
+ "beui-not-found-magnetic": {
+  "kit": "beui",
+  "slug": "not-found-magnetic",
+  "src": "sources/src/components/beui/components/motion/not-found/magnetic.tsx.txt",
+  "path": "src/components/beui/components/motion/not-found/magnetic.tsx"
+ },
+ "beui-not-found-spotlight": {
+  "kit": "beui",
+  "slug": "not-found-spotlight",
+  "src": "sources/src/components/beui/components/motion/not-found/spotlight.tsx.txt",
+  "path": "src/components/beui/components/motion/not-found/spotlight.tsx"
+ },
+ "beui-not-found-stacked": {
+  "kit": "beui",
+  "slug": "not-found-stacked",
+  "src": "sources/src/components/beui/components/motion/not-found/stacked.tsx.txt",
+  "path": "src/components/beui/components/motion/not-found/stacked.tsx"
+ },
+ "beui-not-found-terminal": {
+  "kit": "beui",
+  "slug": "not-found-terminal",
+  "src": "sources/src/components/beui/components/motion/not-found/terminal.tsx.txt",
+  "path": "src/components/beui/components/motion/not-found/terminal.tsx"
+ },
+ "reactbits-animatedcontent": {
+  "kit": "",
+  "slug": "animatedcontent",
+  "src": "sources/src/components/reactbits/animatedcontent/AnimatedContent/AnimatedContent.tsx.txt",
+  "path": "src/components/reactbits/animatedcontent/AnimatedContent/AnimatedContent.tsx"
+ },
+ "reactbits-blobcursor": {
+  "kit": "",
+  "slug": "blobcursor",
+  "src": "sources/src/components/reactbits/blobcursor/BlobCursor/BlobCursor.tsx.txt",
+  "path": "src/components/reactbits/blobcursor/BlobCursor/BlobCursor.tsx"
+ },
+ "reactbits-clickspark": {
+  "kit": "",
+  "slug": "clickspark",
+  "src": "sources/src/components/reactbits/clickspark/ClickSpark/ClickSpark.tsx.txt",
+  "path": "src/components/reactbits/clickspark/ClickSpark/ClickSpark.tsx"
+ },
+ "reactbits-crosshair": {
+  "kit": "",
+  "slug": "crosshair",
+  "src": "sources/src/components/reactbits/crosshair/Crosshair/Crosshair.tsx.txt",
+  "path": "src/components/reactbits/crosshair/Crosshair/Crosshair.tsx"
+ },
+ "reactbits-cubes": {
+  "kit": "",
+  "slug": "cubes",
+  "src": "sources/src/components/reactbits/cubes/Cubes/Cubes.tsx.txt",
+  "path": "src/components/reactbits/cubes/Cubes/Cubes.tsx"
+ },
+ "reactbits-electricborder": {
+  "kit": "",
+  "slug": "electricborder",
+  "src": "sources/src/components/reactbits/electricborder/ElectricBorder/ElectricBorder.tsx.txt",
+  "path": "src/components/reactbits/electricborder/ElectricBorder/ElectricBorder.tsx"
+ },
+ "reactbits-fadecontent": {
+  "kit": "",
+  "slug": "fadecontent",
+  "src": "sources/src/components/reactbits/fadecontent/FadeContent/FadeContent.tsx.txt",
+  "path": "src/components/reactbits/fadecontent/FadeContent/FadeContent.tsx"
+ },
+ "reactbits-glarehover": {
+  "kit": "",
+  "slug": "glarehover",
+  "src": "sources/src/components/reactbits/glarehover/GlareHover/GlareHover.tsx.txt",
+  "path": "src/components/reactbits/glarehover/GlareHover/GlareHover.tsx"
+ },
+ "reactbits-gradualblur": {
+  "kit": "",
+  "slug": "gradualblur",
+  "src": "sources/src/components/reactbits/gradualblur/GradualBlur/GradualBlur.tsx.txt",
+  "path": "src/components/reactbits/gradualblur/GradualBlur/GradualBlur.tsx"
+ },
+ "reactbits-neonlogo": {
+  "kit": "",
+  "slug": "neonlogo",
+  "src": "sources/src/components/reactbits/neonlogo/NeonLogo/NeonLogo.tsx.txt",
+  "path": "src/components/reactbits/neonlogo/NeonLogo/NeonLogo.tsx"
+ },
+ "reactbits-crystalizedball": {
+  "kit": "",
+  "slug": "crystalizedball",
+  "src": "sources/src/components/reactbits/crystalizedball/CrystalizedBall/CrystalizedBall.tsx.txt",
+  "path": "src/components/reactbits/crystalizedball/CrystalizedBall/CrystalizedBall.tsx"
+ },
+ "reactbits-electriclogo": {
+  "kit": "",
+  "slug": "electriclogo",
+  "src": "sources/src/components/reactbits/electriclogo/ElectricLogo/ElectricLogo.tsx.txt",
+  "path": "src/components/reactbits/electriclogo/ElectricLogo/ElectricLogo.tsx"
+ },
+ "reactbits-ditherveil": {
+  "kit": "",
+  "slug": "ditherveil",
+  "src": "sources/src/components/reactbits/ditherveil/DitherVeil/DitherVeil.tsx.txt",
+  "path": "src/components/reactbits/ditherveil/DitherVeil/DitherVeil.tsx"
+ },
+ "reactbits-glowcursor": {
+  "kit": "",
+  "slug": "glowcursor",
+  "src": "sources/src/components/reactbits/glowcursor/GlowCursor/GlowCursor.tsx.txt",
+  "path": "src/components/reactbits/glowcursor/GlowCursor/GlowCursor.tsx"
+ },
+ "reactbits-ghostcursor": {
+  "kit": "",
+  "slug": "ghostcursor",
+  "src": "sources/src/components/reactbits/ghostcursor/GhostCursor/GhostCursor.tsx.txt",
+  "path": "src/components/reactbits/ghostcursor/GhostCursor/GhostCursor.tsx"
+ },
+ "reactbits-imagetrail": {
+  "kit": "",
+  "slug": "imagetrail",
+  "src": "sources/src/components/reactbits/imagetrail/ImageTrail/ImageTrail.tsx.txt",
+  "path": "src/components/reactbits/imagetrail/ImageTrail/ImageTrail.tsx"
+ },
+ "reactbits-logoloop": {
+  "kit": "",
+  "slug": "logoloop",
+  "src": "sources/src/components/reactbits/logoloop/LogoLoop/LogoLoop.tsx.txt",
+  "path": "src/components/reactbits/logoloop/LogoLoop/LogoLoop.tsx"
+ },
+ "reactbits-magnet": {
+  "kit": "",
+  "slug": "magnet",
+  "src": "sources/src/components/reactbits/magnet/Magnet/Magnet.tsx.txt",
+  "path": "src/components/reactbits/magnet/Magnet/Magnet.tsx"
+ },
+ "reactbits-metaballs": {
+  "kit": "",
+  "slug": "metaballs",
+  "src": "sources/src/components/reactbits/metaballs/MetaBalls/MetaBalls.tsx.txt",
+  "path": "src/components/reactbits/metaballs/MetaBalls/MetaBalls.tsx"
+ },
+ "reactbits-strands": {
+  "kit": "",
+  "slug": "strands",
+  "src": "sources/src/components/reactbits/strands/Strands/Strands.tsx.txt",
+  "path": "src/components/reactbits/strands/Strands/Strands.tsx"
+ },
+ "reactbits-metallicpaint": {
+  "kit": "",
+  "slug": "metallicpaint",
+  "src": "sources/src/components/reactbits/metallicpaint/MetallicPaint/MetallicPaint.tsx.txt",
+  "path": "src/components/reactbits/metallicpaint/MetallicPaint/MetallicPaint.tsx"
+ },
+ "reactbits-noise": {
+  "kit": "",
+  "slug": "noise",
+  "src": "sources/src/components/reactbits/noise/Noise/Noise.tsx.txt",
+  "path": "src/components/reactbits/noise/Noise/Noise.tsx"
+ },
+ "reactbits-pixeltrail": {
+  "kit": "",
+  "slug": "pixeltrail",
+  "src": "sources/src/components/reactbits/pixeltrail/PixelTrail/PixelTrail.tsx.txt",
+  "path": "src/components/reactbits/pixeltrail/PixelTrail/PixelTrail.tsx"
+ },
+ "reactbits-pixeltransition": {
+  "kit": "",
+  "slug": "pixeltransition",
+  "src": "sources/src/components/reactbits/pixeltransition/PixelTransition/PixelTransition.tsx.txt",
+  "path": "src/components/reactbits/pixeltransition/PixelTransition/PixelTransition.tsx"
+ },
+ "reactbits-pixelswap": {
+  "kit": "",
+  "slug": "pixelswap",
+  "src": "sources/src/vendor/reactbits/pixelswap/PixelSwap/PixelSwap.tsx.txt",
+  "path": "src/vendor/reactbits/pixelswap/PixelSwap/PixelSwap.tsx"
+ },
+ "reactbits-ribbons": {
+  "kit": "",
+  "slug": "ribbons",
+  "src": "sources/src/components/reactbits/ribbons/Ribbons/Ribbons.tsx.txt",
+  "path": "src/components/reactbits/ribbons/Ribbons/Ribbons.tsx"
+ },
+ "reactbits-shapeblur": {
+  "kit": "",
+  "slug": "shapeblur",
+  "src": "sources/src/components/reactbits/shapeblur/ShapeBlur/ShapeBlur.tsx.txt",
+  "path": "src/components/reactbits/shapeblur/ShapeBlur/ShapeBlur.tsx"
+ },
+ "reactbits-splashcursor": {
+  "kit": "",
+  "slug": "splashcursor",
+  "src": "sources/src/components/reactbits/splashcursor/SplashCursor/SplashCursor.tsx.txt",
+  "path": "src/components/reactbits/splashcursor/SplashCursor/SplashCursor.tsx"
+ },
+ "reactbits-starborder": {
+  "kit": "",
+  "slug": "starborder",
+  "src": "sources/src/components/reactbits/starborder/StarBorder/StarBorder.tsx.txt",
+  "path": "src/components/reactbits/starborder/StarBorder/StarBorder.tsx"
+ },
+ "reactbits-stickerpeel": {
+  "kit": "",
+  "slug": "stickerpeel",
+  "src": "sources/src/components/reactbits/stickerpeel/StickerPeel/StickerPeel.tsx.txt",
+  "path": "src/components/reactbits/stickerpeel/StickerPeel/StickerPeel.tsx"
+ },
+ "reactbits-targetcursor": {
+  "kit": "",
+  "slug": "targetcursor",
+  "src": "sources/src/components/reactbits/targetcursor/TargetCursor/TargetCursor.tsx.txt",
+  "path": "src/components/reactbits/targetcursor/TargetCursor/TargetCursor.tsx"
+ },
+ "reactbits-laserflow": {
+  "kit": "",
+  "slug": "laserflow",
+  "src": "sources/src/components/reactbits/laserflow/LaserFlow/LaserFlow.tsx.txt",
+  "path": "src/components/reactbits/laserflow/LaserFlow/LaserFlow.tsx"
+ },
+ "reactbits-antigravity": {
+  "kit": "",
+  "slug": "antigravity",
+  "src": "sources/src/components/reactbits/antigravity/Antigravity/Antigravity.tsx.txt",
+  "path": "src/components/reactbits/antigravity/Antigravity/Antigravity.tsx"
+ },
+ "reactbits-orbitimages": {
+  "kit": "",
+  "slug": "orbitimages",
+  "src": "sources/src/components/reactbits/orbitimages/OrbitImages/OrbitImages.tsx.txt",
+  "path": "src/components/reactbits/orbitimages/OrbitImages/OrbitImages.tsx"
+ },
+ "reactbits-asciitext": {
+  "kit": "",
+  "slug": "asciitext",
+  "src": "sources/src/components/reactbits/asciitext/ASCIIText/ASCIIText.tsx.txt",
+  "path": "src/components/reactbits/asciitext/ASCIIText/ASCIIText.tsx"
+ },
+ "reactbits-circulartext": {
+  "kit": "",
+  "slug": "circulartext",
+  "src": "sources/src/components/reactbits/circulartext/CircularText/CircularText.tsx.txt",
+  "path": "src/components/reactbits/circulartext/CircularText/CircularText.tsx"
+ },
+ "reactbits-countup": {
+  "kit": "",
+  "slug": "countup",
+  "src": "sources/src/components/reactbits/countup/CountUp/CountUp.tsx.txt",
+  "path": "src/components/reactbits/countup/CountUp/CountUp.tsx"
+ },
+ "reactbits-curvedloop": {
+  "kit": "",
+  "slug": "curvedloop",
+  "src": "sources/src/components/reactbits/curvedloop/CurvedLoop/CurvedLoop.tsx.txt",
+  "path": "src/components/reactbits/curvedloop/CurvedLoop/CurvedLoop.tsx"
+ },
+ "reactbits-decryptedtext": {
+  "kit": "",
+  "slug": "decryptedtext",
+  "src": "sources/src/components/reactbits/decryptedtext/DecryptedText/DecryptedText.tsx.txt",
+  "path": "src/components/reactbits/decryptedtext/DecryptedText/DecryptedText.tsx"
+ },
+ "reactbits-fallingtext": {
+  "kit": "",
+  "slug": "fallingtext",
+  "src": "sources/src/vendor/reactbits/fallingtext/FallingText/FallingText.tsx.txt",
+  "path": "src/vendor/reactbits/fallingtext/FallingText/FallingText.tsx"
+ },
+ "reactbits-fuzzytext": {
+  "kit": "",
+  "slug": "fuzzytext",
+  "src": "sources/src/components/reactbits/fuzzytext/FuzzyText/FuzzyText.tsx.txt",
+  "path": "src/components/reactbits/fuzzytext/FuzzyText/FuzzyText.tsx"
+ },
+ "reactbits-glitchtext": {
+  "kit": "",
+  "slug": "glitchtext",
+  "src": "sources/src/components/reactbits/glitchtext/GlitchText/GlitchText.tsx.txt",
+  "path": "src/components/reactbits/glitchtext/GlitchText/GlitchText.tsx"
+ },
+ "reactbits-gradienttext": {
+  "kit": "",
+  "slug": "gradienttext",
+  "src": "sources/src/components/reactbits/gradienttext/GradientText/GradientText.tsx.txt",
+  "path": "src/components/reactbits/gradienttext/GradientText/GradientText.tsx"
+ },
+ "reactbits-rotatingtext": {
+  "kit": "",
+  "slug": "rotatingtext",
+  "src": "sources/src/components/reactbits/rotatingtext/RotatingText/RotatingText.tsx.txt",
+  "path": "src/components/reactbits/rotatingtext/RotatingText/RotatingText.tsx"
+ },
+ "reactbits-scrambledtext": {
+  "kit": "",
+  "slug": "scrambledtext",
+  "src": "sources/src/components/reactbits/scrambledtext/ScrambledText/ScrambledText.tsx.txt",
+  "path": "src/components/reactbits/scrambledtext/ScrambledText/ScrambledText.tsx"
+ },
+ "reactbits-scrollfloat": {
+  "kit": "",
+  "slug": "scrollfloat",
+  "src": "sources/src/components/reactbits/scrollfloat/ScrollFloat/ScrollFloat.tsx.txt",
+  "path": "src/components/reactbits/scrollfloat/ScrollFloat/ScrollFloat.tsx"
+ },
+ "reactbits-scrollreveal": {
+  "kit": "",
+  "slug": "scrollreveal",
+  "src": "sources/src/components/reactbits/scrollreveal/ScrollReveal/ScrollReveal.tsx.txt",
+  "path": "src/components/reactbits/scrollreveal/ScrollReveal/ScrollReveal.tsx"
+ },
+ "reactbits-scrollvelocity": {
+  "kit": "",
+  "slug": "scrollvelocity",
+  "src": "sources/src/vendor/reactbits/scrollvelocity/ScrollVelocity/ScrollVelocity.tsx.txt",
+  "path": "src/vendor/reactbits/scrollvelocity/ScrollVelocity/ScrollVelocity.tsx"
+ },
+ "reactbits-textcursor": {
+  "kit": "",
+  "slug": "textcursor",
+  "src": "sources/src/components/reactbits/textcursor/TextCursor/TextCursor.tsx.txt",
+  "path": "src/components/reactbits/textcursor/TextCursor/TextCursor.tsx"
+ },
+ "reactbits-textpressure": {
+  "kit": "",
+  "slug": "textpressure",
+  "src": "sources/src/components/reactbits/textpressure/TextPressure/TextPressure.tsx.txt",
+  "path": "src/components/reactbits/textpressure/TextPressure/TextPressure.tsx"
+ },
+ "reactbits-texttype": {
+  "kit": "",
+  "slug": "texttype",
+  "src": "sources/src/components/reactbits/texttype/TextType/TextType.tsx.txt",
+  "path": "src/components/reactbits/texttype/TextType/TextType.tsx"
+ },
+ "reactbits-truefocus": {
+  "kit": "",
+  "slug": "truefocus",
+  "src": "sources/src/components/reactbits/truefocus/TrueFocus/TrueFocus.tsx.txt",
+  "path": "src/components/reactbits/truefocus/TrueFocus/TrueFocus.tsx"
+ },
+ "reactbits-variableproximity": {
+  "kit": "",
+  "slug": "variableproximity",
+  "src": "sources/src/components/reactbits/variableproximity/VariableProximity/VariableProximity.tsx.txt",
+  "path": "src/components/reactbits/variableproximity/VariableProximity/VariableProximity.tsx"
+ },
+ "reactbits-shuffle": {
+  "kit": "",
+  "slug": "shuffle",
+  "src": "sources/src/components/reactbits/shuffle/Shuffle/Shuffle.tsx.txt",
+  "path": "src/components/reactbits/shuffle/Shuffle/Shuffle.tsx"
+ },
+ "reactbits-particletext": {
+  "kit": "",
+  "slug": "particletext",
+  "src": "sources/src/components/reactbits/particletext/ParticleText/ParticleText.tsx.txt",
+  "path": "src/components/reactbits/particletext/ParticleText/ParticleText.tsx"
+ },
+ "reactbits-splitflaptext": {
+  "kit": "",
+  "slug": "splitflaptext",
+  "src": "sources/src/components/reactbits/splitflaptext/SplitFlapText/SplitFlapText.tsx.txt",
+  "path": "src/components/reactbits/splitflaptext/SplitFlapText/SplitFlapText.tsx"
+ },
+ "reactbits-warptext": {
+  "kit": "",
+  "slug": "warptext",
+  "src": "sources/src/components/reactbits/warptext/WarpText/WarpText.tsx.txt",
+  "path": "src/components/reactbits/warptext/WarpText/WarpText.tsx"
+ },
+ "reactbits-techtext": {
+  "kit": "",
+  "slug": "techtext",
+  "src": "sources/src/components/reactbits/techtext/TechText/TechText.tsx.txt",
+  "path": "src/components/reactbits/techtext/TechText/TechText.tsx"
+ },
+ "reactbits-stroketext": {
+  "kit": "",
+  "slug": "stroketext",
+  "src": "sources/src/components/reactbits/stroketext/StrokeText/StrokeText.tsx.txt",
+  "path": "src/components/reactbits/stroketext/StrokeText/StrokeText.tsx"
+ },
+ "reactbits-depthtext": {
+  "kit": "",
+  "slug": "depthtext",
+  "src": "sources/src/components/reactbits/depthtext/DepthText/DepthText.tsx.txt",
+  "path": "src/components/reactbits/depthtext/DepthText/DepthText.tsx"
+ },
+ "reactbits-foldtext": {
+  "kit": "",
+  "slug": "foldtext",
+  "src": "sources/src/vendor/reactbits/foldtext/FoldText/FoldText.tsx.txt",
+  "path": "src/vendor/reactbits/foldtext/FoldText/FoldText.tsx"
+ },
+ "reactbits-echotext": {
+  "kit": "",
+  "slug": "echotext",
+  "src": "sources/src/components/reactbits/echotext/EchoText/EchoText.tsx.txt",
+  "path": "src/components/reactbits/echotext/EchoText/EchoText.tsx"
+ },
+ "reactbits-maskedheading": {
+  "kit": "",
+  "slug": "maskedheading",
+  "src": "sources/src/components/reactbits/maskedheading/MaskedHeading/MaskedHeading.tsx.txt",
+  "path": "src/components/reactbits/maskedheading/MaskedHeading/MaskedHeading.tsx"
+ },
+ "reactbits-textloop": {
+  "kit": "",
+  "slug": "textloop",
+  "src": "sources/src/components/reactbits/textloop/TextLoop/TextLoop.tsx.txt",
+  "path": "src/components/reactbits/textloop/TextLoop/TextLoop.tsx"
+ },
+ "reactbits-animatedlist": {
+  "kit": "",
+  "slug": "animatedlist",
+  "src": "sources/src/components/reactbits/animatedlist/AnimatedList/AnimatedList.tsx.txt",
+  "path": "src/components/reactbits/animatedlist/AnimatedList/AnimatedList.tsx"
+ },
+ "reactbits-bouncecards": {
+  "kit": "",
+  "slug": "bouncecards",
+  "src": "sources/src/components/reactbits/bouncecards/BounceCards/BounceCards.tsx.txt",
+  "path": "src/components/reactbits/bouncecards/BounceCards/BounceCards.tsx"
+ },
+ "reactbits-bubblemenu": {
+  "kit": "",
+  "slug": "bubblemenu",
+  "src": "sources/src/components/reactbits/bubblemenu/BubbleMenu/BubbleMenu.tsx.txt",
+  "path": "src/components/reactbits/bubblemenu/BubbleMenu/BubbleMenu.tsx"
+ },
+ "reactbits-cardnav": {
+  "kit": "",
+  "slug": "cardnav",
+  "src": "sources/src/components/reactbits/cardnav/CardNav/CardNav.tsx.txt",
+  "path": "src/components/reactbits/cardnav/CardNav/CardNav.tsx"
+ },
+ "reactbits-cardswap": {
+  "kit": "",
+  "slug": "cardswap",
+  "src": "sources/src/components/reactbits/cardswap/CardSwap/CardSwap.tsx.txt",
+  "path": "src/components/reactbits/cardswap/CardSwap/CardSwap.tsx"
+ },
+ "reactbits-carousel": {
+  "kit": "",
+  "slug": "carousel",
+  "src": "sources/src/components/reactbits/carousel/Carousel/Carousel.tsx.txt",
+  "path": "src/components/reactbits/carousel/Carousel/Carousel.tsx"
+ },
+ "reactbits-chromagrid": {
+  "kit": "",
+  "slug": "chromagrid",
+  "src": "sources/src/components/reactbits/chromagrid/ChromaGrid/ChromaGrid.tsx.txt",
+  "path": "src/components/reactbits/chromagrid/ChromaGrid/ChromaGrid.tsx"
+ },
+ "reactbits-holocard": {
+  "kit": "",
+  "slug": "holocard",
+  "src": "sources/src/components/reactbits/holocard/HoloCard/HoloCard.tsx.txt",
+  "path": "src/components/reactbits/holocard/HoloCard/HoloCard.tsx"
+ },
+ "reactbits-circularcarousel": {
+  "kit": "",
+  "slug": "circularcarousel",
+  "src": "sources/src/components/reactbits/circularcarousel/CircularCarousel/CircularCarousel.tsx.txt",
+  "path": "src/components/reactbits/circularcarousel/CircularCarousel/CircularCarousel.tsx"
+ },
+ "reactbits-flexcarousel": {
+  "kit": "",
+  "slug": "flexcarousel",
+  "src": "sources/src/vendor/reactbits/flexcarousel/FlexCarousel/FlexCarousel.tsx.txt",
+  "path": "src/vendor/reactbits/flexcarousel/FlexCarousel/FlexCarousel.tsx"
+ },
+ "reactbits-depthcarousel": {
+  "kit": "",
+  "slug": "depthcarousel",
+  "src": "sources/src/components/reactbits/depthcarousel/DepthCarousel/DepthCarousel.tsx.txt",
+  "path": "src/components/reactbits/depthcarousel/DepthCarousel/DepthCarousel.tsx"
+ },
+ "reactbits-accordiongallery": {
+  "kit": "",
+  "slug": "accordiongallery",
+  "src": "sources/src/components/reactbits/accordiongallery/AccordionGallery/AccordionGallery.tsx.txt",
+  "path": "src/components/reactbits/accordiongallery/AccordionGallery/AccordionGallery.tsx"
+ },
+ "reactbits-morphslider": {
+  "kit": "",
+  "slug": "morphslider",
+  "src": "sources/src/vendor/reactbits/morphslider/MorphSlider/MorphSlider.tsx.txt",
+  "path": "src/vendor/reactbits/morphslider/MorphSlider/MorphSlider.tsx"
+ },
+ "reactbits-driftwall": {
+  "kit": "",
+  "slug": "driftwall",
+  "src": "sources/src/components/reactbits/driftwall/DriftWall/DriftWall.tsx.txt",
+  "path": "src/components/reactbits/driftwall/DriftWall/DriftWall.tsx"
+ },
+ "reactbits-circulargallery": {
+  "kit": "",
+  "slug": "circulargallery",
+  "src": "sources/src/components/reactbits/circulargallery/CircularGallery/CircularGallery.tsx.txt",
+  "path": "src/components/reactbits/circulargallery/CircularGallery/CircularGallery.tsx"
+ },
+ "reactbits-counter": {
+  "kit": "",
+  "slug": "counter",
+  "src": "sources/src/components/reactbits/counter/Counter/Counter.tsx.txt",
+  "path": "src/components/reactbits/counter/Counter/Counter.tsx"
+ },
+ "reactbits-decaycard": {
+  "kit": "",
+  "slug": "decaycard",
+  "src": "sources/src/components/reactbits/decaycard/DecayCard/DecayCard.tsx.txt",
+  "path": "src/components/reactbits/decaycard/DecayCard/DecayCard.tsx"
+ },
+ "reactbits-domegallery": {
+  "kit": "",
+  "slug": "domegallery",
+  "src": "sources/src/components/reactbits/domegallery/DomeGallery/DomeGallery.tsx.txt",
+  "path": "src/components/reactbits/domegallery/DomeGallery/DomeGallery.tsx"
+ },
+ "reactbits-elasticslider": {
+  "kit": "",
+  "slug": "elasticslider",
+  "src": "sources/src/components/reactbits/elasticslider/ElasticSlider/ElasticSlider.tsx.txt",
+  "path": "src/components/reactbits/elasticslider/ElasticSlider/ElasticSlider.tsx"
+ },
+ "reactbits-flowingmenu": {
+  "kit": "",
+  "slug": "flowingmenu",
+  "src": "sources/src/components/reactbits/flowingmenu/FlowingMenu/FlowingMenu.tsx.txt",
+  "path": "src/components/reactbits/flowingmenu/FlowingMenu/FlowingMenu.tsx"
+ },
+ "reactbits-fluidglass": {
+  "kit": "",
+  "slug": "fluidglass",
+  "src": "sources/src/components/reactbits/fluidglass/FluidGlass/FluidGlass.tsx.txt",
+  "path": "src/components/reactbits/fluidglass/FluidGlass/FluidGlass.tsx"
+ },
+ "reactbits-flyingposters": {
+  "kit": "",
+  "slug": "flyingposters",
+  "src": "sources/src/components/reactbits/flyingposters/FlyingPosters/FlyingPosters.tsx.txt",
+  "path": "src/components/reactbits/flyingposters/FlyingPosters/FlyingPosters.tsx"
+ },
+ "reactbits-folder": {
+  "kit": "",
+  "slug": "folder",
+  "src": "sources/src/components/reactbits/folder/Folder/Folder.tsx.txt",
+  "path": "src/components/reactbits/folder/Folder/Folder.tsx"
+ },
+ "reactbits-glassicons": {
+  "kit": "",
+  "slug": "glassicons",
+  "src": "sources/src/components/reactbits/glassicons/GlassIcons/GlassIcons.tsx.txt",
+  "path": "src/components/reactbits/glassicons/GlassIcons/GlassIcons.tsx"
+ },
+ "reactbits-glasssurface": {
+  "kit": "",
+  "slug": "glasssurface",
+  "src": "sources/src/components/reactbits/glasssurface/GlassSurface/GlassSurface.tsx.txt",
+  "path": "src/components/reactbits/glasssurface/GlassSurface/GlassSurface.tsx"
+ },
+ "reactbits-gooeynav": {
+  "kit": "",
+  "slug": "gooeynav",
+  "src": "sources/src/components/reactbits/gooeynav/GooeyNav/GooeyNav.tsx.txt",
+  "path": "src/components/reactbits/gooeynav/GooeyNav/GooeyNav.tsx"
+ },
+ "reactbits-infinitespiral": {
+  "kit": "",
+  "slug": "infinitespiral",
+  "src": "sources/src/components/reactbits/infinitespiral/InfiniteSpiral/InfiniteSpiral.tsx.txt",
+  "path": "src/components/reactbits/infinitespiral/InfiniteSpiral/InfiniteSpiral.tsx"
+ },
+ "reactbits-infinitemenu": {
+  "kit": "",
+  "slug": "infinitemenu",
+  "src": "sources/src/components/reactbits/infinitemenu/InfiniteMenu/InfiniteMenu.tsx.txt",
+  "path": "src/components/reactbits/infinitemenu/InfiniteMenu/InfiniteMenu.tsx"
+ },
+ "reactbits-lanyard": {
+  "kit": "",
+  "slug": "lanyard",
+  "src": "sources/src/components/reactbits/lanyard/Lanyard/Lanyard.tsx.txt",
+  "path": "src/components/reactbits/lanyard/Lanyard/Lanyard.tsx"
+ },
+ "reactbits-magicbento": {
+  "kit": "",
+  "slug": "magicbento",
+  "src": "sources/src/components/reactbits/magicbento/MagicBento/MagicBento.tsx.txt",
+  "path": "src/components/reactbits/magicbento/MagicBento/MagicBento.tsx"
+ },
+ "reactbits-masonry": {
+  "kit": "",
+  "slug": "masonry",
+  "src": "sources/src/vendor/reactbits/masonry/Masonry/Masonry.tsx.txt",
+  "path": "src/vendor/reactbits/masonry/Masonry/Masonry.tsx"
+ },
+ "reactbits-modelviewer": {
+  "kit": "",
+  "slug": "modelviewer",
+  "src": "sources/src/components/reactbits/modelviewer/ModelViewer/ModelViewer.tsx.txt",
+  "path": "src/components/reactbits/modelviewer/ModelViewer/ModelViewer.tsx"
+ },
+ "reactbits-pillnav": {
+  "kit": "",
+  "slug": "pillnav",
+  "src": "sources/src/components/reactbits/pillnav/PillNav/PillNav.tsx.txt",
+  "path": "src/components/reactbits/pillnav/PillNav/PillNav.tsx"
+ },
+ "reactbits-pixelcard": {
+  "kit": "",
+  "slug": "pixelcard",
+  "src": "sources/src/components/reactbits/pixelcard/PixelCard/PixelCard.tsx.txt",
+  "path": "src/components/reactbits/pixelcard/PixelCard/PixelCard.tsx"
+ },
+ "reactbits-profilecard": {
+  "kit": "",
+  "slug": "profilecard",
+  "src": "sources/src/components/reactbits/profilecard/ProfileCard/ProfileCard.tsx.txt",
+  "path": "src/components/reactbits/profilecard/ProfileCard/ProfileCard.tsx"
+ },
+ "reactbits-scrollstack": {
+  "kit": "",
+  "slug": "scrollstack",
+  "src": "sources/src/components/reactbits/scrollstack/ScrollStack/ScrollStack.tsx.txt",
+  "path": "src/components/reactbits/scrollstack/ScrollStack/ScrollStack.tsx"
+ },
+ "reactbits-spotlightcard": {
+  "kit": "",
+  "slug": "spotlightcard",
+  "src": "sources/src/components/reactbits/spotlightcard/SpotlightCard/SpotlightCard.tsx.txt",
+  "path": "src/components/reactbits/spotlightcard/SpotlightCard/SpotlightCard.tsx"
+ },
+ "reactbits-borderglow": {
+  "kit": "",
+  "slug": "borderglow",
+  "src": "sources/src/components/reactbits/borderglow/BorderGlow/BorderGlow.tsx.txt",
+  "path": "src/components/reactbits/borderglow/BorderGlow/BorderGlow.tsx"
+ },
+ "reactbits-linesidebar": {
+  "kit": "",
+  "slug": "linesidebar",
+  "src": "sources/src/components/reactbits/linesidebar/LineSidebar/LineSidebar.tsx.txt",
+  "path": "src/components/reactbits/linesidebar/LineSidebar/LineSidebar.tsx"
+ },
+ "reactbits-optionwheel": {
+  "kit": "",
+  "slug": "optionwheel",
+  "src": "sources/src/components/reactbits/optionwheel/OptionWheel/OptionWheel.tsx.txt",
+  "path": "src/components/reactbits/optionwheel/OptionWheel/OptionWheel.tsx"
+ },
+ "reactbits-specularbutton": {
+  "kit": "",
+  "slug": "specularbutton",
+  "src": "sources/src/components/reactbits/specularbutton/SpecularButton/SpecularButton.tsx.txt",
+  "path": "src/components/reactbits/specularbutton/SpecularButton/SpecularButton.tsx"
+ },
+ "reactbits-elasticmesh": {
+  "kit": "",
+  "slug": "elasticmesh",
+  "src": "sources/src/components/reactbits/elasticmesh/ElasticMesh/ElasticMesh.tsx.txt",
+  "path": "src/components/reactbits/elasticmesh/ElasticMesh/ElasticMesh.tsx"
+ },
+ "reactbits-rippledistortion": {
+  "kit": "",
+  "slug": "rippledistortion",
+  "src": "sources/src/components/reactbits/rippledistortion/RippleDistortion/RippleDistortion.tsx.txt",
+  "path": "src/components/reactbits/rippledistortion/RippleDistortion/RippleDistortion.tsx"
+ },
+ "reactbits-swarmcursor": {
+  "kit": "",
+  "slug": "swarmcursor",
+  "src": "sources/src/components/reactbits/swarmcursor/SwarmCursor/SwarmCursor.tsx.txt",
+  "path": "src/components/reactbits/swarmcursor/SwarmCursor/SwarmCursor.tsx"
+ },
+ "reactbits-halftonereveal": {
+  "kit": "",
+  "slug": "halftonereveal",
+  "src": "sources/src/components/reactbits/halftonereveal/HalftoneReveal/HalftoneReveal.tsx.txt",
+  "path": "src/components/reactbits/halftonereveal/HalftoneReveal/HalftoneReveal.tsx"
+ },
+ "reactbits-scrollexpand": {
+  "kit": "",
+  "slug": "scrollexpand",
+  "src": "sources/src/components/reactbits/scrollexpand/ScrollExpand/ScrollExpand.tsx.txt",
+  "path": "src/components/reactbits/scrollexpand/ScrollExpand/ScrollExpand.tsx"
+ },
+ "reactbits-cursorgrid": {
+  "kit": "",
+  "slug": "cursorgrid",
+  "src": "sources/src/components/reactbits/cursorgrid/CursorGrid/CursorGrid.tsx.txt",
+  "path": "src/components/reactbits/cursorgrid/CursorGrid/CursorGrid.tsx"
+ },
+ "reactbits-curvedinput": {
+  "kit": "",
+  "slug": "curvedinput",
+  "src": "sources/src/components/reactbits/curvedinput/CurvedInput/CurvedInput.tsx.txt",
+  "path": "src/components/reactbits/curvedinput/CurvedInput/CurvedInput.tsx"
+ },
+ "reactbits-stack": {
+  "kit": "",
+  "slug": "stack",
+  "src": "sources/src/components/reactbits/stack/Stack/Stack.tsx.txt",
+  "path": "src/components/reactbits/stack/Stack/Stack.tsx"
+ },
+ "reactbits-stepper": {
+  "kit": "",
+  "slug": "stepper",
+  "src": "sources/src/components/reactbits/stepper/Stepper/Stepper.tsx.txt",
+  "path": "src/components/reactbits/stepper/Stepper/Stepper.tsx"
+ },
+ "reactbits-tiltedcard": {
+  "kit": "",
+  "slug": "tiltedcard",
+  "src": "sources/src/components/reactbits/tiltedcard/TiltedCard/TiltedCard.tsx.txt",
+  "path": "src/components/reactbits/tiltedcard/TiltedCard/TiltedCard.tsx"
+ },
+ "reactbits-staggeredmenu": {
+  "kit": "",
+  "slug": "staggeredmenu",
+  "src": "sources/src/components/reactbits/staggeredmenu/StaggeredMenu/StaggeredMenu.tsx.txt",
+  "path": "src/components/reactbits/staggeredmenu/StaggeredMenu/StaggeredMenu.tsx"
+ },
+ "reactbits-reflectivecard": {
+  "kit": "",
+  "slug": "reflectivecard",
+  "src": "sources/src/components/reactbits/reflectivecard/ReflectiveCard/ReflectiveCard.tsx.txt",
+  "path": "src/components/reactbits/reflectivecard/ReflectiveCard/ReflectiveCard.tsx"
+ },
+ "reactbits-patternwaves": {
+  "kit": "",
+  "slug": "patternwaves",
+  "src": "sources/src/components/reactbits/patternwaves/PatternWaves/PatternWaves.tsx.txt",
+  "path": "src/components/reactbits/patternwaves/PatternWaves/PatternWaves.tsx"
+ },
+ "reactbits-microslats": {
+  "kit": "",
+  "slug": "microslats",
+  "src": "sources/src/components/reactbits/microslats/MicroSlats/MicroSlats.tsx.txt",
+  "path": "src/components/reactbits/microslats/MicroSlats/MicroSlats.tsx"
+ },
+ "reactbits-shapewaves": {
+  "kit": "",
+  "slug": "shapewaves",
+  "src": "sources/src/vendor/reactbits/shapewaves/ShapeWaves/ShapeWaves.tsx.txt",
+  "path": "src/vendor/reactbits/shapewaves/ShapeWaves/ShapeWaves.tsx"
+ },
+ "reactbits-aeroshards": {
+  "kit": "",
+  "slug": "aeroshards",
+  "src": "sources/src/vendor/reactbits/aeroshards/AeroShards/AeroShards.tsx.txt",
+  "path": "src/vendor/reactbits/aeroshards/AeroShards/AeroShards.tsx"
+ },
+ "reactbits-ghostfibers": {
+  "kit": "",
+  "slug": "ghostfibers",
+  "src": "sources/src/components/reactbits/ghostfibers/GhostFibers/GhostFibers.tsx.txt",
+  "path": "src/components/reactbits/ghostfibers/GhostFibers/GhostFibers.tsx"
+ },
+ "reactbits-aurora": {
+  "kit": "",
+  "slug": "aurora",
+  "src": "sources/src/components/reactbits/aurora/Aurora/Aurora.tsx.txt",
+  "path": "src/components/reactbits/aurora/Aurora/Aurora.tsx"
+ },
+ "reactbits-balatro": {
+  "kit": "",
+  "slug": "balatro",
+  "src": "sources/src/components/reactbits/balatro/Balatro/Balatro.tsx.txt",
+  "path": "src/components/reactbits/balatro/Balatro/Balatro.tsx"
+ },
+ "reactbits-ballpit": {
+  "kit": "",
+  "slug": "ballpit",
+  "src": "sources/src/components/reactbits/ballpit/Ballpit/Ballpit.tsx.txt",
+  "path": "src/components/reactbits/ballpit/Ballpit/Ballpit.tsx"
+ },
+ "reactbits-beams": {
+  "kit": "",
+  "slug": "beams",
+  "src": "sources/src/components/reactbits/beams/Beams/Beams.tsx.txt",
+  "path": "src/components/reactbits/beams/Beams/Beams.tsx"
+ },
+ "reactbits-colorbends": {
+  "kit": "",
+  "slug": "colorbends",
+  "src": "sources/src/components/reactbits/colorbends/ColorBends/ColorBends.tsx.txt",
+  "path": "src/components/reactbits/colorbends/ColorBends/ColorBends.tsx"
+ },
+ "reactbits-crtwarp": {
+  "kit": "",
+  "slug": "crtwarp",
+  "src": "sources/src/components/reactbits/crtwarp/CRTWarp/CRTWarp.tsx.txt",
+  "path": "src/components/reactbits/crtwarp/CRTWarp/CRTWarp.tsx"
+ },
+ "reactbits-darkveil": {
+  "kit": "",
+  "slug": "darkveil",
+  "src": "sources/src/components/reactbits/darkveil/DarkVeil/DarkVeil.tsx.txt",
+  "path": "src/components/reactbits/darkveil/DarkVeil/DarkVeil.tsx"
+ },
+ "reactbits-dither": {
+  "kit": "",
+  "slug": "dither",
+  "src": "sources/src/components/reactbits/dither/Dither/Dither.tsx.txt",
+  "path": "src/components/reactbits/dither/Dither/Dither.tsx"
+ },
+ "reactbits-dotfield": {
+  "kit": "",
+  "slug": "dotfield",
+  "src": "sources/src/components/reactbits/dotfield/DotField/DotField.tsx.txt",
+  "path": "src/components/reactbits/dotfield/DotField/DotField.tsx"
+ },
+ "reactbits-dotgrid": {
+  "kit": "",
+  "slug": "dotgrid",
+  "src": "sources/src/components/reactbits/dotgrid/DotGrid/DotGrid.tsx.txt",
+  "path": "src/components/reactbits/dotgrid/DotGrid/DotGrid.tsx"
+ },
+ "reactbits-faultyterminal": {
+  "kit": "",
+  "slug": "faultyterminal",
+  "src": "sources/src/components/reactbits/faultyterminal/FaultyTerminal/FaultyTerminal.tsx.txt",
+  "path": "src/components/reactbits/faultyterminal/FaultyTerminal/FaultyTerminal.tsx"
+ },
+ "reactbits-galaxy": {
+  "kit": "",
+  "slug": "galaxy",
+  "src": "sources/src/components/reactbits/galaxy/Galaxy/Galaxy.tsx.txt",
+  "path": "src/components/reactbits/galaxy/Galaxy/Galaxy.tsx"
+ },
+ "reactbits-gradientblinds": {
+  "kit": "",
+  "slug": "gradientblinds",
+  "src": "sources/src/components/reactbits/gradientblinds/GradientBlinds/GradientBlinds.tsx.txt",
+  "path": "src/components/reactbits/gradientblinds/GradientBlinds/GradientBlinds.tsx"
+ },
+ "reactbits-lightfall": {
+  "kit": "",
+  "slug": "lightfall",
+  "src": "sources/src/components/reactbits/lightfall/Lightfall/Lightfall.tsx.txt",
+  "path": "src/components/reactbits/lightfall/Lightfall/Lightfall.tsx"
+ },
+ "reactbits-fluxlines": {
+  "kit": "",
+  "slug": "fluxlines",
+  "src": "sources/src/components/reactbits/fluxlines/FluxLines/FluxLines.tsx.txt",
+  "path": "src/components/reactbits/fluxlines/FluxLines/FluxLines.tsx"
+ },
+ "reactbits-ferrofluid": {
+  "kit": "",
+  "slug": "ferrofluid",
+  "src": "sources/src/components/reactbits/ferrofluid/Ferrofluid/Ferrofluid.tsx.txt",
+  "path": "src/components/reactbits/ferrofluid/Ferrofluid/Ferrofluid.tsx"
+ },
+ "reactbits-moltenmetal": {
+  "kit": "",
+  "slug": "moltenmetal",
+  "src": "sources/src/components/reactbits/moltenmetal/MoltenMetal/MoltenMetal.tsx.txt",
+  "path": "src/components/reactbits/moltenmetal/MoltenMetal/MoltenMetal.tsx"
+ },
+ "reactbits-gradientwaves": {
+  "kit": "",
+  "slug": "gradientwaves",
+  "src": "sources/src/components/reactbits/gradientwaves/GradientWaves/GradientWaves.tsx.txt",
+  "path": "src/components/reactbits/gradientwaves/GradientWaves/GradientWaves.tsx"
+ },
+ "reactbits-webthreads": {
+  "kit": "",
+  "slug": "webthreads",
+  "src": "sources/src/components/reactbits/webthreads/WebThreads/WebThreads.tsx.txt",
+  "path": "src/components/reactbits/webthreads/WebThreads/WebThreads.tsx"
+ },
+ "reactbits-topography": {
+  "kit": "",
+  "slug": "topography",
+  "src": "sources/src/components/reactbits/topography/Topography/Topography.tsx.txt",
+  "path": "src/components/reactbits/topography/Topography/Topography.tsx"
+ },
+ "reactbits-lighttunnel": {
+  "kit": "",
+  "slug": "lighttunnel",
+  "src": "sources/src/components/reactbits/lighttunnel/LightTunnel/LightTunnel.tsx.txt",
+  "path": "src/components/reactbits/lighttunnel/LightTunnel/LightTunnel.tsx"
+ },
+ "reactbits-slicedwaves": {
+  "kit": "",
+  "slug": "slicedwaves",
+  "src": "sources/src/components/reactbits/slicedwaves/SlicedWaves/SlicedWaves.tsx.txt",
+  "path": "src/components/reactbits/slicedwaves/SlicedWaves/SlicedWaves.tsx"
+ },
+ "reactbits-acidsquares": {
+  "kit": "",
+  "slug": "acidsquares",
+  "src": "sources/src/components/reactbits/acidsquares/AcidSquares/AcidSquares.tsx.txt",
+  "path": "src/components/reactbits/acidsquares/AcidSquares/AcidSquares.tsx"
+ },
+ "reactbits-scanner": {
+  "kit": "",
+  "slug": "scanner",
+  "src": "sources/src/components/reactbits/scanner/Scanner/Scanner.tsx.txt",
+  "path": "src/components/reactbits/scanner/Scanner/Scanner.tsx"
+ },
+ "reactbits-linespiral": {
+  "kit": "",
+  "slug": "linespiral",
+  "src": "sources/src/components/reactbits/linespiral/LineSpiral/LineSpiral.tsx.txt",
+  "path": "src/components/reactbits/linespiral/LineSpiral/LineSpiral.tsx"
+ },
+ "reactbits-heatwave": {
+  "kit": "",
+  "slug": "heatwave",
+  "src": "sources/src/components/reactbits/heatwave/Heatwave/Heatwave.tsx.txt",
+  "path": "src/components/reactbits/heatwave/Heatwave/Heatwave.tsx"
+ },
+ "reactbits-neonglyphs": {
+  "kit": "",
+  "slug": "neonglyphs",
+  "src": "sources/src/components/reactbits/neonglyphs/NeonGlyphs/NeonGlyphs.tsx.txt",
+  "path": "src/components/reactbits/neonglyphs/NeonGlyphs/NeonGlyphs.tsx"
+ },
+ "reactbits-holomosaic": {
+  "kit": "",
+  "slug": "holomosaic",
+  "src": "sources/src/components/reactbits/holomosaic/HoloMosaic/HoloMosaic.tsx.txt",
+  "path": "src/components/reactbits/holomosaic/HoloMosaic/HoloMosaic.tsx"
+ },
+ "reactbits-gradientascii": {
+  "kit": "",
+  "slug": "gradientascii",
+  "src": "sources/src/components/reactbits/gradientascii/GradientASCII/GradientASCII.tsx.txt",
+  "path": "src/components/reactbits/gradientascii/GradientASCII/GradientASCII.tsx"
+ },
+ "reactbits-grainient": {
+  "kit": "",
+  "slug": "grainient",
+  "src": "sources/src/components/reactbits/grainient/Grainient/Grainient.tsx.txt",
+  "path": "src/components/reactbits/grainient/Grainient/Grainient.tsx"
+ },
+ "reactbits-gridscan": {
+  "kit": "",
+  "slug": "gridscan",
+  "src": "sources/src/components/reactbits/gridscan/GridScan/GridScan.tsx.txt",
+  "path": "src/components/reactbits/gridscan/GridScan/GridScan.tsx"
+ },
+ "reactbits-griddistortion": {
+  "kit": "",
+  "slug": "griddistortion",
+  "src": "sources/src/components/reactbits/griddistortion/GridDistortion/GridDistortion.tsx.txt",
+  "path": "src/components/reactbits/griddistortion/GridDistortion/GridDistortion.tsx"
+ },
+ "reactbits-gridmotion": {
+  "kit": "",
+  "slug": "gridmotion",
+  "src": "sources/src/components/reactbits/gridmotion/GridMotion/GridMotion.tsx.txt",
+  "path": "src/components/reactbits/gridmotion/GridMotion/GridMotion.tsx"
+ },
+ "reactbits-hyperspeed": {
+  "kit": "",
+  "slug": "hyperspeed",
+  "src": "sources/src/components/reactbits/hyperspeed/Hyperspeed/Hyperspeed.tsx.txt",
+  "path": "src/components/reactbits/hyperspeed/Hyperspeed/Hyperspeed.tsx"
+ },
+ "reactbits-iridescence": {
+  "kit": "",
+  "slug": "iridescence",
+  "src": "sources/src/components/reactbits/iridescence/Iridescence/Iridescence.tsx.txt",
+  "path": "src/components/reactbits/iridescence/Iridescence/Iridescence.tsx"
+ },
+ "reactbits-letterglitch": {
+  "kit": "",
+  "slug": "letterglitch",
+  "src": "sources/src/components/reactbits/letterglitch/LetterGlitch/LetterGlitch.tsx.txt",
+  "path": "src/components/reactbits/letterglitch/LetterGlitch/LetterGlitch.tsx"
+ },
+ "reactbits-lightrays": {
+  "kit": "",
+  "slug": "lightrays",
+  "src": "sources/src/components/reactbits/lightrays/LightRays/LightRays.tsx.txt",
+  "path": "src/components/reactbits/lightrays/LightRays/LightRays.tsx"
+ },
+ "reactbits-lightning": {
+  "kit": "",
+  "slug": "lightning",
+  "src": "sources/src/components/reactbits/lightning/Lightning/Lightning.tsx.txt",
+  "path": "src/components/reactbits/lightning/Lightning/Lightning.tsx"
+ },
+ "reactbits-linewaves": {
+  "kit": "",
+  "slug": "linewaves",
+  "src": "sources/src/components/reactbits/linewaves/LineWaves/LineWaves.tsx.txt",
+  "path": "src/components/reactbits/linewaves/LineWaves/LineWaves.tsx"
+ },
+ "reactbits-evileye": {
+  "kit": "",
+  "slug": "evileye",
+  "src": "sources/src/components/reactbits/evileye/EvilEye/EvilEye.tsx.txt",
+  "path": "src/components/reactbits/evileye/EvilEye/EvilEye.tsx"
+ },
+ "reactbits-radar": {
+  "kit": "",
+  "slug": "radar",
+  "src": "sources/src/components/reactbits/radar/Radar/Radar.tsx.txt",
+  "path": "src/components/reactbits/radar/Radar/Radar.tsx"
+ },
+ "reactbits-softaurora": {
+  "kit": "",
+  "slug": "softaurora",
+  "src": "sources/src/components/reactbits/softaurora/SoftAurora/SoftAurora.tsx.txt",
+  "path": "src/components/reactbits/softaurora/SoftAurora/SoftAurora.tsx"
+ },
+ "reactbits-magicrings": {
+  "kit": "",
+  "slug": "magicrings",
+  "src": "sources/src/components/reactbits/magicrings/MagicRings/MagicRings.tsx.txt",
+  "path": "src/components/reactbits/magicrings/MagicRings/MagicRings.tsx"
+ },
+ "reactbits-liquidchrome": {
+  "kit": "",
+  "slug": "liquidchrome",
+  "src": "sources/src/components/reactbits/liquidchrome/LiquidChrome/LiquidChrome.tsx.txt",
+  "path": "src/components/reactbits/liquidchrome/LiquidChrome/LiquidChrome.tsx"
+ },
+ "reactbits-orb": {
+  "kit": "",
+  "slug": "orb",
+  "src": "sources/src/components/reactbits/orb/Orb/Orb.tsx.txt",
+  "path": "src/components/reactbits/orb/Orb/Orb.tsx"
+ },
+ "reactbits-particles": {
+  "kit": "",
+  "slug": "particles",
+  "src": "sources/src/components/reactbits/particles/Particles/Particles.tsx.txt",
+  "path": "src/components/reactbits/particles/Particles/Particles.tsx"
+ },
+ "reactbits-pixelblast": {
+  "kit": "",
+  "slug": "pixelblast",
+  "src": "sources/src/components/reactbits/pixelblast/PixelBlast/PixelBlast.tsx.txt",
+  "path": "src/components/reactbits/pixelblast/PixelBlast/PixelBlast.tsx"
+ },
+ "reactbits-plasma": {
+  "kit": "",
+  "slug": "plasma",
+  "src": "sources/src/components/reactbits/plasma/Plasma/Plasma.tsx.txt",
+  "path": "src/components/reactbits/plasma/Plasma/Plasma.tsx"
+ },
+ "reactbits-plasmawave": {
+  "kit": "",
+  "slug": "plasmawave",
+  "src": "sources/src/components/reactbits/plasmawave/PlasmaWave/PlasmaWave.tsx.txt",
+  "path": "src/components/reactbits/plasmawave/PlasmaWave/PlasmaWave.tsx"
+ },
+ "reactbits-prism": {
+  "kit": "",
+  "slug": "prism",
+  "src": "sources/src/components/reactbits/prism/Prism/Prism.tsx.txt",
+  "path": "src/components/reactbits/prism/Prism/Prism.tsx"
+ },
+ "reactbits-prismaticburst": {
+  "kit": "",
+  "slug": "prismaticburst",
+  "src": "sources/src/components/reactbits/prismaticburst/PrismaticBurst/PrismaticBurst.tsx.txt",
+  "path": "src/components/reactbits/prismaticburst/PrismaticBurst/PrismaticBurst.tsx"
+ },
+ "reactbits-ripplegrid": {
+  "kit": "",
+  "slug": "ripplegrid",
+  "src": "sources/src/components/reactbits/ripplegrid/RippleGrid/RippleGrid.tsx.txt",
+  "path": "src/components/reactbits/ripplegrid/RippleGrid/RippleGrid.tsx"
+ },
+ "reactbits-silk": {
+  "kit": "",
+  "slug": "silk",
+  "src": "sources/src/components/reactbits/silk/Silk/Silk.tsx.txt",
+  "path": "src/components/reactbits/silk/Silk/Silk.tsx"
+ },
+ "reactbits-siderays": {
+  "kit": "",
+  "slug": "siderays",
+  "src": "sources/src/components/reactbits/siderays/SideRays/SideRays.tsx.txt",
+  "path": "src/components/reactbits/siderays/SideRays/SideRays.tsx"
+ },
+ "reactbits-shapegrid": {
+  "kit": "",
+  "slug": "shapegrid",
+  "src": "sources/src/components/reactbits/shapegrid/ShapeGrid/ShapeGrid.tsx.txt",
+  "path": "src/components/reactbits/shapegrid/ShapeGrid/ShapeGrid.tsx"
+ },
+ "reactbits-threads": {
+  "kit": "",
+  "slug": "threads",
+  "src": "sources/src/components/reactbits/threads/Threads/Threads.tsx.txt",
+  "path": "src/components/reactbits/threads/Threads/Threads.tsx"
+ },
+ "reactbits-waves": {
+  "kit": "",
+  "slug": "waves",
+  "src": "sources/src/components/reactbits/waves/Waves/Waves.tsx.txt",
+  "path": "src/components/reactbits/waves/Waves/Waves.tsx"
+ },
+ "reactbits-magnetlines": {
+  "kit": "",
+  "slug": "magnetlines",
+  "src": "sources/src/vendor/reactbits/magnetlines/MagnetLines/MagnetLines.tsx.txt",
+  "path": "src/vendor/reactbits/magnetlines/MagnetLines/MagnetLines.tsx"
+ },
+ "reactbits-liquidether": {
+  "kit": "",
+  "slug": "liquidether",
+  "src": "sources/src/components/reactbits/liquidether/LiquidEther/LiquidEther.tsx.txt",
+  "path": "src/components/reactbits/liquidether/LiquidEther/LiquidEther.tsx"
+ },
+ "reactbits-floatinglines": {
+  "kit": "",
+  "slug": "floatinglines",
+  "src": "sources/src/components/reactbits/floatinglines/FloatingLines/FloatingLines.tsx.txt",
+  "path": "src/components/reactbits/floatinglines/FloatingLines/FloatingLines.tsx"
+ },
+ "reactbits-lightpillar": {
+  "kit": "",
+  "slug": "lightpillar",
+  "src": "sources/src/components/reactbits/lightpillar/LightPillar/LightPillar.tsx.txt",
+  "path": "src/components/reactbits/lightpillar/LightPillar/LightPillar.tsx"
+ },
+ "reactbits-pixelsnow": {
+  "kit": "",
+  "slug": "pixelsnow",
+  "src": "sources/src/components/reactbits/pixelsnow/PixelSnow/PixelSnow.tsx.txt",
+  "path": "src/components/reactbits/pixelsnow/PixelSnow/PixelSnow.tsx"
+ },
+ "reactbits-squishswitch": {
+  "kit": "",
+  "slug": "squishswitch",
+  "src": "sources/src/components/reactbits/squishswitch/SquishSwitch/SquishSwitch.tsx.txt",
+  "path": "src/components/reactbits/squishswitch/SquishSwitch/SquishSwitch.tsx"
+ },
+ "reactbits-holdbutton": {
+  "kit": "",
+  "slug": "holdbutton",
+  "src": "sources/src/components/reactbits/holdbutton/HoldButton/HoldButton.tsx.txt",
+  "path": "src/components/reactbits/holdbutton/HoldButton/HoldButton.tsx"
+ },
+ "reactbits-peekrating": {
+  "kit": "",
+  "slug": "peekrating",
+  "src": "sources/src/components/reactbits/peekrating/PeekRating/PeekRating.tsx.txt",
+  "path": "src/components/reactbits/peekrating/PeekRating/PeekRating.tsx"
+ },
+ "reactbits-springcheck": {
+  "kit": "",
+  "slug": "springcheck",
+  "src": "sources/src/components/reactbits/springcheck/SpringCheck/SpringCheck.tsx.txt",
+  "path": "src/components/reactbits/springcheck/SpringCheck/SpringCheck.tsx"
+ },
+ "reactbits-pulseheart": {
+  "kit": "",
+  "slug": "pulseheart",
+  "src": "sources/src/components/reactbits/pulseheart/PulseHeart/PulseHeart.tsx.txt",
+  "path": "src/components/reactbits/pulseheart/PulseHeart/PulseHeart.tsx"
+ },
+ "reactbits-rubbersegment": {
+  "kit": "",
+  "slug": "rubbersegment",
+  "src": "sources/src/components/reactbits/rubbersegment/RubberSegment/RubberSegment.tsx.txt",
+  "path": "src/components/reactbits/rubbersegment/RubberSegment/RubberSegment.tsx"
+ },
+ "reactbits-slidecommit": {
+  "kit": "",
+  "slug": "slidecommit",
+  "src": "sources/src/components/reactbits/slidecommit/SlideCommit/SlideCommit.tsx.txt",
+  "path": "src/components/reactbits/slidecommit/SlideCommit/SlideCommit.tsx"
+ },
+ "reactbits-warmtooltip": {
+  "kit": "",
+  "slug": "warmtooltip",
+  "src": "sources/src/components/reactbits/warmtooltip/WarmTooltip/WarmTooltip.tsx.txt",
+  "path": "src/components/reactbits/warmtooltip/WarmTooltip/WarmTooltip.tsx"
+ },
+ "reactbits-fusebutton": {
+  "kit": "",
+  "slug": "fusebutton",
+  "src": "sources/src/components/reactbits/fusebutton/FuseButton/FuseButton.tsx.txt",
+  "path": "src/components/reactbits/fusebutton/FuseButton/FuseButton.tsx"
+ },
+ "reactbits-scrubfield": {
+  "kit": "",
+  "slug": "scrubfield",
+  "src": "sources/src/components/reactbits/scrubfield/ScrubField/ScrubField.tsx.txt",
+  "path": "src/components/reactbits/scrubfield/ScrubField/ScrubField.tsx"
+ },
+ "reactbits-latticeloader": {
+  "kit": "",
+  "slug": "latticeloader",
+  "src": "sources/src/components/reactbits/latticeloader/LatticeLoader/LatticeLoader.tsx.txt",
+  "path": "src/components/reactbits/latticeloader/LatticeLoader/LatticeLoader.tsx"
+ },
+ "reactbits-dodgefield": {
+  "kit": "",
+  "slug": "dodgefield",
+  "src": "sources/src/components/reactbits/dodgefield/DodgeField/DodgeField.tsx.txt",
+  "path": "src/components/reactbits/dodgefield/DodgeField/DodgeField.tsx"
+ },
+ "reactbits-codeslots": {
+  "kit": "",
+  "slug": "codeslots",
+  "src": "sources/src/components/reactbits/codeslots/CodeSlots/CodeSlots.tsx.txt",
+  "path": "src/components/reactbits/codeslots/CodeSlots/CodeSlots.tsx"
+ },
+ "reactbits-wakeslider": {
+  "kit": "",
+  "slug": "wakeslider",
+  "src": "sources/src/components/reactbits/wakeslider/WakeSlider/WakeSlider.tsx.txt",
+  "path": "src/components/reactbits/wakeslider/WakeSlider/WakeSlider.tsx"
+ },
+ "reactbits-cometdial": {
+  "kit": "",
+  "slug": "cometdial",
+  "src": "sources/src/components/reactbits/cometdial/CometDial/CometDial.tsx.txt",
+  "path": "src/components/reactbits/cometdial/CometDial/CometDial.tsx"
+ },
+ "reactbits-jellyradio": {
+  "kit": "",
+  "slug": "jellyradio",
+  "src": "sources/src/components/reactbits/jellyradio/JellyRadio/JellyRadio.tsx.txt",
+  "path": "src/components/reactbits/jellyradio/JellyRadio/JellyRadio.tsx"
+ },
+ "reactbits-swiperow": {
+  "kit": "",
+  "slug": "swiperow",
+  "src": "sources/src/components/reactbits/swiperow/SwipeRow/SwipeRow.tsx.txt",
+  "path": "src/components/reactbits/swiperow/SwipeRow/SwipeRow.tsx"
+ },
+ "reactbits-glideselect": {
+  "kit": "",
+  "slug": "glideselect",
+  "src": "sources/src/components/reactbits/glideselect/GlideSelect/GlideSelect.tsx.txt",
+  "path": "src/components/reactbits/glideselect/GlideSelect/GlideSelect.tsx"
+ },
+ "reactbits-statusmark": {
+  "kit": "",
+  "slug": "statusmark",
+  "src": "sources/src/components/reactbits/statusmark/StatusMark/StatusMark.tsx.txt",
+  "path": "src/components/reactbits/statusmark/StatusMark/StatusMark.tsx"
+ },
+ "reactbits-callchip": {
+  "kit": "",
+  "slug": "callchip",
+  "src": "sources/src/components/reactbits/callchip/CallChip/CallChip.tsx.txt",
+  "path": "src/components/reactbits/callchip/CallChip/CallChip.tsx"
+ },
+ "reactbits-belltoggle": {
+  "kit": "",
+  "slug": "belltoggle",
+  "src": "sources/src/components/reactbits/belltoggle/BellToggle/BellToggle.tsx.txt",
+  "path": "src/components/reactbits/belltoggle/BellToggle/BellToggle.tsx"
+ },
+ "reactbits-slingbutton": {
+  "kit": "",
+  "slug": "slingbutton",
+  "src": "sources/src/components/reactbits/slingbutton/SlingButton/SlingButton.tsx.txt",
+  "path": "src/components/reactbits/slingbutton/SlingButton/SlingButton.tsx"
+ },
+ "reactbits-swipetoast": {
+  "kit": "",
+  "slug": "swipetoast",
+  "src": "sources/src/components/reactbits/swipetoast/SwipeToast/SwipeToast.tsx.txt",
+  "path": "src/components/reactbits/swipetoast/SwipeToast/SwipeToast.tsx"
+ },
+ "reactbits-promptbar": {
+  "kit": "",
+  "slug": "promptbar",
+  "src": "sources/src/components/reactbits/promptbar/PromptBar/PromptBar.tsx.txt",
+  "path": "src/components/reactbits/promptbar/PromptBar/PromptBar.tsx"
+ },
+ "reactbits-sloshgauge": {
+  "kit": "",
+  "slug": "sloshgauge",
+  "src": "sources/src/components/reactbits/sloshgauge/SloshGauge/SloshGauge.tsx.txt",
+  "path": "src/components/reactbits/sloshgauge/SloshGauge/SloshGauge.tsx"
+ },
+ "reactbits-voicepill": {
+  "kit": "",
+  "slug": "voicepill",
+  "src": "sources/src/components/reactbits/voicepill/VoicePill/VoicePill.tsx.txt",
+  "path": "src/components/reactbits/voicepill/VoicePill/VoicePill.tsx"
+ },
+ "reactbits-thoughtline": {
+  "kit": "",
+  "slug": "thoughtline",
+  "src": "sources/src/components/reactbits/thoughtline/ThoughtLine/ThoughtLine.tsx.txt",
+  "path": "src/components/reactbits/thoughtline/ThoughtLine/ThoughtLine.tsx"
+ },
+ "reactbits-refineframe": {
+  "kit": "",
+  "slug": "refineframe",
+  "src": "sources/src/components/reactbits/refineframe/RefineFrame/RefineFrame.tsx.txt",
+  "path": "src/components/reactbits/refineframe/RefineFrame/RefineFrame.tsx"
+ },
+ "reactbits-folderfloat": {
+  "kit": "",
+  "slug": "folderfloat",
+  "src": "sources/src/vendor/reactbits/folderfloat/FolderFloat/FolderFloat.tsx.txt",
+  "path": "src/vendor/reactbits/folderfloat/FolderFloat/FolderFloat.tsx"
+ },
+ "reactbits-branchedmenu": {
+  "kit": "",
+  "slug": "branchedmenu",
+  "src": "sources/src/components/reactbits/branchedmenu/BranchedMenu/BranchedMenu.tsx.txt",
+  "path": "src/components/reactbits/branchedmenu/BranchedMenu/BranchedMenu.tsx"
+ },
+ "reactbits-flipcard": {
+  "kit": "",
+  "slug": "flipcard",
+  "src": "sources/src/components/reactbits/flipcard/FlipCard/FlipCard.tsx.txt",
+  "path": "src/components/reactbits/flipcard/FlipCard/FlipCard.tsx"
+ },
+ "reactbits-tearticket": {
+  "kit": "",
+  "slug": "tearticket",
+  "src": "sources/src/vendor/reactbits/tearticket/TearTicket/TearTicket.tsx.txt",
+  "path": "src/vendor/reactbits/tearticket/TearTicket/TearTicket.tsx"
+ },
+ "reactbits-papercrumple": {
+  "kit": "",
+  "slug": "papercrumple",
+  "src": "sources/src/components/reactbits/papercrumple/PaperCrumple/PaperCrumple.tsx.txt",
+  "path": "src/components/reactbits/papercrumple/PaperCrumple/PaperCrumple.tsx"
+ },
+ "reactbits-shredder": {
+  "kit": "",
+  "slug": "shredder",
+  "src": "sources/src/components/reactbits/shredder/Shredder/Shredder.tsx.txt",
+  "path": "src/components/reactbits/shredder/Shredder/Shredder.tsx"
+ },
+ "reactbits-flyingbutton": {
+  "kit": "",
+  "slug": "flyingbutton",
+  "src": "sources/src/components/reactbits/flyingbutton/FlyingButton/FlyingButton.tsx.txt",
+  "path": "src/components/reactbits/flyingbutton/FlyingButton/FlyingButton.tsx"
+ },
+ "blocksso-file-upload-01": {
+  "kit": "blocksso",
+  "slug": "file-upload-01",
+  "src": "blocksso/src/file-upload-01.txt",
+  "path": ""
+ },
+ "blocksso-sidebar-01": {
+  "kit": "blocksso",
+  "slug": "sidebar-01",
+  "src": "blocksso/src/sidebar-01.txt",
+  "path": ""
+ },
+ "blocksso-sidebar-02": {
+  "kit": "blocksso",
+  "slug": "sidebar-02",
+  "src": "blocksso/src/sidebar-02.txt",
+  "path": ""
+ },
+ "blocksso-sidebar-03": {
+  "kit": "blocksso",
+  "slug": "sidebar-03",
+  "src": "blocksso/src/sidebar-03.txt",
+  "path": ""
+ },
+ "blocksso-ai-01": {
+  "kit": "blocksso",
+  "slug": "ai-01",
+  "src": "blocksso/src/ai-01.txt",
+  "path": ""
+ },
+ "blocksso-ai-02": {
+  "kit": "blocksso",
+  "slug": "ai-02",
+  "src": "blocksso/src/ai-02.txt",
+  "path": ""
+ },
+ "blocksso-ai-03": {
+  "kit": "blocksso",
+  "slug": "ai-03",
+  "src": "blocksso/src/ai-03.txt",
+  "path": ""
+ },
+ "blocksso-ai-04": {
+  "kit": "blocksso",
+  "slug": "ai-04",
+  "src": "blocksso/src/ai-04.txt",
+  "path": ""
+ },
+ "blocksso-ai-05": {
+  "kit": "blocksso",
+  "slug": "ai-05",
+  "src": "blocksso/src/ai-05.txt",
+  "path": ""
+ },
+ "blocksso-chat-01": {
+  "kit": "blocksso",
+  "slug": "chat-01",
+  "src": "blocksso/src/chat-01.txt",
+  "path": ""
+ },
+ "blocksso-chat-02": {
+  "kit": "blocksso",
+  "slug": "chat-02",
+  "src": "blocksso/src/chat-02.txt",
+  "path": ""
+ },
+ "blocksso-chat-03": {
+  "kit": "blocksso",
+  "slug": "chat-03",
+  "src": "blocksso/src/chat-03.txt",
+  "path": ""
+ },
+ "blocksso-command-menu-01": {
+  "kit": "blocksso",
+  "slug": "command-menu-01",
+  "src": "blocksso/src/command-menu-01.txt",
+  "path": ""
+ },
+ "blocksso-command-menu-02": {
+  "kit": "blocksso",
+  "slug": "command-menu-02",
+  "src": "blocksso/src/command-menu-02.txt",
+  "path": ""
+ },
+ "blocksso-command-menu-03": {
+  "kit": "blocksso",
+  "slug": "command-menu-03",
+  "src": "blocksso/src/command-menu-03.txt",
+  "path": ""
+ },
+ "blocksso-command-menu-04": {
+  "kit": "blocksso",
+  "slug": "command-menu-04",
+  "src": "blocksso/src/command-menu-04.txt",
+  "path": ""
+ },
+ "blocksso-dashboard-01": {
+  "kit": "blocksso",
+  "slug": "dashboard-01",
+  "src": "blocksso/src/dashboard-01.txt",
+  "path": ""
+ },
+ "blocksso-dialog-01": {
+  "kit": "blocksso",
+  "slug": "dialog-01",
+  "src": "blocksso/src/dialog-01.txt",
+  "path": ""
+ },
+ "blocksso-dialog-02": {
+  "kit": "blocksso",
+  "slug": "dialog-02",
+  "src": "blocksso/src/dialog-02.txt",
+  "path": ""
+ },
+ "blocksso-dialog-03": {
+  "kit": "blocksso",
+  "slug": "dialog-03",
+  "src": "blocksso/src/dialog-03.txt",
+  "path": ""
+ },
+ "blocksso-dialog-04": {
+  "kit": "blocksso",
+  "slug": "dialog-04",
+  "src": "blocksso/src/dialog-04.txt",
+  "path": ""
+ },
+ "blocksso-dialog-05": {
+  "kit": "blocksso",
+  "slug": "dialog-05",
+  "src": "blocksso/src/dialog-05.txt",
+  "path": ""
+ },
+ "blocksso-dialog-06": {
+  "kit": "blocksso",
+  "slug": "dialog-06",
+  "src": "blocksso/src/dialog-06.txt",
+  "path": ""
+ },
+ "blocksso-dialog-07": {
+  "kit": "blocksso",
+  "slug": "dialog-07",
+  "src": "blocksso/src/dialog-07.txt",
+  "path": ""
+ },
+ "blocksso-dialog-08": {
+  "kit": "blocksso",
+  "slug": "dialog-08",
+  "src": "blocksso/src/dialog-08.txt",
+  "path": ""
+ },
+ "blocksso-dialog-09": {
+  "kit": "blocksso",
+  "slug": "dialog-09",
+  "src": "blocksso/src/dialog-09.txt",
+  "path": ""
+ },
+ "blocksso-dialog-10": {
+  "kit": "blocksso",
+  "slug": "dialog-10",
+  "src": "blocksso/src/dialog-10.txt",
+  "path": ""
+ },
+ "blocksso-dialog-11": {
+  "kit": "blocksso",
+  "slug": "dialog-11",
+  "src": "blocksso/src/dialog-11.txt",
+  "path": ""
+ },
+ "blocksso-dialog-12": {
+  "kit": "blocksso",
+  "slug": "dialog-12",
+  "src": "blocksso/src/dialog-12.txt",
+  "path": ""
+ },
+ "blocksso-file-upload-02": {
+  "kit": "blocksso",
+  "slug": "file-upload-02",
+  "src": "blocksso/src/file-upload-02.txt",
+  "path": ""
+ },
+ "blocksso-file-upload-03": {
+  "kit": "blocksso",
+  "slug": "file-upload-03",
+  "src": "blocksso/src/file-upload-03.txt",
+  "path": ""
+ },
+ "blocksso-file-upload-04": {
+  "kit": "blocksso",
+  "slug": "file-upload-04",
+  "src": "blocksso/src/file-upload-04.txt",
+  "path": ""
+ },
+ "blocksso-file-upload-05": {
+  "kit": "blocksso",
+  "slug": "file-upload-05",
+  "src": "blocksso/src/file-upload-05.txt",
+  "path": ""
+ },
+ "blocksso-file-upload-06": {
+  "kit": "blocksso",
+  "slug": "file-upload-06",
+  "src": "blocksso/src/file-upload-06.txt",
+  "path": ""
+ },
+ "blocksso-form-layout-01": {
+  "kit": "blocksso",
+  "slug": "form-layout-01",
+  "src": "blocksso/src/form-layout-01.txt",
+  "path": ""
+ },
+ "blocksso-form-layout-02": {
+  "kit": "blocksso",
+  "slug": "form-layout-02",
+  "src": "blocksso/src/form-layout-02.txt",
+  "path": ""
+ },
+ "blocksso-form-layout-03": {
+  "kit": "blocksso",
+  "slug": "form-layout-03",
+  "src": "blocksso/src/form-layout-03.txt",
+  "path": ""
+ },
+ "blocksso-form-layout-04": {
+  "kit": "blocksso",
+  "slug": "form-layout-04",
+  "src": "blocksso/src/form-layout-04.txt",
+  "path": ""
+ },
+ "blocksso-form-layout-05": {
+  "kit": "blocksso",
+  "slug": "form-layout-05",
+  "src": "blocksso/src/form-layout-05.txt",
+  "path": ""
+ },
+ "blocksso-grid-list-01": {
+  "kit": "blocksso",
+  "slug": "grid-list-01",
+  "src": "blocksso/src/grid-list-01.txt",
+  "path": ""
+ },
+ "blocksso-grid-list-02": {
+  "kit": "blocksso",
+  "slug": "grid-list-02",
+  "src": "blocksso/src/grid-list-02.txt",
+  "path": ""
+ },
+ "blocksso-grid-list-03": {
+  "kit": "blocksso",
+  "slug": "grid-list-03",
+  "src": "blocksso/src/grid-list-03.txt",
+  "path": ""
+ },
+ "blocksso-login-01": {
+  "kit": "blocksso",
+  "slug": "login-01",
+  "src": "blocksso/src/login-01.txt",
+  "path": ""
+ },
+ "blocksso-login-02": {
+  "kit": "blocksso",
+  "slug": "login-02",
+  "src": "blocksso/src/login-02.txt",
+  "path": ""
+ },
+ "blocksso-login-03": {
+  "kit": "blocksso",
+  "slug": "login-03",
+  "src": "blocksso/src/login-03.txt",
+  "path": ""
+ },
+ "blocksso-login-04": {
+  "kit": "blocksso",
+  "slug": "login-04",
+  "src": "blocksso/src/login-04.txt",
+  "path": ""
+ },
+ "blocksso-login-05": {
+  "kit": "blocksso",
+  "slug": "login-05",
+  "src": "blocksso/src/login-05.txt",
+  "path": ""
+ },
+ "blocksso-login-06": {
+  "kit": "blocksso",
+  "slug": "login-06",
+  "src": "blocksso/src/login-06.txt",
+  "path": ""
+ },
+ "blocksso-login-07": {
+  "kit": "blocksso",
+  "slug": "login-07",
+  "src": "blocksso/src/login-07.txt",
+  "path": ""
+ },
+ "blocksso-login-08": {
+  "kit": "blocksso",
+  "slug": "login-08",
+  "src": "blocksso/src/login-08.txt",
+  "path": ""
+ },
+ "blocksso-login-09": {
+  "kit": "blocksso",
+  "slug": "login-09",
+  "src": "blocksso/src/login-09.txt",
+  "path": ""
+ },
+ "blocksso-onboarding-01": {
+  "kit": "blocksso",
+  "slug": "onboarding-01",
+  "src": "blocksso/src/onboarding-01.txt",
+  "path": ""
+ },
+ "blocksso-onboarding-02": {
+  "kit": "blocksso",
+  "slug": "onboarding-02",
+  "src": "blocksso/src/onboarding-02.txt",
+  "path": ""
+ },
+ "blocksso-onboarding-03": {
+  "kit": "blocksso",
+  "slug": "onboarding-03",
+  "src": "blocksso/src/onboarding-03.txt",
+  "path": ""
+ },
+ "blocksso-onboarding-04": {
+  "kit": "blocksso",
+  "slug": "onboarding-04",
+  "src": "blocksso/src/onboarding-04.txt",
+  "path": ""
+ },
+ "blocksso-onboarding-05": {
+  "kit": "blocksso",
+  "slug": "onboarding-05",
+  "src": "blocksso/src/onboarding-05.txt",
+  "path": ""
+ },
+ "blocksso-onboarding-06": {
+  "kit": "blocksso",
+  "slug": "onboarding-06",
+  "src": "blocksso/src/onboarding-06.txt",
+  "path": ""
+ },
+ "blocksso-onboarding-07": {
+  "kit": "blocksso",
+  "slug": "onboarding-07",
+  "src": "blocksso/src/onboarding-07.txt",
+  "path": ""
+ },
+ "blocksso-sidebar-04": {
+  "kit": "blocksso",
+  "slug": "sidebar-04",
+  "src": "blocksso/src/sidebar-04.txt",
+  "path": ""
+ },
+ "blocksso-sidebar-05": {
+  "kit": "blocksso",
+  "slug": "sidebar-05",
+  "src": "blocksso/src/sidebar-05.txt",
+  "path": ""
+ },
+ "blocksso-sidebar-06": {
+  "kit": "blocksso",
+  "slug": "sidebar-06",
+  "src": "blocksso/src/sidebar-06.txt",
+  "path": ""
+ },
+ "blocksso-stats-01": {
+  "kit": "blocksso",
+  "slug": "stats-01",
+  "src": "blocksso/src/stats-01.txt",
+  "path": ""
+ },
+ "blocksso-stats-02": {
+  "kit": "blocksso",
+  "slug": "stats-02",
+  "src": "blocksso/src/stats-02.txt",
+  "path": ""
+ },
+ "blocksso-stats-03": {
+  "kit": "blocksso",
+  "slug": "stats-03",
+  "src": "blocksso/src/stats-03.txt",
+  "path": ""
+ },
+ "blocksso-stats-04": {
+  "kit": "blocksso",
+  "slug": "stats-04",
+  "src": "blocksso/src/stats-04.txt",
+  "path": ""
+ },
+ "blocksso-stats-05": {
+  "kit": "blocksso",
+  "slug": "stats-05",
+  "src": "blocksso/src/stats-05.txt",
+  "path": ""
+ },
+ "blocksso-stats-06": {
+  "kit": "blocksso",
+  "slug": "stats-06",
+  "src": "blocksso/src/stats-06.txt",
+  "path": ""
+ },
+ "blocksso-stats-07": {
+  "kit": "blocksso",
+  "slug": "stats-07",
+  "src": "blocksso/src/stats-07.txt",
+  "path": ""
+ },
+ "blocksso-stats-08": {
+  "kit": "blocksso",
+  "slug": "stats-08",
+  "src": "blocksso/src/stats-08.txt",
+  "path": ""
+ },
+ "blocksso-stats-09": {
+  "kit": "blocksso",
+  "slug": "stats-09",
+  "src": "blocksso/src/stats-09.txt",
+  "path": ""
+ },
+ "blocksso-stats-10": {
+  "kit": "blocksso",
+  "slug": "stats-10",
+  "src": "blocksso/src/stats-10.txt",
+  "path": ""
+ },
+ "blocksso-stats-11": {
+  "kit": "blocksso",
+  "slug": "stats-11",
+  "src": "blocksso/src/stats-11.txt",
+  "path": ""
+ },
+ "blocksso-stats-12": {
+  "kit": "blocksso",
+  "slug": "stats-12",
+  "src": "blocksso/src/stats-12.txt",
+  "path": ""
+ },
+ "blocksso-stats-13": {
+  "kit": "blocksso",
+  "slug": "stats-13",
+  "src": "blocksso/src/stats-13.txt",
+  "path": ""
+ },
+ "blocksso-stats-14": {
+  "kit": "blocksso",
+  "slug": "stats-14",
+  "src": "blocksso/src/stats-14.txt",
+  "path": ""
+ },
+ "blocksso-stats-15": {
+  "kit": "blocksso",
+  "slug": "stats-15",
+  "src": "blocksso/src/stats-15.txt",
+  "path": ""
+ },
+ "blocksso-table-01": {
+  "kit": "blocksso",
+  "slug": "table-01",
+  "src": "blocksso/src/table-01.txt",
+  "path": ""
+ },
+ "blocksso-table-02": {
+  "kit": "blocksso",
+  "slug": "table-02",
+  "src": "blocksso/src/table-02.txt",
+  "path": ""
+ },
+ "blocksso-table-03": {
+  "kit": "blocksso",
+  "slug": "table-03",
+  "src": "blocksso/src/table-03.txt",
+  "path": ""
+ },
+ "blocksso-table-04": {
+  "kit": "blocksso",
+  "slug": "table-04",
+  "src": "blocksso/src/table-04.txt",
+  "path": ""
+ },
+ "blocksso-table-05": {
+  "kit": "blocksso",
+  "slug": "table-05",
+  "src": "blocksso/src/table-05.txt",
+  "path": ""
+ },
+ "bencho-huddle": {
+  "kit": "",
+  "slug": "huddle",
+  "src": "sources/src/components/bencho/huddle/Huddle.tsx.txt",
+  "path": "src/components/bencho/huddle/Huddle.tsx"
+ },
+ "bencho-card-swap": {
+  "kit": "",
+  "slug": "card-swap",
+  "src": "sources/src/components/bencho/card-swap/CardSwap.tsx.txt",
+  "path": "src/components/bencho/card-swap/CardSwap.tsx"
+ },
+ "bencho-asset-swap": {
+  "kit": "",
+  "slug": "asset-swap",
+  "src": "sources/src/components/bencho/asset-swap/Swap.tsx.txt",
+  "path": "src/components/bencho/asset-swap/Swap.tsx"
+ },
+ "bencho-stacked-bars": {
+  "kit": "",
+  "slug": "stacked-bars",
+  "src": "sources/src/components/bencho/stacked-bars/StackedBars.tsx.txt",
+  "path": "src/components/bencho/stacked-bars/StackedBars.tsx"
+ },
+ "bencho-ascii-wake": {
+  "kit": "",
+  "slug": "ascii-wake",
+  "src": "sources/src/components/bencho/ascii-wake/AsciiWake.tsx.txt",
+  "path": "src/components/bencho/ascii-wake/AsciiWake.tsx"
+ },
+ "bencho-context-meter": {
+  "kit": "",
+  "slug": "context-meter",
+  "src": "sources/src/components/bencho/context-meter/ContextMeter.tsx.txt",
+  "path": "src/components/bencho/context-meter/ContextMeter.tsx"
+ },
+ "bencho-slingshot": {
+  "kit": "",
+  "slug": "slingshot",
+  "src": "sources/src/components/bencho/slingshot/Slingshot.tsx.txt",
+  "path": "src/components/bencho/slingshot/Slingshot.tsx"
+ },
+ "bencho-rolling-counter": {
+  "kit": "",
+  "slug": "rolling-counter",
+  "src": "sources/src/components/bencho/rolling-counter/Counter.tsx.txt",
+  "path": "src/components/bencho/rolling-counter/Counter.tsx"
+ },
+ "bencho-toast-stack": {
+  "kit": "",
+  "slug": "toast-stack",
+  "src": "sources/src/components/bencho/toast-stack/ToastStack.tsx.txt",
+  "path": "src/components/bencho/toast-stack/ToastStack.tsx"
+ },
+ "bencho-folding-bill": {
+  "kit": "",
+  "slug": "folding-bill",
+  "src": "sources/src/components/bencho/folding-bill/FoldingBill.tsx.txt",
+  "path": "src/components/bencho/folding-bill/FoldingBill.tsx"
+ },
+ "bencho-emoji-reactions": {
+  "kit": "",
+  "slug": "emoji-reactions",
+  "src": "sources/src/components/bencho/emoji-reactions/Reactions.tsx.txt",
+  "path": "src/components/bencho/emoji-reactions/Reactions.tsx"
+ },
+ "bencho-heat-word": {
+  "kit": "",
+  "slug": "heat-word",
+  "src": "sources/src/components/bencho/heat-word/HeatWord.tsx.txt",
+  "path": "src/components/bencho/heat-word/HeatWord.tsx"
+ },
+ "bencho-image-compare": {
+  "kit": "",
+  "slug": "image-compare",
+  "src": "sources/src/components/bencho/image-compare/Compare.tsx.txt",
+  "path": "src/components/bencho/image-compare/Compare.tsx"
+ },
+ "bencho-voice-note": {
+  "kit": "",
+  "slug": "voice-note",
+  "src": "sources/src/components/bencho/voice-note/VoiceNote.tsx.txt",
+  "path": "src/components/bencho/voice-note/VoiceNote.tsx"
+ },
+ "bencho-eye-tracker": {
+  "kit": "",
+  "slug": "eye-tracker",
+  "src": "sources/src/components/bencho/eye-tracker/Watcher.tsx.txt",
+  "path": "src/components/bencho/eye-tracker/Watcher.tsx"
+ },
+ "bencho-time-scrubber": {
+  "kit": "",
+  "slug": "time-scrubber",
+  "src": "sources/src/components/bencho/time-scrubber/Scrub.tsx.txt",
+  "path": "src/components/bencho/time-scrubber/Scrub.tsx"
+ },
+ "bencho-particles": {
+  "kit": "",
+  "slug": "particles",
+  "src": "sources/src/components/bencho/particles/Particles.tsx.txt",
+  "path": "src/components/bencho/particles/Particles.tsx"
+ },
+ "bencho-label-input": {
+  "kit": "",
+  "slug": "label-input",
+  "src": "sources/src/components/bencho/label-input/LabelInput.tsx.txt",
+  "path": "src/components/bencho/label-input/LabelInput.tsx"
+ },
+ "bencho-one-time-code": {
+  "kit": "",
+  "slug": "one-time-code",
+  "src": "sources/src/components/bencho/one-time-code/Otp.tsx.txt",
+  "path": "src/components/bencho/one-time-code/Otp.tsx"
+ },
+ "bencho-generate": {
+  "kit": "",
+  "slug": "generate",
+  "src": "sources/src/components/bencho/generate/Generate.tsx.txt",
+  "path": "src/components/bencho/generate/Generate.tsx"
+ },
+ "bencho-step-player": {
+  "kit": "",
+  "slug": "step-player",
+  "src": "sources/src/components/bencho/step-player/StepPlayer.tsx.txt",
+  "path": "src/components/bencho/step-player/StepPlayer.tsx"
+ },
+ "bencho-todo-tower": {
+  "kit": "",
+  "slug": "todo-tower",
+  "src": "sources/src/components/bencho/todo-tower/Tower.tsx.txt",
+  "path": "src/components/bencho/todo-tower/Tower.tsx"
+ },
+ "bencho-image-accordion": {
+  "kit": "",
+  "slug": "image-accordion",
+  "src": "sources/src/components/bencho/image-accordion/Accordion.tsx.txt",
+  "path": "src/components/bencho/image-accordion/Accordion.tsx"
+ },
+ "bencho-glass-bubble": {
+  "kit": "",
+  "slug": "glass-bubble",
+  "src": "sources/src/components/bencho/glass-bubble/LiquidGlass.tsx.txt",
+  "path": "src/components/bencho/glass-bubble/LiquidGlass.tsx"
+ },
+ "bencho-action-node": {
+  "kit": "",
+  "slug": "action-node",
+  "src": "sources/src/components/bencho/action-node/ActionNode.tsx.txt",
+  "path": "src/components/bencho/action-node/ActionNode.tsx"
+ },
+ "bencho-magnet-select": {
+  "kit": "",
+  "slug": "magnet-select",
+  "src": "sources/src/components/bencho/magnet-select/MagneticSelect.tsx.txt",
+  "path": "src/components/bencho/magnet-select/MagneticSelect.tsx"
+ },
+ "bencho-slide-confirm": {
+  "kit": "",
+  "slug": "slide-confirm",
+  "src": "sources/src/components/bencho/slide-confirm/SlideConfirm.tsx.txt",
+  "path": "src/components/bencho/slide-confirm/SlideConfirm.tsx"
+ },
+ "bencho-picker": {
+  "kit": "",
+  "slug": "picker",
+  "src": "sources/src/components/bencho/picker/Picker.tsx.txt",
+  "path": "src/components/bencho/picker/Picker.tsx"
+ },
+ "bencho-checklist": {
+  "kit": "",
+  "slug": "checklist",
+  "src": "sources/src/components/bencho/checklist/Checklist.tsx.txt",
+  "path": "src/components/bencho/checklist/Checklist.tsx"
+ },
+ "bencho-carousel": {
+  "kit": "",
+  "slug": "carousel",
+  "src": "sources/src/components/bencho/carousel/Carousel.tsx.txt",
+  "path": "src/components/bencho/carousel/Carousel.tsx"
+ },
+ "bencho-palette": {
+  "kit": "",
+  "slug": "palette",
+  "src": "sources/src/components/bencho/palette/Palette.tsx.txt",
+  "path": "src/components/bencho/palette/Palette.tsx"
+ },
+ "bencho-dock": {
+  "kit": "",
+  "slug": "dock",
+  "src": "sources/src/components/bencho/dock/GlassDock.tsx.txt",
+  "path": "src/components/bencho/dock/GlassDock.tsx"
+ },
+ "bencho-sound": {
+  "kit": "",
+  "slug": "sound",
+  "src": "sources/src/components/bencho/sound/Sound.tsx.txt",
+  "path": "src/components/bencho/sound/Sound.tsx"
+ },
+ "bencho-pull": {
+  "kit": "",
+  "slug": "pull",
+  "src": "sources/src/components/bencho/pull/Balance.tsx.txt",
+  "path": "src/components/bencho/pull/Balance.tsx"
+ },
+ "bencho-aspect": {
+  "kit": "",
+  "slug": "aspect",
+  "src": "sources/src/components/bencho/aspect/Aspect.tsx.txt",
+  "path": "src/components/bencho/aspect/Aspect.tsx"
+ },
+ "bencho-tilt": {
+  "kit": "",
+  "slug": "tilt",
+  "src": "sources/src/components/bencho/tilt/Tilt.tsx.txt",
+  "path": "src/components/bencho/tilt/Tilt.tsx"
+ },
+ "bencho-drag-ball": {
+  "kit": "",
+  "slug": "drag-ball",
+  "src": "sources/src/components/bencho/drag-ball/Ball.tsx.txt",
+  "path": "src/components/bencho/drag-ball/Ball.tsx"
+ },
+ "bencho-seek": {
+  "kit": "",
+  "slug": "seek",
+  "src": "sources/src/components/bencho/seek/Seek.tsx.txt",
+  "path": "src/components/bencho/seek/Seek.tsx"
+ },
+ "bencho-liq-create": {
+  "kit": "",
+  "slug": "liq-create",
+  "src": "sources/src/components/bencho/liq-create/Create.tsx.txt",
+  "path": "src/components/bencho/liq-create/Create.tsx"
+ },
+ "bencho-like": {
+  "kit": "",
+  "slug": "like",
+  "src": "sources/src/components/bencho/like/Like.tsx.txt",
+  "path": "src/components/bencho/like/Like.tsx"
+ },
+ "bencho-signature": {
+  "kit": "",
+  "slug": "signature",
+  "src": "sources/src/components/bencho/signature/Signature.tsx.txt",
+  "path": "src/components/bencho/signature/Signature.tsx"
+ },
+ "bencho-liq-toggle": {
+  "kit": "",
+  "slug": "liq-toggle",
+  "src": "sources/src/components/bencho/liq-toggle/Toggle.tsx.txt",
+  "path": "src/components/bencho/liq-toggle/Toggle.tsx"
+ },
+ "bencho-wake-slider": {
+  "kit": "",
+  "slug": "wake-slider",
+  "src": "sources/src/components/bencho/wake-slider/WakeSlider.tsx.txt",
+  "path": "src/components/bencho/wake-slider/WakeSlider.tsx"
+ }
+}

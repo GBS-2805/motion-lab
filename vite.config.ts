@@ -28,6 +28,10 @@ function devCompression(): Plugin {
         const write = res.write.bind(res)
         const end = res.end.bind(res)
         res.write = ((chunk: unknown, encoding?: unknown, callback?: unknown) => {
+          /* A stream can end after the app already wrote a header, and a
+             browser can abort a preview mid-response. Pass those through so
+             the dev server never dies on a second writeHead. */
+          if (res.headersSent) return write(chunk as Buffer, encoding as BufferEncoding, callback as () => void)
           if (typeof chunk === 'string' || Buffer.isBuffer(chunk)) {
             chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, (encoding as BufferEncoding) ?? 'utf8'))
             if (typeof encoding === 'function') (encoding as () => void)()
@@ -37,12 +41,15 @@ function devCompression(): Plugin {
           return write(chunk as Buffer, encoding as BufferEncoding, callback as () => void)
         }) as typeof res.write
         res.end = ((chunk?: unknown, encoding?: unknown, callback?: unknown) => {
+          if (res.headersSent || res.writableEnded) {
+            return end(chunk as Buffer, encoding as BufferEncoding, callback as () => void)
+          }
           if (typeof chunk === 'string' || Buffer.isBuffer(chunk)) {
             chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, (encoding as BufferEncoding) ?? 'utf8'))
           }
           if (typeof chunk === 'function') callback = chunk
           const body = Buffer.concat(chunks)
-          if (body.length > 1024) {
+          if (body.length > 1024 && res.statusCode === 200) {
             res.setHeader('Content-Encoding', 'gzip')
             res.setHeader('Vary', 'Accept-Encoding')
             res.removeHeader('Content-Length')
@@ -57,12 +64,19 @@ function devCompression(): Plugin {
   }
 }
 
-export default defineConfig(({ command }) => ({
+export default defineConfig(({ command, mode }) => {
+  /* The APK build is a plain static bundle served from the WebView asset
+     origin. It needs no Worker, no edge runtime and no absolute site base. */
+  const apk = mode === 'apk'
+  return {
   /* Compression is first so it wraps every module response. The Cloudflare
      plugin only runs the Worker on build; in development it fronts the whole
      dev server and bypasses the response pipeline. */
-  define: { __BUILD_TAG__: JSON.stringify('dev') },
-  plugins: [devCompression(), react(), tailwindcss(), ...(command === 'serve' ? [] : [cloudflare()])],
+  define: { __BUILD_TAG__: JSON.stringify(apk ? 'apk' : 'dev') },
+  plugins: [devCompression(), react(), tailwindcss(), ...(command === 'serve' || apk ? [] : [cloudflare()])],
+  build: apk
+    ? { outDir: 'dist/apk', emptyOutDir: true, target: 'es2020', sourcemap: false }
+    : undefined,
   // The registry components installed from beUI, React Bits, blocks.so and
   // Bencho import through the `@/` alias in components.json and tsconfig.json.
   resolve: {
@@ -87,4 +101,5 @@ export default defineConfig(({ command }) => ({
     // does not pay for it module by module.
     warmup: { clientFiles: ['./src/main.tsx', './src/studio.ts', './src/app/studio/Block.tsx'] },
   },
-}))
+  }
+})

@@ -1,0 +1,8 @@
+/**
+ * Bundled by jsDelivr using Rollup v4.62.2 and esbuild v0.28.1.
+ * Original file: /npm/use-sync-external-store@1.6.0/shim/with-selector.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+import*as M from"./react-named.js";import*as q from"./use-sync-external-store.js";function W(e){return e&&Object.prototype.hasOwnProperty.call(e,"default")?e.default:e}var m={exports:{}},d={},I=W(M),P=W(q);var y;function x(){if(y)return d;y=1;var e=I,V=P;function _(u,t){return u===t&&(u!==0||1/u===1/t)||u!==u&&t!==t}var $=typeof Object.is=="function"?Object.is:_,j=V.useSyncExternalStore,w=e.useRef,O=e.useEffect,z=e.useMemo,D=e.useDebugValue;return d.useSyncExternalStoreWithSelector=function(u,t,v,s,f){var o=w(null);if(o.current===null){var i={hasValue:!1,value:null};o.current=i}else i=o.current;o=z(function(){function h(r){if(!p){if(p=!0,c=r,r=s(r),f!==void 0&&i.hasValue){var a=i.value;if(f(a,r))return n=a}return n=r}if(a=n,$(c,r))return a;var b=s(r);return f!==void 0&&f(a,b)?(c=r,a):(c=r,n=b)}var p=!1,c,n,S=v===void 0?null:v;return[function(){return h(t())},S===null?void 0:function(){return h(S())}]},[t,v,s,f]);var l=j(u,o[0],o[1]);return O(function(){i.hasValue=!0,i.value=l},[l]),D(l),l},d}var R;function F(){return R||(R=1,m.exports=x()),m.exports}var E=F(),G=E.useSyncExternalStoreWithSelector;export{E as default,G as useSyncExternalStoreWithSelector};
+//# sourceMappingURL=/sm/133514bd68ce4ddc6bec921f2aae1dfe8cafa750408ce1d7ecb5bcfd1812ba7b.map
