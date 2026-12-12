@@ -1,0 +1,23 @@
+<resources>
+    <!-- One fixed launch frame for both themes, in the dark canvas. The studio
+         opens dark inside the shell, so the first frame is dark too. Android
+         keeps the splash theme per package, outside the app's data, so a
+         themed splash goes stale when the data is cleared; this frame never
+         changes, so it cannot go stale.
+         The parent stays light on purpose. It sets the WebView's system colour
+         scheme, and a dark parent reported dark to every page. The head script
+         gives the app its dark boot; this frame only covers the gap before the
+         page paints. -->
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/canvas_dark</item>
+        <item name="android:windowSplashScreenBackground">@color/canvas_dark</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <!-- A light parent lets the system force-darken the WebView. The page
+             picks its own tokens, so the system must keep its hands off. -->
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>

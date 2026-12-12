@@ -1,0 +1,6 @@
+<resources>
+    <!-- The canvas pair from styles.css: the page and the shell's window.
+         The launch frame uses the dark canvas for both themes. -->
+    <color name="canvas">#FFF9F9F9</color>
+    <color name="canvas_dark">#FF0E0E10</color>
+</resources>

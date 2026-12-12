@@ -21,7 +21,7 @@ import {
 } from '../lab'
 import { cx, prefersReducedMotion } from '../lib/cx'
 import { navigate } from '../lib/router'
-import { setTheme, storedTheme, subscribeTheme } from '../lib/theme'
+import { bootTheme, setTheme, subscribeTheme } from '../lib/theme'
 import { ITEMS, type StudioItem } from '../studio'
 import { newBlock, type StudioBlock } from '../lib/studio'
 import { DEMO_NAME } from './workshop/Demos'
@@ -102,11 +102,10 @@ export function LabPage() {
   const [workshopId, setWorkshopId] = useState<number | null>(workshopParam)
   const [deck, setDeck] = useState<StudioBlock[]>([])
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null)
-  const [dark, setDark] = useState(() => {
-    const stored = storedTheme()
-    if (stored) return stored === 'dark'
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
-  })
+  /* bootTheme() is the same answer the head script painted before first paint:
+     a stored choice wins, and a fresh Android shell opens dark. Reading the
+     system here instead would repaint a fresh app light on mount. */
+  const [dark, setDark] = useState(() => bootTheme() === 'dark')
 
   /* Set once the workshop has a list entry pushed under it (see below). */
   const guarded = useRef(false)

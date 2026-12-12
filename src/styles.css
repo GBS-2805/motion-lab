@@ -72,7 +72,14 @@
   Black mode: the same semantic tokens, inverted. The toggle in the lab's
   header writes data-theme on <html>, so every screen follows the one place.
 */
+:root {
+  /* Native parts (scrollbars, form fields) follow the app's own theme, not
+     only the phone setting. The Android shell mirrors this canvas pair. */
+  color-scheme: light;
+}
+
 :root[data-theme='dark'] {
+  color-scheme: dark;
   --color-canvas: #0e0e10;
   --color-dot: #2b2c30;
   --color-surface: #17181b;

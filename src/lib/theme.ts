@@ -18,9 +18,49 @@ export function storedTheme(): Theme | null {
   return null
 }
 
+export function systemTheme(): Theme {
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
+/*
+  The first frame's theme, before anything renders. A stored choice wins. The
+  Android shell has no system default to follow: its launch frame is dark, so a
+  fresh app opens dark as well, and the frame and the page always agree. A
+  plain browser still follows the system. index.html repeats these rules in the
+  head, before the body paints; keep the two in step.
+*/
+export function bootTheme(): Theme {
+  return storedTheme() ?? (window.MotionLabShell ? 'dark' : systemTheme())
+}
+
+/*
+  The Android shell draws the strips around the WebView and colours the system
+  bar icons. It exposes MotionLabShell.setTheme, and a plain browser has no
+  shell. The shell holds the same two canvas colours as this page.
+*/
+declare global {
+  interface Window {
+    MotionLabShell?: { setTheme(theme: Theme): void }
+  }
+}
+
+function reportShellTheme(theme: Theme) {
+  try {
+    window.MotionLabShell?.setTheme(theme)
+  } catch {
+    /* the strip keeps its last colour */
+  }
+}
+
+/* The one place that paints a theme on <html>: tokens and native widgets. */
+function paint(theme: Theme) {
+  document.documentElement.dataset.theme = theme
+  document.documentElement.classList.toggle('dark', theme === 'dark')
+  reportShellTheme(theme)
+}
+
 export function applyStoredTheme() {
-  const theme = storedTheme()
-  if (theme) document.documentElement.dataset.theme = theme
+  paint(bootTheme())
 }
 
 /*
@@ -42,8 +82,7 @@ export function subscribeTheme(fn: (theme: Theme) => void): () => void {
 }
 
 export function setTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme
-  document.documentElement.classList.toggle('dark', theme === 'dark')
+  paint(theme)
   try {
     localStorage.setItem(THEME_KEY, theme)
   } catch {

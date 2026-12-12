@@ -3,8 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f9f9f9" />
+    <!--
+      Runs before the body paints, so the stored theme colours the first frame.
+      The rules match bootTheme() in src/lib/theme.ts: a stored choice wins, the
+      Android shell opens dark, and a browser follows the system.
+    -->
+    <script>
+      ;(() => {
+        let saved = null
+        try {
+          saved = localStorage.getItem('lab:theme')
+        } catch {
+          /* no stored choice */
+        }
+        const dark =
+          saved === 'dark' ||
+          (saved !== 'light' &&
+            (window.MotionLabShell != null || window.matchMedia('(prefers-color-scheme: dark)').matches))
+        const root = document.documentElement
+        root.dataset.theme = dark ? 'dark' : 'light'
+        root.classList.toggle('dark', dark)
+      })()
+    </script>
     <title>Motion Lab — Inspo</title>
     <meta name="description" content="Motion Lab: a curated channel of 58 workshops, each teaching one post's move with a live, scrubable demo and a brief to rebuild it." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
