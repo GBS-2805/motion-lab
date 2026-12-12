@@ -2,6 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
+import { saveBlob } from '../../lib/saveBlob';
 import type { Artboard } from '../types';
 import { uploadPoster } from './boardCloud';
 
@@ -253,14 +254,7 @@ export async function renderPosterBlob(artboard: Artboard): Promise<Blob> {
 
 export async function exportPoster(opts: { artboard: Artboard }): Promise<void> {
   const png = await renderPosterBlob(opts.artboard);
-  const outUrl = URL.createObjectURL(png);
-  const a = document.createElement('a');
-  a.href = outUrl;
-  a.download = `${slug(opts.artboard.name)}-poster-1080x1350.png`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(outUrl), 4000);
+  saveBlob(png, `${slug(opts.artboard.name)}-poster-1080x1350.png`);
 
   // v1.1 auto-pin: signed-in exports also upload the poster so the school
   // wall can pin it. Best effort; the download has already happened.
@@ -379,12 +373,5 @@ export async function exportSvg(artboard: Artboard): Promise<void> {
 
   const out = new XMLSerializer().serializeToString(clone);
   const blob = new Blob([out], { type: 'image/svg+xml;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${slug(ab.name)}-board.svg`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  saveBlob(blob, `${slug(ab.name)}-board.svg`);
 }

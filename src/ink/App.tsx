@@ -5,6 +5,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { setTheme as applyTheme, storedTheme, subscribeTheme } from '../lib/theme';
 import { inApp } from '../lib/shell';
+import { saveBlob } from '../lib/saveBlob';
 import {
   ChevronLeft,
   ChevronRight,
@@ -1255,22 +1256,15 @@ export const App: React.FC = () => {
     const thumb = meta?.thumb;
     const nav = navigator as Navigator & { canShare?: (data?: ShareData) => boolean };
     try {
-      if (thumb && typeof nav.share === 'function') {
+      if (thumb) {
         const blob = await (await fetch(thumb)).blob();
         const file = new File([blob], `${safeName}.png`, { type: 'image/png' });
-        if (!nav.canShare || nav.canShare({ files: [file] })) {
+        if (typeof nav.share === 'function' && (!nav.canShare || nav.canShare({ files: [file] }))) {
           await nav.share({ files: [file], title: name });
           announce('Board preview shared');
           return;
         }
-      }
-      if (thumb) {
-        const a = document.createElement('a');
-        a.href = thumb;
-        a.download = `${safeName}.png`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        saveBlob(blob, `${safeName}.png`);
         announce('Board preview saved');
         return;
       }

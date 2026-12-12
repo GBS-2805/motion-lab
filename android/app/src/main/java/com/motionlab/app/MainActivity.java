@@ -2,6 +2,7 @@ package com.motionlab.app;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.res.Resources;
@@ -9,7 +10,11 @@ import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -21,11 +26,13 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.widget.Toast;
 
 import androidx.webkit.WebViewAssetLoader;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -46,9 +53,12 @@ public class MainActivity extends Activity {
     private static final String PREFS = "shell";
     private static final String PREF_DARK = "dark";
 
+    private static final int FILE_CHOOSER_REQUEST = 401;
+
     private WebView webView;
     private WebViewAssetLoader assets;
     private FrameLayout root;
+    private ValueCallback<Uri[]> fileChooser;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -124,7 +134,24 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            /* File inputs open the system picker. The app has no server, so the
+               page reads the chosen content directly through its URI. */
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileChooser != null) fileChooser.onReceiveValue(null);
+                fileChooser = callback;
+                try {
+                    Intent pick = params.createIntent();
+                    startActivityForResult(Intent.createChooser(pick, "Choose a file"), FILE_CHOOSER_REQUEST);
+                    return true;
+                } catch (ActivityNotFoundException | SecurityException missing) {
+                    fileChooser = null;
+                    callback.onReceiveValue(null);
+                    return false;
+                }
+            }
+        });
         webView.addJavascriptInterface(new ShellBridge(), "MotionLabShell");
 
         if (state != null) {
@@ -145,6 +172,66 @@ public class MainActivity extends Activity {
             boolean dark = "dark".equals(theme);
             runOnUiThread(() -> applyTheme(dark));
         }
+
+        /* Exports land in Downloads. A WebView drops <a download>, so the page
+           hands the bytes here and MediaStore owns the file. */
+        @JavascriptInterface
+        public void saveFile(String name, String mime, String base64) {
+            String fileName = (name == null || name.trim().isEmpty())
+                    ? "motion-lab-export"
+                    : name.trim();
+            String mimeType = (mime == null || mime.trim().isEmpty())
+                    ? "application/octet-stream"
+                    : mime.trim();
+
+            byte[] bytes;
+            try {
+                bytes = Base64.decode(base64, Base64.DEFAULT);
+            } catch (IllegalArgumentException badData) {
+                toast("Could not save the file");
+                return;
+            }
+
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
+            values.put(MediaStore.Downloads.MIME_TYPE, mimeType);
+            values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+            values.put(MediaStore.Downloads.IS_PENDING, 1);
+
+            Uri item = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+            if (item == null) {
+                toast("Could not save the file");
+                return;
+            }
+
+            try (OutputStream out = getContentResolver().openOutputStream(item)) {
+                if (out == null) throw new IOException("no output stream");
+                out.write(bytes);
+                values.clear();
+                values.put(MediaStore.Downloads.IS_PENDING, 0);
+                getContentResolver().update(item, values, null, null);
+                toast("Saved " + fileName + " to Downloads");
+            } catch (IOException | SecurityException failed) {
+                getContentResolver().delete(item, null, null);
+                toast("Could not save the file");
+            }
+        }
+    }
+
+    private void toast(String message) {
+        runOnUiThread(() -> Toast.makeText(this, message, Toast.LENGTH_SHORT).show());
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == FILE_CHOOSER_REQUEST) {
+            if (fileChooser != null) {
+                fileChooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+                fileChooser = null;
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     /* The page is the only judge of its theme: the WebView reports its own
@@ -235,6 +322,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (fileChooser != null) {
+            fileChooser.onReceiveValue(null);
+            fileChooser = null;
+        }
         if (webView != null) {
             webView.loadUrl("about:blank");
             webView.stopLoading();

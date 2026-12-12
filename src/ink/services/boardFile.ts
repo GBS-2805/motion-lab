@@ -10,6 +10,7 @@
  * the current board. Nothing here imports the studio, so the self-test page can
  * round-trip a file without booting the editor.
  */
+import { saveBlob } from '../../lib/saveBlob';
 import type { BoardSnapshot } from './boardCloud';
 
 export const BOARD_FILE_FORMAT = 'motion-lab-board';
@@ -111,14 +112,6 @@ export function boardFileName(name: string): string {
 export function downloadBoardFile(board: BoardSnapshot, name: string): string {
   const fileName = boardFileName(name);
   const blob = new Blob([serializeBoardFile(board, name)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  a.rel = 'noopener';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  saveBlob(blob, fileName);
   return fileName;
 }

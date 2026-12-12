@@ -40,7 +40,11 @@ export function bootTheme(): Theme {
 */
 declare global {
   interface Window {
-    MotionLabShell?: { setTheme(theme: Theme): void }
+    MotionLabShell?: {
+      setTheme(theme: Theme): void;
+      /* Exports go through MediaStore in the app; a browser has no bridge. */
+      saveFile?(name: string, mime: string, base64: string): void;
+    }
   }
 }
 

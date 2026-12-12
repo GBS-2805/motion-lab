@@ -14,6 +14,7 @@
  * Outputs: a self-contained HTML file, a CSS file, and a folder `.zip`
  * (index.html, block.css, motionlab.block.json, assets/).
  */
+import { saveBlob } from '../../lib/saveBlob';
 import { editsToCssRules } from './blockAtoms';
 import type { AtomEdits, BlockAtom } from './blockAtoms';
 import type { SceneNode } from '../types';
@@ -635,15 +636,7 @@ export function buildFrameHtml(node: SceneNode, measured?: { width: number; heig
 /* ----------------------------------------------------------------- download */
 
 function saveFile(file: string, data: Blob, type: string): string {
-  const url = URL.createObjectURL(data);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = file;
-  a.rel = 'noopener';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  saveBlob(data, file);
   void type;
   return file;
 }
