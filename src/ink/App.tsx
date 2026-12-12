@@ -4,6 +4,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { setTheme as applyTheme, storedTheme, subscribeTheme } from '../lib/theme';
+import { inApp } from '../lib/shell';
 import {
   ChevronLeft,
   ChevronRight,
@@ -1755,7 +1756,7 @@ export const App: React.FC = () => {
       <TopBar
         artboard={artboard}
         user={authUser}
-        onSignIn={handleStudioSignIn}
+        onSignIn={inApp() ? undefined : handleStudioSignIn}
         onSignOut={handleStudioSignOut}
         theme={theme}
         hasSelection={selectedIds.length > 0}

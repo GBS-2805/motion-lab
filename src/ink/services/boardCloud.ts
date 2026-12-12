@@ -25,6 +25,7 @@
  *   current board over to the Google account's cloud doc (newer savedAt wins).
  * - No other UI is added by this module.
  */
+import { inApp } from '../../lib/shell';
 import { initializeApp } from 'firebase/app';
 import {
   getAuth,
@@ -286,6 +287,12 @@ async function fsAddPoster(u: CloudUser, payload: Record<string, unknown>): Prom
 
 function boot(): Promise<void> {
   if (bootPromise) return bootPromise;
+  /* The Android shell is local-only. Skip Firebase entirely: no anonymous
+     sign-in, no auth listener, no network. */
+  if (inApp()) {
+    bootPromise = Promise.resolve();
+    return bootPromise;
+  }
   bootPromise = (async () => {
     try {
       initializeApp(firebaseConfig);
@@ -408,6 +415,7 @@ function writeLocal(payload: BoardSnapshot, id: string = 'default'): void {
 
 export async function load(id: string = 'default'): Promise<BoardSnapshot | null> {
   const local = readLocal(id);
+  if (inApp()) return local;
   try {
     await boot();
     const u = await cloudUser();
@@ -430,6 +438,10 @@ export function save(id: string, board: BoardSnapshot): void {
   const payload: BoardSnapshot = { ...board, savedAt: Date.now() };
   writeLocal(payload, id);
   pending = { id, payload };
+  if (inApp()) {
+    pending = null;
+    return;
+  }
   if (saveTimer !== null) window.clearTimeout(saveTimer);
   saveTimer = window.setTimeout(flush, 1200);
 }
@@ -438,6 +450,10 @@ async function flush(): Promise<void> {
   saveTimer = null;
   const job = pending;
   if (!job) return;
+  if (inApp()) {
+    pending = null;
+    return;
+  }
   try {
     await boot();
     const u = await cloudUser();
@@ -554,6 +570,7 @@ export function deleteBoard(id: string): void {
     /* ignore */
   }
   writeIndex(readIndex().filter((b) => b.id !== id));
+  if (inApp()) return;
   boot()
     .then(() => cloudUser())
     .then((u) => fsDelete(u, `users/${u.uid}/boards/${id}`))
@@ -604,6 +621,8 @@ async function preflightGoogle(): Promise<string | null> {
 }
 
 export async function signIn(): Promise<boolean> {
+  /* No account in the app; the settings row is hidden. */
+  if (inApp()) return false;
   try {
     await boot();
     if (!auth) {
@@ -691,6 +710,7 @@ export async function uploadPoster(
   w: number,
   h: number,
 ): Promise<boolean> {
+  if (inApp()) return false;
   try {
     await boot();
     const u = await cloudUser();

@@ -245,20 +245,24 @@ export const TopBar: React.FC<TopBarProps> = ({
                 <button type="button" onClick={() => { onToggleTheme(); setMoreMenuOpen(false); }} className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring">
                   {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />} {theme === 'dark' ? 'Light mode' : 'Dark mode'}
                 </button>
-                <div className="my-1 border-t border-line " />
-                <button type="button" onClick={() => { if (user && user.isGoogle) onSignOut?.(); else onSignIn?.(); setMoreMenuOpen(false); }} className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring">
-                  {user && user.isGoogle ? (
-                    <>
-                      <span style={{ display: 'inline-flex', width: 18, height: 18, borderRadius: '50%', background: '#4285F4', color: '#fff', fontWeight: 700, fontSize: 10, alignItems: 'center', justifyContent: 'center', flex: 'none' }}>{user.name.charAt(0).toUpperCase()}</span>
-                      {user.name}
-                    </>
-                  ) : (
-                    <>
-                      <span style={{ display: 'inline-flex', width: 18, height: 18, borderRadius: 4, background: '#fff', color: '#4285F4', fontWeight: 700, fontSize: 11, alignItems: 'center', justifyContent: 'center', flex: 'none' }}>G</span>
-                      Sign in with Google
-                    </>
-                  )}
-                </button>
+                {(onSignIn || user) && (
+                  <>
+                    <div className="my-1 border-t border-line " />
+                    <button type="button" onClick={() => { if (user && user.isGoogle) onSignOut?.(); else onSignIn?.(); setMoreMenuOpen(false); }} className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring">
+                      {user && user.isGoogle ? (
+                        <>
+                          <span style={{ display: 'inline-flex', width: 18, height: 18, borderRadius: '50%', background: '#4285F4', color: '#fff', fontWeight: 700, fontSize: 10, alignItems: 'center', justifyContent: 'center', flex: 'none' }}>{user.name.charAt(0).toUpperCase()}</span>
+                          {user.name}
+                        </>
+                      ) : (
+                        <>
+                          <span style={{ display: 'inline-flex', width: 18, height: 18, borderRadius: 4, background: '#fff', color: '#4285F4', fontWeight: 700, fontSize: 11, alignItems: 'center', justifyContent: 'center', flex: 'none' }}>G</span>
+                          Sign in with Google
+                        </>
+                      )}
+                    </button>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -496,16 +500,18 @@ export const TopBar: React.FC<TopBarProps> = ({
               >
                 <Bug size={15} /> Self-test
               </button>
-              <div className="my-1 border-t border-line " />
-              <button
-                type="button"
-                onClick={() => {
-                  if (user && user.isGoogle) onSignOut?.();
-                  else onSignIn?.();
-                  setMoreMenuOpen(false);
-                }}
-                className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring"
-              >
+              {(onSignIn || user) && (
+                <>
+                  <div className="my-1 border-t border-line " />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (user && user.isGoogle) onSignOut?.();
+                      else onSignIn?.();
+                      setMoreMenuOpen(false);
+                    }}
+                    className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring"
+                  >
                 {user && user.isGoogle ? (
                   <>
                     <span
@@ -549,7 +555,9 @@ export const TopBar: React.FC<TopBarProps> = ({
                     Sign in with Google
                   </>
                 )}
-              </button>
+                  </button>
+                </>
+              )}
             </div>
           )}
         </div>
