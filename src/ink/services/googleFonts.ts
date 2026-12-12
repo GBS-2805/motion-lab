@@ -53,6 +53,8 @@ export function sanitizeGoogleFontFamily(raw: string): string {
   return raw.replace(/[^a-zA-Z0-9 \-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 64);
 }
 
+import { inApp } from '../../lib/shell';
+
 /**
  * Dynamically injects a Google Fonts CSS2 stylesheet into <head> so any Google Font
  * entered by the user renders live on the SVG canvas and cards.
@@ -61,6 +63,8 @@ export function ensureGoogleFontLoaded(family?: string): string {
   if (!family) return 'Plus Jakarta Sans';
   const clean = sanitizeGoogleFontFamily(family);
   if (!clean) return 'Plus Jakarta Sans';
+  /* The APK has no network. */
+  if (inApp()) return clean;
 
   if (typeof document !== 'undefined' && !loadedFamilies.has(clean)) {
     loadedFamilies.add(clean);

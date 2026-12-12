@@ -5,12 +5,54 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
+  Type ships in the bundle. The APK has no network, so these five local faces
+  replace the Google Fonts links. Each file is one regular weight; the browser
+  thickens it for bold runs. Keep the families in step with LOCAL_FONTS in
+  src/ink/services/posterExport.ts.
+*/
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/fonts/dm-sans.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/fraunces.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Oswald';
+  src: url('/fonts/oswald.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/fonts/plus-jakarta-sans.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
   Motion Lab design tokens. A quiet off-white canvas with a dotted grid, black
   ink and one selection blue. The posters carry the colour, so the chrome stays
   neutral.
 */
 @theme {
-  --font-sans: 'Google Sans', 'Google Sans Text', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --color-canvas: #f9f9f9;
   --color-dot: #c9c9c9;

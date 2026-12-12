@@ -14,49 +14,40 @@ function slug(s: string): string {
   return (s || 'poster').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'poster';
 }
 
+/* The five faces the bundle carries. Keep this list in step with the
+   @font-face rules in src/styles.css. */
+const LOCAL_FONTS: Array<{ family: string; file: string }> = [
+  { family: 'DM Sans', file: 'dm-sans.ttf' },
+  { family: 'Fraunces', file: 'fraunces.ttf' },
+  { family: 'JetBrains Mono', file: 'jetbrains-mono.ttf' },
+  { family: 'Oswald', file: 'oswald.ttf' },
+  { family: 'Plus Jakarta Sans', file: 'plus-jakarta-sans.ttf' },
+];
+
 /**
- * Inlines every Google Fonts stylesheet the page already loaded, keeping only
- * the latin subset of each family, and swaps the woff2 URLs for data URIs so
- * the serialized SVG rasterizes with the real typefaces (an <img>-loaded SVG
- * cannot fetch external resources). Best effort: failures fall back silently.
+ * Inlines the bundled faces as data URIs, so the serialized SVG rasterizes
+ * with the real typefaces (an <img>-loaded SVG cannot fetch external files).
+ * Best effort: a missing face falls back; the poster still renders.
  */
 async function inlineFontCss(): Promise<string> {
-  const links = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href*="fonts.googleapis.com"]'));
-  const sheets = await Promise.all(
-    links.map(async (link) => {
+  const faces = await Promise.all(
+    LOCAL_FONTS.map(async ({ family, file }) => {
       try {
-        const res = await fetch(link.href);
+        const res = await fetch(`/fonts/${file}`);
         if (!res.ok) return '';
-        const css = await res.text();
-        const latinOnly = css
-          .split('/* ')
-          .filter((block) => block.startsWith('latin */'))
-          .map((block) => `/* ${block}`);
-        const scoped = latinOnly.length > 0 ? latinOnly.join('\n') : css;
-        const urls = Array.from(new Set(Array.from(scoped.matchAll(/url\((https:\/\/[^)]+)\)/g)).map((m) => m[1])));
-        let out = scoped;
-        await Promise.all(
-          urls.map(async (u) => {
-            try {
-              const r = await fetch(u);
-              if (!r.ok) return;
-              const buf = new Uint8Array(await r.arrayBuffer());
-              let bin = '';
-              const chunk = 0x8000;
-              for (let i = 0; i < buf.length; i += chunk) bin += String.fromCharCode(...buf.subarray(i, i + chunk));
-              out = out.split(u).join(`data:font/woff2;base64,${btoa(bin)}`);
-            } catch {
-              /* that face falls back; the poster still renders */
-            }
-          })
-        );
-        return out;
+        const buf = new Uint8Array(await res.arrayBuffer());
+        let bin = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < buf.length; i += chunk) {
+          bin += String.fromCharCode(...buf.subarray(i, i + chunk));
+        }
+        return `@font-face{font-family:'${family}';src:url(data:font/ttf;base64,${btoa(bin)}) format('truetype');font-weight:400;font-style:normal;}`;
       } catch {
         return '';
       }
     })
   );
-  return sheets.filter(Boolean).join('\n');
+  return faces.filter(Boolean).join('\n');
 }
 
 interface FoText {

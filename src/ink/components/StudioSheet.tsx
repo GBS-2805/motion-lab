@@ -72,7 +72,7 @@ import type { BenchoCat } from '../services/benchoKit';
 /* Text pieces get a short list of stacks, not a font browser. "Block font"
    keeps whatever the block already uses. */
 const PIECE_FONTS: { id: string; label: string; stack: string }[] = [
-  { id: 'sans', label: 'Sans', stack: "ui-sans-serif, system-ui, 'Google Sans', sans-serif" },
+  { id: 'sans', label: 'Sans', stack: "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif" },
   { id: 'serif', label: 'Serif', stack: "Georgia, 'Times New Roman', serif" },
   { id: 'mono', label: 'Mono', stack: "ui-monospace, SFMono-Regular, Menlo, monospace" },
 ];

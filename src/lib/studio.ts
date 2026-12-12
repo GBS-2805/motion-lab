@@ -56,7 +56,7 @@ export const ICON_NAMES: { id: IconName; label: string }[] = [
 ]
 
 export const FONTS: { id: BlockStyle['font']; label: string; stack: string }[] = [
-  { id: 'sans', label: 'Sans', stack: "'Google Sans', ui-sans-serif, system-ui, sans-serif" },
+  { id: 'sans', label: 'Sans', stack: "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif" },
   { id: 'serif', label: 'Serif', stack: "Georgia, 'Times New Roman', serif" },
   { id: 'mono', label: 'Mono', stack: "ui-monospace, SFMono-Regular, Menlo, monospace" },
 ]
