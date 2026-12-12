@@ -8,6 +8,15 @@ export interface GoogleFontOption {
   category: 'sans-serif' | 'serif' | 'monospace' | 'display';
 }
 
+/** The five faces packed into the APK. The app offers these and nothing else. */
+export const BUNDLED_FONTS: GoogleFontOption[] = [
+  { family: 'Plus Jakarta Sans', category: 'sans-serif' },
+  { family: 'DM Sans', category: 'sans-serif' },
+  { family: 'Oswald', category: 'display' },
+  { family: 'Fraunces', category: 'serif' },
+  { family: 'JetBrains Mono', category: 'monospace' },
+];
+
 export const CURATED_GOOGLE_FONTS: GoogleFontOption[] = [
   { family: 'Plus Jakarta Sans', category: 'sans-serif' },
   { family: 'JetBrains Mono', category: 'monospace' },
@@ -53,6 +62,15 @@ export function sanitizeGoogleFontFamily(raw: string): string {
   return raw.replace(/[^a-zA-Z0-9 \-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 64);
 }
 
+/** The bundled family for a typed name, or null when it is not one of the five. */
+export function bundledFontMatch(raw?: string): string | null {
+  if (!raw) return null;
+  const clean = sanitizeGoogleFontFamily(raw);
+  if (!clean) return null;
+  const hit = BUNDLED_FONTS.find((f) => f.family.toLowerCase() === clean.toLowerCase());
+  return hit ? hit.family : null;
+}
+
 import { inApp } from '../../lib/shell';
 
 /**
@@ -63,8 +81,9 @@ export function ensureGoogleFontLoaded(family?: string): string {
   if (!family) return 'Plus Jakarta Sans';
   const clean = sanitizeGoogleFontFamily(family);
   if (!clean) return 'Plus Jakarta Sans';
-  /* The APK has no network. */
-  if (inApp()) return clean;
+  /* The app ships five local faces and has no network. A bundled name stays;
+     any other name falls back instead of looking like it loaded. */
+  if (inApp()) return bundledFontMatch(clean) || 'Plus Jakarta Sans';
 
   if (typeof document !== 'undefined' && !loadedFamilies.has(clean)) {
     loadedFamilies.add(clean);
@@ -85,6 +104,10 @@ export function ensureGoogleFontLoaded(family?: string): string {
 
 export function getFontCssStack(family?: string, fallback: 'sans' | 'mono' = 'sans'): string {
   const clean = family ? sanitizeGoogleFontFamily(family) : '';
+  if (inApp()) {
+    const local = bundledFontMatch(clean) || (fallback === 'mono' ? 'JetBrains Mono' : 'Plus Jakarta Sans');
+    return `'${local}', ${fallback === 'mono' ? 'monospace' : 'sans-serif'}`;
+  }
   if (!clean) {
     return fallback === 'mono'
       ? "'JetBrains Mono', ui-monospace, monospace"

@@ -129,10 +129,13 @@ import {
   runFigmaPluginShim,
 } from '../services/figmaBridge';
 import {
+  BUNDLED_FONTS,
   CURATED_GOOGLE_FONTS,
+  bundledFontMatch,
   ensureGoogleFontLoaded,
   getFontCssStack,
 } from '../services/googleFonts';
+import { inApp } from '../../lib/shell';
 import { anchorsToPathD, buildRegularPolygonAnchors, nodeToAnchors, uid } from '../services/vectorMath';
 import type { IconEntry } from '../services/iconCatalog';
 import { importDocumentFile, tryVectorDocumentImport } from '../services/fileImport';
@@ -555,6 +558,9 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
   /* The Motion Lab catalogue is the first kit: its own source pills. */
   const [mlBrand, setMlBrand] = useState<string>('all');
   const [customFontInput, setCustomFontInput] = useState('');
+  /* The APK has the five bundled faces only, so it never offers or names a
+     Google font. The browser build keeps the wider list. */
+  const bundledOnly = inApp();
   const [iconData, setIconData] = useState<{ cats: readonly string[]; list: IconEntry[] } | null>(null);
   const [imageUrlInput, setImageUrlInput] = useState('');
   const [polygonCreateSides, setPolygonCreateSides] = useState(6);
@@ -631,7 +637,7 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
     if (activeTab) openedAtRef.current = performance.now();
   }, [activeTab]);
   useEffect(() => {
-    if (!activeTab) return;
+    if (!activeTab || !inApp()) return;
     DS_TYPEFACES.forEach((f) => ensureDsFontLoaded(f.id));
   }, [activeTab]);
   const swallowJustOpenedClick = (e: React.MouseEvent) => {
@@ -644,6 +650,27 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
   if (!activeTab) return null;
 
   const selectedNode = nodes.find((n) => n.id === selectedIds[0]) || null;
+
+  /* Typed names are checked against what the build can actually show. */
+  const applyTypedFont = () => {
+    const raw = customFontInput.trim();
+    if (!raw || !selectedNode) return;
+    if (bundledOnly) {
+      const hit = bundledFontMatch(raw);
+      if (!hit) {
+        onAnnounce('Not a bundled font. Use Plus Jakarta Sans, DM Sans, Oswald, Fraunces or JetBrains Mono.');
+        return;
+      }
+      onUpdateNode(selectedNode.id, { fontFamily: hit }, true);
+      setCustomFontInput('');
+      onAnnounce(`Font set: ${hit}`);
+      return;
+    }
+    const loaded = ensureGoogleFontLoaded(raw);
+    onUpdateNode(selectedNode.id, { fontFamily: loaded }, true);
+    setCustomFontInput('');
+    onAnnounce(`Font set: ${loaded}`);
+  };
   const selNodes = nodes.filter((n) => selectedIds.includes(n.id));
   const selOneGroup = selNodes.length > 0 && selNodes.every((n) => n.groupId) && new Set(selNodes.map((n) => n.groupId)).size === 1;
   const selOneBlock = selNodes.length === 1 && !!((selNodes[0] as { lkSlug?: string }).lkSlug || (selNodes[0] as { bsId?: string }).bsId || (selNodes[0] as { buId?: string }).buId);
@@ -1384,7 +1411,8 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
                 {/* GOOGLE FONTS, SIZE & WEIGHT (for both Text & Card items) */}
                 {(selectedNode.type === 'text' || selectedNode.type === 'card') && !isBencho && (
                   <section className="space-y-3 pt-1 border-t border-line">
-                    {/* DS-ASSETS TYPEFACES */}
+                    {/* DS-ASSETS TYPEFACES, not shipped in the APK */}
+                    {!bundledOnly && (
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <h3 className="text-xs font-semibold text-ink-muted">Typefaces (ds-assets)</h3>
@@ -1437,16 +1465,19 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
                         );
                       })()}
                     </div>
+                    )}
                     <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-semibold text-ink-muted">Google Fonts</h3>
+                      <h3 className="text-xs font-semibold text-ink-muted">
+                        {bundledOnly ? 'Bundled fonts' : 'Google Fonts'}
+                      </h3>
                       <span className="text-[11px] font-mono-tabular text-ink truncate max-w-[160px]">
                         {selectedNode.fontFamily || 'Plus Jakarta Sans'}
                       </span>
                     </div>
 
-                    {/* Curated Google Fonts Carousel */}
+                    {/* Bundled faces in the app; the wider list in a browser */}
                     <div className="flex items-center gap-1.5 overflow-x-auto pb-1 studio-scroll">
-                      {CURATED_GOOGLE_FONTS.map((gf) => {
+                      {(bundledOnly ? BUNDLED_FONTS : CURATED_GOOGLE_FONTS).map((gf) => {
                         const isCurr =
                           (selectedNode.fontFamily || 'Plus Jakarta Sans').toLowerCase() ===
                           gf.family.toLowerCase();
@@ -1471,35 +1502,28 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
                       })}
                     </div>
 
-                    {/* Load Any Google Font by Name */}
+                    {/* A typed name, matched against the faces this build has */}
                     <div className="flex gap-1.5">
                       <input
                         type="text"
-                        placeholder="Load any Google Font (e.g. Bebas Neue)"
+                        placeholder={
+                          bundledOnly
+                            ? 'Bundled font (e.g. Fraunces)'
+                            : 'Load any Google Font (e.g. Bebas Neue)'
+                        }
                         value={customFontInput}
                         onChange={(e) => setCustomFontInput(e.target.value)}
                         onKeyDown={(e) => {
-                          if (e.key === 'Enter' && customFontInput.trim()) {
-                            const loaded = ensureGoogleFontLoaded(customFontInput);
-                            onUpdateNode(selectedNode.id, { fontFamily: loaded }, true);
-                            setCustomFontInput('');
-                            onAnnounce(`Loaded Google Font: ${loaded}`);
-                          }
+                          if (e.key === 'Enter' && customFontInput.trim()) applyTypedFont();
                         }}
                         className="flex-1 min-h-[40px] rounded-xl border border-line-strong bg-surface px-3 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-[var(--wheel-accent)]"
                       />
                       <button
                         type="button"
-                        onClick={() => {
-                          if (!customFontInput.trim()) return;
-                          const loaded = ensureGoogleFontLoaded(customFontInput);
-                          onUpdateNode(selectedNode.id, { fontFamily: loaded }, true);
-                          setCustomFontInput('');
-                          onAnnounce(`Loaded Google Font: ${loaded}`);
-                        }}
+                        onClick={applyTypedFont}
                         className="min-h-[40px] px-3 rounded-xl bg-surface-2 text-xs font-semibold text-ink focus-ring"
                       >
-                        Load
+                        {bundledOnly ? 'Set' : 'Load'}
                       </button>
                     </div>
 
