@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ink Studio — colors</title>
+<link rel="stylesheet" href="_sheet.css" />
+<style>
+  .swatches{display:flex;gap:8px;margin-top:8px}
+  .swatches .s{flex:1;min-width:0}
+  .swatches .s i{display:block;height:38px;border-radius:11px;border:1px solid var(--line)}
+  .swatches .s b{display:block;margin-top:4px;font-family:'Mono';font-size:4.9px;font-weight:500;letter-spacing:.02em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tokens{margin-top:8px;padding-top:1px;padding-bottom:1px}
+  .tokens .row{min-height:24px}
+  .grad{position:relative;height:46px;border-radius:11px;border:1px solid var(--line);margin-top:8px;background:linear-gradient(90deg,#EB631B 0%,#2563EB 100%)}
+  .grad i{position:absolute;top:17px;width:12px;height:12px;border-radius:50%;border:2px solid var(--bg);background:rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(20,18,16,.35)}
+  .gcols{display:flex;justify-content:space-between;margin-top:6px;font-family:'Mono';font-size:5.1px;letter-spacing:.04em;color:var(--muted)}
+  .systems{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .sys{height:27px;padding:0 9px;border-radius:99px;border:1px solid var(--line);background:var(--card);display:inline-flex;align-items:center;gap:5px;font-family:'Jakarta';font-size:7px;font-weight:650;color:var(--ink);white-space:nowrap}
+  .sys i{width:9px;height:9px;border-radius:50%;border:1px solid var(--line2);display:block;flex:none}
+  .sys.on{background:var(--lav);border-color:transparent;color:#24152E}
+  html[data-theme="light"] .sys.on{color:#2A1735}
+  .selcard{display:flex;align-items:center;gap:8px;margin-top:7px;border:1px solid var(--line);border-radius:13px;background:var(--card);padding:9px 11px}
+  .selcard .sw{width:28px;height:28px;border-radius:8px;background:#8E9196;border:1px solid var(--line2);flex:none}
+  .selcard b{display:block;font-size:8px;font-weight:700}
+  .selcard span{display:block;margin-top:2px;font-family:'Mono';font-size:5.7px;letter-spacing:.04em;color:var(--muted)}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+  .more{margin-top:8px}
+  .more .btn{width:100%;height:30px;font-size:7px}
+</style>
+</head>
+<body>
+  <div class="grain"></div>
+
+  <div class="status">
+    <span>9:41</span>
+    <span class="sys">
+      <svg width="16" height="10" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor" opacity=".45"/></svg>
+      <svg width="15" height="10" viewBox="0 0 16 11"><path d="M1 3.5a10 10 0 0 1 14 0M3.6 6.2a6.2 6.2 0 0 1 8.8 0M6.4 9a2.4 2.4 0 0 1 3.2 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <svg width="22" height="10" viewBox="0 0 24 11"><rect x=".7" y=".7" width="19.5" height="9.6" rx="3" fill="none" stroke="currentColor" stroke-opacity=".6"/><rect x="2.4" y="2.4" width="14" height="6.2" rx="1.6" fill="currentColor"/><path d="M21.7 4v3a2 2 0 0 0 0-3" fill="currentColor" opacity=".55"/></svg>
+    </span>
+  </div>
+
+  <div class="top">
+    <div class="back"><svg class="di" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></div>
+    <div class="title"><b>Colors</b><span>STYLES / COLOR TOKENS</span></div>
+    <button class="close"><svg class="di" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+
+  <div class="tabs">
+    <button>Import</button><button>Board</button><button>Shapes</button><button class="on">Colors</button><button>Styles</button><button>Kits</button><button>Motion</button>
+  </div>
+
+  <div class="body">
+    <div class="h1">OBSIDIAN CREAM</div>
+    <div class="sub">Five board colors, one gradient and live color controls for the selected layer.</div>
+
+    <div class="sec"><h2>COLOR</h2><span>5 TOKENS</span></div>
+    <div class="swatches">
+      <div class="s"><i style="background:#EB631B"></i><b>EB631B</b></div>
+      <div class="s"><i style="background:#2563EB"></i><b>2563EB</b></div>
+      <div class="s"><i style="background:#F4EFE6"></i><b>F4EFE6</b></div>
+      <div class="s"><i style="background:#18181B"></i><b>18181B</b></div>
+      <div class="s"><i style="background:#71717A"></i><b>71717A</b></div>
+    </div>
+    <div class="card tokens">
+      <div class="row"><div class="left">Primary</div><span class="val ink">#EB631B</span></div>
+      <div class="row"><div class="left">Accent</div><span class="val ink">#2563EB</span></div>
+      <div class="row"><div class="left">Ink</div><span class="val ink">#18181B</span></div>
+      <div class="row"><div class="left">Surface</div><span class="val ink">#F4EFE6</span></div>
+      <div class="row"><div class="left">Muted</div><span class="val ink">#71717A</span></div>
+    </div>
+
+    <div class="sec"><h2>GRADIENT</h2><span>TOKEN FALLBACK</span></div>
+    <div class="grad"><i style="left:6px"></i><i style="right:6px"></i></div>
+    <div class="gcols"><span>0% EB631B</span><span>100% 2563EB</span></div>
+
+    <div class="sec"><h2>COLOR SYSTEMS</h2><span>4 SYSTEMS</span></div>
+    <div class="systems">
+      <span class="sys"><i style="background:#F59E0B"></i>Industrial Steel</span>
+      <span class="sys"><i style="background:#EB631B"></i>Hazard Amber</span>
+      <span class="sys"><i style="background:#3B82F6"></i>Blueprint Mono</span>
+      <span class="sys on"><i style="background:#EB631B"></i>Obsidian Cream</span>
+    </div>
+
+    <div class="sec"><h2>SELECTED LAYER</h2><span>MUTED PEBBLE BLOB</span></div>
+    <div class="selcard">
+      <div class="sw"></div>
+      <div><b>Fill #8E9196</b><span>STROKE TRANSPARENT · 0 PX</span></div>
+    </div>
+
+    <div class="acts">
+      <button class="btn">Edit in Inspector</button>
+      <button class="btn ink">Open Kits</button>
+    </div>
+
+    <div class="more">
+      <div class="sec" style="margin-top:8px"><h2>MORE COLOR ACTIONS</h2><span>BELOW MOCKUP</span></div>
+      <div class="card" style="margin-top:7px;padding:8px 10px">
+        <button class="btn" style="width:100%;height:30px;font-size:7px">Edit block colors in Bench</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><div class="state"><i></i>OBSIDIAN CREAM · 5 TOKENS</div><div>5 COLORS · 1 GRADIENT</div></div>
+  <div class="homebar"></div>
+
+<script>
+  const q = new URLSearchParams(location.search);
+  document.documentElement.dataset.theme = q.get('theme') === 'light' ? 'light' : 'dark';
+</script>
+</body>
+</html>

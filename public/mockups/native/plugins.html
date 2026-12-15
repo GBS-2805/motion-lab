@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ink Studio — plug-ins</title>
+<link rel="stylesheet" href="_sheet.css" />
+<style>
+  .field{height:58px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:8px 9px;font-family:'Mono';font-size:6.8px;line-height:1.45;color:var(--muted);display:flex;align-items:flex-start}
+  .rowbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+  .rowbtns .btn{height:32px;font-size:7px}
+  .btn:disabled{background:var(--card);border-color:var(--line);color:var(--muted);opacity:.55}
+  .urlrow{display:flex;gap:6px;align-items:center;margin-top:7px}
+  .url{flex:1;height:36px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 9px;display:flex;align-items:center;font-family:'Mono';font-size:6.2px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .urlrow .btn{height:36px;font-size:7px;padding:0 12px;opacity:.55}
+  .empty{height:54px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:grid;place-items:center;margin-top:7px;font-size:7.4px;color:var(--muted)}
+</style>
+</head>
+<body>
+  <div class="grain"></div>
+
+  <div class="status">
+    <span>9:41</span>
+    <span class="sys">
+      <svg width="16" height="10" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor" opacity=".45"/></svg>
+      <svg width="15" height="10" viewBox="0 0 16 11"><path d="M1 3.5a10 10 0 0 1 14 0M3.6 6.2a6.2 6.2 0 0 1 8.8 0M6.4 9a2.4 2.4 0 0 1 3.2 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <svg width="22" height="10" viewBox="0 0 24 11"><rect x=".7" y=".7" width="19.5" height="9.6" rx="3" fill="none" stroke="currentColor" stroke-opacity=".6"/><rect x="2.4" y="2.4" width="14" height="6.2" rx="1.6" fill="currentColor"/><path d="M21.7 4v3a2 2 0 0 0 0-3" fill="currentColor" opacity=".55"/></svg>
+    </span>
+  </div>
+
+  <div class="top">
+    <div class="back"><svg class="di" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></div>
+    <div class="title"><b>Plug-ins</b><span>PLUG-INS / VECTOR</span></div>
+    <button class="close"><svg class="di" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+
+  <div class="tabs">
+    <button>Import</button><button>Board</button><button>Shapes</button><button>Kits</button><button>Images</button><button class="on">Plug-ins</button><button>Motion</button>
+  </div>
+
+  <div class="body">
+    <div class="h1">Bring tools in.</div>
+    <div class="sub">Paste Figma JSON or SVG, fetch a plugin from GitHub, and run installed tools on this board.</div>
+
+    <div class="sec"><h2>VECTOR IMPORT</h2><span>FIGMA / SVG</span></div>
+    <div class="card" style="margin-top:7px">
+      <div class="field">Paste Figma JSON or &lt;svg&gt;...&lt;/svg&gt;</div>
+      <div class="rowbtns">
+        <button class="btn" disabled>Import Vectors</button>
+        <button class="btn">Export Plugin</button>
+      </div>
+    </div>
+
+    <div class="sec"><h2>PLUGIN URL BRIDGE</h2><span>GITHUB / RAW</span></div>
+    <div class="urlrow">
+      <div class="url">https://github.com/... or raw SVG/JSON</div>
+      <button class="btn" disabled>Fetch</button>
+    </div>
+
+    <div class="sec"><h2>INSTALLED PLUG-INS</h2><span>0 TOOLS</span></div>
+    <div class="empty">No plug-ins installed yet. Fetch a URL above.</div>
+  </div>
+
+  <div class="foot"><div class="state"><i></i>0 PLUG-INS INSTALLED</div><div>FIGMA · SVG · GITHUB</div></div>
+  <div class="homebar"></div>
+
+<script>
+  const q = new URLSearchParams(location.search);
+  document.documentElement.dataset.theme = q.get('theme') === 'light' ? 'light' : 'dark';
+</script>
+</body>
+</html>

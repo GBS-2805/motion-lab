@@ -14,8 +14,8 @@
   .art.on span{color:var(--bg);opacity:.7}
   .stack{margin-top:7px}
   .layer{display:flex;align-items:center;gap:7px;height:34px;padding:0 7px;border-radius:8px;border:1px solid transparent;margin-bottom:2px}
-  .layer.sel{background:rgba(255,106,43,.10);border-color:rgba(255,106,43,.38)}
-  html[data-theme="light"] .layer.sel{background:rgba(231,89,17,.08);border-color:rgba(231,89,17,.38)}
+  .layer.sel{background:rgba(226,182,246,.10);border-color:rgba(226,182,246,.38)}
+  html[data-theme="light"] .layer.sel{background:rgba(181,131,206,.10);border-color:rgba(181,131,206,.38)}
   .layer .ico{width:18px;height:18px;border-radius:5px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none;color:var(--muted)}
   .layer .ico svg{width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .layer .nm{flex:1;min-width:0}
@@ -24,6 +24,19 @@
   .layer .ctl{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;flex:none;color:var(--muted)}
   .layer.sel .ctl{color:var(--ink)}
   .layer .ctl svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .act{height:32px;border:1px solid var(--line);border-radius:9px;background:var(--card);display:flex;align-items:center;justify-content:center;gap:5px;font-family:'Jakarta';font-size:7.2px;font-weight:650;color:var(--ink);padding:0}
+  .act svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .act.dis{opacity:.45}
+  .fields{display:grid;grid-template-columns:1.4fr 1fr;gap:6px;margin-top:6px}
+  .field{border:1px solid var(--line);border-radius:9px;background:var(--card);padding:5px 8px;min-width:0}
+  .field span{display:block;font-family:'Mono';font-size:5.1px;letter-spacing:.08em;color:var(--muted);white-space:nowrap}
+  .field b{display:block;margin-top:3px;font-size:7.2px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .blendlabel{margin-top:7px;font-family:'Mono';font-size:5.2px;letter-spacing:.09em;color:var(--muted)}
+  .blend{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+  .blend button{height:24px;padding:0 8px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:'Jakarta';font-size:6.2px;font-weight:650}
+  .blend button.on{background:var(--ink);color:var(--bg);border-color:transparent}
 </style>
 </head>
 <body>
@@ -79,6 +92,25 @@
         <div class="nm"><b>System Kicker</b><span>TEXT · 10PX</span></div>
         <div class="ctl"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></div>
         <div class="ctl"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7-2.6"/></svg></div>
+      </div>
+    </div>
+    <div class="sec" style="margin-top:12px"><h2>MORE LAYER ACTIONS</h2><span>BELOW MOCKUP</span></div>
+    <div class="card" style="margin-top:7px;padding:9px">
+      <div class="acts">
+        <button class="act"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Move up</button>
+        <button class="act"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Move down</button>
+        <button class="act"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Duplicate</button>
+        <button class="act"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>Delete</button>
+        <button class="act dis"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="12" rx="2"/><path d="M9 3h10a2 2 0 0 1 2 2v10"/></svg>Group</button>
+        <button class="act dis"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Ungroup</button>
+      </div>
+      <div class="fields">
+        <div class="field"><span>LAYER NAME</span><b>Muted Pebble Blob</b></div>
+        <div class="field"><span>OPACITY %</span><b>94</b></div>
+      </div>
+      <div class="blendlabel">BLEND MODE</div>
+      <div class="blend">
+        <button class="on">Normal</button><button>Multiply</button><button>Screen</button><button>Overlay</button><button>Darken</button><button>Lighten</button><button>Difference</button>
       </div>
     </div>
   </div>

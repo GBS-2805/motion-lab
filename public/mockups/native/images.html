@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ink Studio — images</title>
+<link rel="stylesheet" href="_sheet.css" />
+<style>
+  .empty{height:62px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:grid;place-items:center;margin-top:8px;font-size:7.6px;color:var(--muted)}
+  .addrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+  .addrow .btn{height:32px;font-size:6.4px;padding:0 4px;gap:4px}
+  .addrow .btn svg{width:11px;height:11px}
+  .notes{margin-top:7px;border:1px solid var(--line);border-radius:13px;background:var(--card);padding:0 11px}
+  .note{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid var(--line)}
+  .note:first-child{border-top:0}
+  .note .ico{width:22px;height:22px;border-radius:7px;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center;flex:none;color:var(--ink)}
+  .note .ico svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .note b{display:block;font-size:7.8px;font-weight:700}
+  .note span{display:block;margin-top:1px;font-size:7px;line-height:1.4;color:var(--muted)}
+  .lib{display:flex;align-items:center;gap:8px;margin-top:7px;border:1px solid var(--line);border-radius:13px;background:var(--card);padding:9px 11px}
+  .lib .tx{flex:1;min-width:0}
+  .lib b{display:block;font-size:8px;font-weight:700}
+  .lib span{display:block;margin-top:2px;font-size:7px;line-height:1.4;color:var(--muted)}
+  .lib .btn{height:30px;font-size:6.6px;padding:0 10px;flex:none}
+</style>
+</head>
+<body>
+  <div class="grain"></div>
+
+  <div class="status">
+    <span>9:41</span>
+    <span class="sys">
+      <svg width="16" height="10" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor" opacity=".45"/></svg>
+      <svg width="15" height="10" viewBox="0 0 16 11"><path d="M1 3.5a10 10 0 0 1 14 0M3.6 6.2a6.2 6.2 0 0 1 8.8 0M6.4 9a2.4 2.4 0 0 1 3.2 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <svg width="22" height="10" viewBox="0 0 24 11"><rect x=".7" y=".7" width="19.5" height="9.6" rx="3" fill="none" stroke="currentColor" stroke-opacity=".6"/><rect x="2.4" y="2.4" width="14" height="6.2" rx="1.6" fill="currentColor"/><path d="M21.7 4v3a2 2 0 0 0 0-3" fill="currentColor" opacity=".55"/></svg>
+    </span>
+  </div>
+
+  <div class="top">
+    <div class="back"><svg class="di" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></div>
+    <div class="title"><b>Images</b><span>IMAGES / BOARD MEDIA</span></div>
+    <button class="close"><svg class="di" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+
+  <div class="tabs">
+    <button>Import</button><button>Board</button><button class="on">Images</button><button>Icons</button><button>Kits</button><button>Motion</button>
+  </div>
+
+  <div class="body">
+    <div class="h1">Drop images in.</div>
+    <div class="sub">Pick a photo, import editable SVG, or bring a layered PSD or AI file onto this board.</div>
+
+    <div class="sec"><h2>MEDIA</h2><span>0 ITEMS</span></div>
+    <div class="empty">No image layers on this board yet.</div>
+    <div class="addrow">
+      <button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m3 16 5-4 4 3 3-2 6 4"/></svg>Choose photo</button>
+      <button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m4 20 4-12 12-4-4 12z"/><path d="M8 8h.01"/></svg>Choose SVG</button>
+      <button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>PSD or AI</button>
+    </div>
+
+    <div class="sec"><h2>IMPORT NOTES</h2><span>3 SOURCES</span></div>
+    <div class="notes">
+      <div class="note"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m3 16 5-4 4 3 3-2 6 4"/></svg></div><div><b>Photo</b><span>Android built-in Photo Picker, no broad storage access.</span></div></div>
+      <div class="note"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 16c2.6-1.2 4.2-7 8-7s5.4 5.8 8 7"/><path d="M4 16c3-4 5-7 8-7s5 3 8 7"/></svg></div><div><b>SVG</b><span>Opens as separate editable vector paths, not a flat picture.</span></div></div>
+      <div class="note"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div><div><b>PSD or AI</b><span>PSD layers stay separate. PDF-compatible AI paths become editable vectors.</span></div></div>
+    </div>
+
+    <div class="sec"><h2>ASSETS LIBRARY</h2><span>SEPARATE PAGE</span></div>
+    <div class="lib">
+      <div class="tx"><b>Assets library</b><span>Icons, media and sounds live on a separate page.</span></div>
+      <button class="btn">Open library</button>
+    </div>
+  </div>
+
+  <div class="foot"><div class="state"><i></i>0 IMAGE LAYERS</div><div>PHOTO · SVG · PSD · AI</div></div>
+  <div class="homebar"></div>
+
+<script>
+  const q = new URLSearchParams(location.search);
+  document.documentElement.dataset.theme = q.get('theme') === 'light' ? 'light' : 'dark';
+</script>
+</body>
+</html>

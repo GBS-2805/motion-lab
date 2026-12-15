@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ink Studio — shapes</title>
+<link rel="stylesheet" href="_sheet.css" />
+<style>
+  .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+  .tool{height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink)}
+  .tool svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .tool span{font-size:6.4px;font-weight:650;color:var(--muted);line-height:1;white-space:nowrap}
+  .sides{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;border:1px solid var(--line);border-radius:13px;background:var(--card);padding:9px 11px}
+  .sides .tx b{display:block;font-size:8px;font-weight:700}
+  .sides .tx span{display:block;margin-top:2px;font-family:'Mono';font-size:5.6px;letter-spacing:.04em;color:var(--muted)}
+  .stepper{display:flex;align-items:center;gap:5px}
+  .stepper button{width:32px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:11px;line-height:1}
+  .stepper b{width:36px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:'Mono';font-size:8px;font-weight:700}
+  .ops{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+  .op{height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:flex;align-items:center;gap:8px;padding:0 9px;color:var(--muted);opacity:.55}
+  .op svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .op span{font-size:7.6px;font-weight:650}
+  .note{margin-top:7px;font-size:7px;line-height:1.4;color:var(--muted)}
+</style>
+</head>
+<body>
+  <div class="grain"></div>
+
+  <div class="status">
+    <span>9:41</span>
+    <span class="sys">
+      <svg width="16" height="10" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor" opacity=".45"/></svg>
+      <svg width="15" height="10" viewBox="0 0 16 11"><path d="M1 3.5a10 10 0 0 1 14 0M3.6 6.2a6.2 6.2 0 0 1 8.8 0M6.4 9a2.4 2.4 0 0 1 3.2 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <svg width="22" height="10" viewBox="0 0 24 11"><rect x=".7" y=".7" width="19.5" height="9.6" rx="3" fill="none" stroke="currentColor" stroke-opacity=".6"/><rect x="2.4" y="2.4" width="14" height="6.2" rx="1.6" fill="currentColor"/><path d="M21.7 4v3a2 2 0 0 0 0-3" fill="currentColor" opacity=".55"/></svg>
+    </span>
+  </div>
+
+  <div class="top">
+    <div class="back"><svg class="di" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></div>
+    <div class="title"><b>Shapes</b><span>BOARD / DRAW &amp; PATH</span></div>
+    <button class="close"><svg class="di" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+
+  <div class="tabs">
+    <button>Import</button><button>Board</button><button class="on">Shapes</button><button>Kits</button><button>Images</button><button>Layers</button><button>Motion</button>
+  </div>
+
+  <div class="body">
+    <div class="h1">Draw on the grid.</div>
+    <div class="sub">Twelve drawing tools, polygon sides and pathfinder booleans on the selected layers.</div>
+
+    <div class="sec"><h2>DRAWING TOOLS</h2><span>12 TOOLS</span></div>
+    <div class="tools">
+      <div class="tool"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/></svg><span>Rectangle</span></div>
+      <div class="tool"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg><span>Ellipse</span></div>
+      <div class="tool"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg><span>Line</span></div>
+      <div class="tool"><svg viewBox="0 0 24 24"><path d="M12 4 21 20H3z"/></svg><span>Polygon</span></div>
+      <div class="tool"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg><span>Star</span></div>
+      <div class="tool"><svg viewBox="0 0 24 24"><path d="m4 20 4-12 12-4-4 12z"/><path d="M8 8h.01"/></svg><span>Pen</span></div>
+      <div class="tool"><svg viewBox="0 0 24 24"><path d="M4 18c4-10 12-10 16 0"/><path d="M4 18h.01M20 18h.01"/></svg><span>Curvature Pen</span></div>
+      <div class="tool"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg><span>Card</span></div>
+      <div class="tool"><svg viewBox="0 0 24 24"><path d="M4 16c2.6-1.2 4.2-7 8-7s5.4 5.8 8 7"/><path d="M4 16c3-4 5-7 8-7s5 3 8 7"/></svg><span>Blob</span></div>
+      <div class="tool"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>Text</span></div>
+      <div class="tool"><svg viewBox="0 0 24 24"><path d="m4 20 6-6M14 4l6 6M4 4l16 16"/><path d="M15 4h5v5"/></svg><span>Eyedropper</span></div>
+      <div class="tool"><svg viewBox="0 0 24 24"><path d="M8 11V7a2 2 0 0 1 4 0v4M12 11V6a2 2 0 0 1 4 0v5M16 11V8a2 2 0 0 1 4 0v7a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-3l-3-5a2 2 0 0 1 3-2l2 3"/></svg><span>Hand</span></div>
+    </div>
+
+    <div class="sec"><h2>POLYGON SIDES</h2><span>6 SIDES</span></div>
+    <div class="sides">
+      <div class="tx"><b>Sides on the next polygon</b><span>3 TO 24 · USED BY POLYGON &amp; STAR</span></div>
+      <div class="stepper"><button>−</button><b>6</b><button>+</button></div>
+    </div>
+
+    <div class="sec"><h2>PATHFINDER BOOLEAN OPS</h2><span>SELECT 2 SHAPES</span></div>
+    <div class="ops">
+      <div class="op"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="11" rx="1"/><rect x="9" y="9" width="11" height="11" rx="1"/></svg><span>Union</span></div>
+      <div class="op"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="11" rx="1"/><rect x="9" y="9" width="11" height="11" rx="1"/><path d="M9 9h6v6H9z" fill="var(--bg)"/></svg><span>Subtract</span></div>
+      <div class="op"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="11" rx="1" stroke-dasharray="2 2"/><rect x="9" y="9" width="11" height="11" rx="1" stroke-dasharray="2 2"/><path d="M9 9h6v6H9z" fill="currentColor" stroke="none"/></svg><span>Intersect</span></div>
+      <div class="op"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="11" rx="1"/><rect x="9" y="9" width="11" height="11" rx="1"/><path d="M9 9h6v6H9z" fill="var(--bg)"/></svg><span>Exclude</span></div>
+    </div>
+    <div class="note">Select two shapes on the board to enable the four boolean ops.</div>
+  </div>
+
+  <div class="foot"><div class="state"><i></i>SELECT · 1 SELECTED</div><div>POLYGON 6 SIDES</div></div>
+  <div class="homebar"></div>
+
+<script>
+  const q = new URLSearchParams(location.search);
+  document.documentElement.dataset.theme = q.get('theme') === 'light' ? 'light' : 'dark';
+</script>
+</body>
+</html>
