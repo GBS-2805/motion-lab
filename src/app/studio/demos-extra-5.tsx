@@ -3,6 +3,7 @@ import type { ComponentType } from 'react'
 import { CodeBlock } from '../../components/beui/components/agents/code-block'
 import { FileDiff } from '../../components/beui/components/agents/file-diff'
 import { FeedbackWidget } from '../../components/beui/components/motion/feedback-widget'
+import { MorphingSearchChips } from '../../components/beui/components/motion/morphing-search-chips'
 import { ShaderBackground } from '../../components/beui/components/motion/shader-background'
 import { KnockoutBracket } from '../../vendor/beui/components/motion/knockout-bracket'
 import { KnockoutWheel } from '../../vendor/beui/components/motion/knockout-wheel'
@@ -86,6 +87,18 @@ function FeedbackDemo() {
   )
 }
 
+function MorphingChipsDemo() {
+  return (
+    <div className="w-full max-w-full p-1">
+      <MorphingSearchChips
+        defaultRecents={['Motion tokens', 'Spring easing', 'Radix popover']}
+        suggestions={['Button', 'Tabs', 'Timeline', 'Command palette']}
+        side="bottom"
+      />
+    </div>
+  )
+}
+
 /* Two rounds, so the tree and the wheel fit a phone card. */
 const FINAL_TWO: Round[] = [
   {
@@ -124,6 +137,7 @@ export const EXTRA_DEMOS_5: Record<string, ComponentType> = {
   'beui-file-diff': DiffDemo,
   'beui-shader-background': ShaderDemo,
   'beui-feedback-widget': FeedbackDemo,
+  'beui-morphing-search-chips': MorphingChipsDemo,
   'beui-knockout-bracket': BracketDemo,
   'beui-knockout-wheel': WheelDemo,
 }

@@ -130,7 +130,7 @@ export default function Ai02() {
             >
               {MODELS.map((model) => (
                 <SelectItem
-                  className="rounded-md py-1.5"
+                  className="group rounded-md py-1.5"
                   key={model.value}
                   value={model.value}
                 >
@@ -139,7 +139,7 @@ export default function Ai02() {
                       {model.name}
                       {model.max && maxBadge}
                     </span>
-                    <span className="text-muted-foreground text-xs">
+                    <span className="text-muted-foreground text-xs group-focus:text-accent-foreground">
                       {model.description}
                     </span>
                   </span>

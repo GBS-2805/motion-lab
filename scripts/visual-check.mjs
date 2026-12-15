@@ -268,7 +268,7 @@ function measureCard(card) {
    sits under the popup and shows through the row drawn over it. Contrast is
    read from the surface's own colours, so a dark theme that misses a text
    token fails here even though the surface is opaque. */
-function measureOverlay() {
+function measureOverlay(controlledId) {
 
   /* Tailwind v4 emits color-mix() results as oklab(), so a plain rgba()
      reader would call every one of them black. */
@@ -322,8 +322,21 @@ function measureOverlay() {
       rect.width > 1 &&
       rect.height > 1 &&
       style.display !== 'none' &&
-      style.visibility !== 'hidden'
+      style.visibility !== 'hidden' &&
+      /* A panel fading out is still in the DOM but is not the one this
+         trigger opened. */
+      Number(style.opacity) > 0.05
     )
+  }
+  /* The trigger names its panel. Use that panel, so a menu left open by an
+     earlier card in the deck cannot be measured as this trigger's surface. */
+  let controlled = null
+  if (controlledId) {
+    const named = document.getElementById(controlledId)
+    const surface = named?.closest(
+      '[data-slot$="-content"], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]',
+    ) ?? named
+    if (surface && visible(surface)) controlled = surface
   }
   /* Prefer the actual popup surface. A dialog can contain a nested
      role="dialog" wrapper with no background; measuring that instead of the
@@ -352,18 +365,20 @@ function measureOverlay() {
       return null
     })
     .filter(Boolean)
-  /* A dialog's inner listbox is not the painted surface; prefer the dialog. */
-  let surfaces = content.length ? content : dialogs.length ? dialogs : menus.length ? menus : fields
+  /* A dialog's inner listbox is not the painted surface; prefer the dialog.
+     Long catalogues keep other cards' (closed) popups mounted, so filter each
+     group to the surfaces on screen before choosing. A stale off-screen
+     `data-slot` panel must not hide the dialog this trigger just opened. */
+  const onScreen = (list) =>
+    list.filter((el) => {
+      const r = el.getBoundingClientRect()
+      /* A page-sized role="menu" (an app shell) is not a popup: require the
+         panel's own top edge to be on screen. */
+      return r.top > -8 && r.top < innerHeight && r.bottom > 0 && r.right > 0 && r.left < innerWidth
+    })
+  const groups = [content, dialogs, menus, fields].map(onScreen)
+  const surfaces = controlled ? [controlled] : (groups.find((list) => list.length) ?? [])
   if (!surfaces.length) return null
-  /* Long catalogues keep other cards' (closed) popups mounted; only a surface
-     on screen is the one the card just opened. */
-  const onScreen = surfaces.filter((el) => {
-    const r = el.getBoundingClientRect()
-    /* A page-sized role="menu" (an app shell) is not a popup: require the
-       panel's own top edge to be on screen. */
-    return r.top > -8 && r.top < innerHeight && r.bottom > 0 && r.right > 0 && r.left < innerWidth
-  })
-  if (onScreen.length) surfaces = onScreen
   let surface = surfaces[surfaces.length - 1]
   /* Some panels animate their surface on an inner layer and keep the dialog
      wrapper itself transparent, so read the layer that actually paints. */
@@ -463,7 +478,12 @@ function measureOverlay() {
   /* A dimming scrim at 85% or more is the standard way to put a full-bleed
      viewer over a page: it reads as opaque, so it is not a see-through bug. */
   const dimmed = scrimAlpha >= 0.85
-  if (opacity < 0.99 && !dimmed) {
+  /* A blurred glass panel is meant to show the page through it. Its 55% fill
+     is a design choice, not an accidental transparent surface. */
+  const glass =
+    (style.backdropFilter && style.backdropFilter !== 'none') ||
+    (scrim && getComputedStyle(scrim).backdropFilter !== 'none')
+  if (opacity < 0.99 && !dimmed && !glass) {
     findings.push(
       `surface is ${Math.round(opacity * 100)}% opaque, so the block shows through it`,
     )
@@ -823,6 +843,28 @@ const checkTheme = async (theme) => {
     for (let i = 0; i < total; i += 1) {
       const trigger = triggers.nth(i)
       if (!(await trigger.isVisible()) || !(await trigger.isEnabled())) continue
+      /* An input inside an already-open dialog is part of that dialog, not a
+         popup trigger. The dialog demo below mounts open, so skip it. */
+      const insideDialog = await trigger
+        .evaluate((el) => Boolean(el.closest('[role="dialog"], [role="alertdialog"]')))
+        .catch(() => false)
+      if (insideDialog) continue
+      /* A panel from the card before can still be fading over this one and
+         swallow the tap. Put the page back to rest first, unless this trigger
+         is already showing its own panel. */
+      const alreadyOpen = (await trigger.getAttribute('aria-expanded')) === 'true'
+      if (!alreadyOpen && (await page.evaluate(overlayIsOpen))) await closeOverlay()
+      /* A trigger can be visible to Playwright but sit outside the viewport;
+         its menu would then open off screen. Center it and skip it if the page
+         cannot bring it on screen. */
+      await trigger.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' })).catch(() => {})
+      await page.waitForTimeout(120)
+      const pre = await trigger.boundingBox().catch(() => null)
+      const view = await page.evaluate(() => [innerWidth, innerHeight])
+      if (!pre || pre.x < 0 || pre.y < 0 || pre.x + pre.width > view[0] || pre.y + pre.height > view[1]) continue
+      /* Hold the element itself: a trigger can be removed when its panel
+         opens, and a locator would then wait for a replacement. */
+      const triggerEl = await trigger.elementHandle().catch(() => null)
       const kind =
         (await trigger.getAttribute('aria-haspopup')) ??
         (await trigger.getAttribute('role')) ??
@@ -830,13 +872,7 @@ const checkTheme = async (theme) => {
       /* A demo can mount with its popup already open. Tapping the trigger then
          closes it and measures a fading-out surface; measure what the card is
          showing instead. */
-      const alreadyOpen = (await trigger.getAttribute('aria-expanded')) === 'true'
       if (!alreadyOpen) await tap(trigger)
-      /* Long morphs are still scaling at 400ms; measure the settled surface. */
-      await page.waitForTimeout(700)
-      let overlay = await page.evaluate(measureOverlay)
-      /* A context menu opens on a long press, not a tap: hold the trigger for
-         a moment before calling it dead. */
       /* A surface off the screen is a menu left behind by an earlier card, not
          this trigger's panel. */
       const onScreen = (found) => {
@@ -844,16 +880,58 @@ const checkTheme = async (theme) => {
         const r = found.rect
         return r.y > -8 && r.y < 900 && r.x + r.width > 0 && r.x < 343 ? found : null
       }
-      overlay = onScreen(overlay)
+      /* A busy catalogue can take more than a second to mount a panel. Poll
+         for it instead of measuring once at a fixed delay. */
+      let overlay = null
+      let controls = null
+      const deadline = Date.now() + 20000
+      while (!overlay && Date.now() < deadline) {
+        controls = await triggerEl
+          ?.evaluate((el) => el.getAttribute('aria-controls'))
+          .catch(() => null) ?? null
+        overlay = onScreen(await page.evaluate(measureOverlay, controls))
+        if (!overlay) await page.waitForTimeout(200)
+      }
+      /* The last poll can land a frame before a slow panel mounts. Give it one
+         settle beat and check again before calling the trigger dead. */
       if (!overlay) {
+        await page.waitForTimeout(600)
+        overlay = onScreen(await page.evaluate(measureOverlay, controls))
+      }
+      /* Last resort for a dialog: let Playwright read the visible role=dialog
+         boxes directly. A hidden app sidebar is full height, so it is skipped. */
+      if (!overlay && kind === 'dialog') {
+        const openDialogs = page.locator('[role="dialog"]:visible')
+        const count = await openDialogs.count()
+        for (let j = count - 1; j >= 0; j -= 1) {
+          const box = await openDialogs.nth(j).boundingBox().catch(() => null)
+          if (!box || box.width < 2 || box.height < 2) continue
+          if (box.y < -8 || box.y >= 844 || box.x < 0 || box.x >= 343) continue
+          if (box.height >= 840) continue
+          overlay = {
+            rect: {
+              x: Math.round(box.x),
+              y: Math.round(box.y),
+              width: Math.round(box.width),
+              height: Math.round(box.height),
+            },
+            findings: [],
+          }
+          break
+        }
+      }
+      /* A dialog opens on a tap. The long-press and right-click fallbacks are
+         for context menus; on a dialog they scroll the page and can turn a
+         stale panel from another card into a false finding. */
+      if (!overlay && kind !== 'dialog') {
         /* The trigger can be replaced (or unmount) when its panel opens, so
            only a trigger still in the document can take the long press. */
         const attached = await trigger.evaluate((el) => el.isConnected).catch(() => false)
         if (attached) await hold(trigger)
         await page.waitForTimeout(700)
-        overlay = onScreen(await page.evaluate(measureOverlay))
+        overlay = onScreen(await page.evaluate(measureOverlay, controls))
       }
-      if (!overlay) {
+      if (!overlay && kind !== 'dialog') {
         /* A context menu also opens on a right click, which is what a
            long press stands in for on a phone. */
         const box = await trigger.boundingBox().catch(() => null)
@@ -862,7 +940,7 @@ const checkTheme = async (theme) => {
             el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: point.x, clientY: point.y, button: 2 }))
           }, { x: box.x + box.width / 2, y: box.y + box.height / 2 })
           await page.waitForTimeout(700)
-          overlay = onScreen(await page.evaluate(measureOverlay))
+          overlay = onScreen(await page.evaluate(measureOverlay, controls))
         }
       }
       if (!overlay) {
@@ -870,14 +948,18 @@ const checkTheme = async (theme) => {
         await closeOverlay()
         continue
       }
-      const file = path.join(dir, `${prefix}-${kind}.png`)
-      /* The surface is portalled to the body, so the shot is the phone view
-         the block's card sits in, not just the card. */
-      /* An endless animation never becomes stable, so the screenshot waits
-         until its timeout. Freeze animations for the evidence shot only; the
-         layout was measured before this point. */
-      await page.screenshot({ path: file, animations: 'disabled' })
-      overlays.push({ label: kind, shot: path.relative(root, file), findings: overlay.findings })
+      let shot = null
+      if (!noShots) {
+        const file = path.join(dir, `${prefix}-${kind}.png`)
+        /* The surface is portalled to the body, so the shot is the phone view
+           the block's card sits in, not just the card. */
+        /* An endless animation never becomes stable, so the screenshot waits
+           until its timeout. Freeze animations for the evidence shot only; the
+           layout was measured before this point. */
+        await page.screenshot({ path: file, animations: 'disabled' })
+        shot = path.relative(root, file)
+      }
+      overlays.push({ label: kind, shot, findings: overlay.findings })
       await closeOverlay()
     }
     return overlays

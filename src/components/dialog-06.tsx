@@ -37,7 +37,7 @@ export default function Dialog06() {
         <form action="#" method="POST">
           <div className="px-6 pb-4">
             <Label className="font-medium text-sm" htmlFor="workspace-name">
-              Workspace Name<span className="text-destructive">*</span>
+              Workspace Name<span className="text-destructive dark:text-red-400">*</span>
             </Label>
             <Input
               className="mt-2"

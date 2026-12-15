@@ -12,7 +12,7 @@ export default function Demo() {
         <PopoverTrigger>
           <Button variant="secondary">Edit profile</Button>
         </PopoverTrigger>
-        <PopoverContent className="w-72">
+        <PopoverContent className="w-64">
           <p className="text-sm font-medium text-foreground">Dimensions</p>
           <p className="mt-1 text-xs text-muted-foreground">
             Set the width and height for the layer.
@@ -40,7 +40,7 @@ export default function Demo() {
         <PopoverTrigger>
           <Button variant="outline">Hover me</Button>
         </PopoverTrigger>
-        <PopoverContent className="w-56">
+        <PopoverContent className="w-48">
           <p className="text-sm text-foreground">
             Opens on hover, with a grace window so you can move into the panel.
           </p>

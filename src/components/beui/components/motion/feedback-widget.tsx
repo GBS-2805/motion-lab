@@ -240,6 +240,8 @@ export function FeedbackWidget({
           its contents use separate timing so the surface leads the reveal. */}
       <motion.div
         layout
+        role={open ? "dialog" : undefined}
+        aria-label={open ? title : undefined}
         animate={{ borderRadius: open ? 20 : 40 }}
         transition={surfaceTransition}
         style={{ transformOrigin: left ? "bottom left" : "bottom right" }}

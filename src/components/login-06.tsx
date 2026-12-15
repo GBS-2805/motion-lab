@@ -29,7 +29,7 @@ const Logo = (props: JSX.IntrinsicAttributes & SVGProps<SVGSVGElement>) => (
 export default function Login06() {
   return (
     <div className="flex min-h-dvh items-center justify-center">
-      <Card className="w-full max-w-sm rounded-4xl px-6 py-10 pt-14 shadow-2xs">
+      <Card className="w-full max-w-sm rounded-4xl px-4 py-10 pt-14 shadow-2xs sm:px-6">
         <CardContent className="">
           <div className="flex flex-col items-center space-y-8">
             <Logo />
@@ -53,7 +53,7 @@ export default function Login06() {
                 type="email"
               />
               <div className="flex flex-col gap-2">
-                <Button className="w-full rounded-xl" size="lg">
+                <Button className="w-full rounded-xl px-4" size="lg">
                   Send me the magic link
                 </Button>
                 <Button

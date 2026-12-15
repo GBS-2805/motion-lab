@@ -419,14 +419,19 @@ export function MorphingSearch({
 								<button
 									type="button"
 									aria-label={t("close")}
-									className="pointer-events-auto fixed inset-0 cursor-default bg-transparent"
+									/* The closing panel stays in the DOM for its exit animation;
+									   it must not catch the next card's tap. */
+									className={cn(
+										"fixed inset-0 cursor-default bg-transparent",
+										open ? "pointer-events-auto" : "pointer-events-none",
+									)}
 									onClick={closeSearch}
 								/>
 
 								<motion.div
 									layoutId={shellLayoutId}
 									aria-hidden="true"
-									className="fixed z-10 rounded-2xl bg-background/90 backdrop-blur-xl"
+									className="pointer-events-none fixed z-10 rounded-2xl bg-background/90 backdrop-blur-xl"
 									style={{
 										top: anchorRect.top,
 										left: anchorRect.left,
@@ -467,7 +472,10 @@ export function MorphingSearch({
 													opacity: SEARCH_MORPH,
 												}
 									}
-									className="pointer-events-auto fixed z-20 overflow-hidden rounded-2xl"
+									className={cn(
+										"fixed z-20 overflow-hidden rounded-2xl",
+										open ? "pointer-events-auto" : "pointer-events-none",
+									)}
 									style={{
 										top: anchorRect.top,
 										left: anchorRect.left,

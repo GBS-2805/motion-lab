@@ -195,7 +195,7 @@ export function ToolApproval({
         </span>
 
         <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="font-medium text-foreground">{title ?? t("title")}</div>
               <div className="mt-0.5 truncate font-mono text-xs text-muted-foreground">

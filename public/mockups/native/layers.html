@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ink Studio — layers</title>
+<link rel="stylesheet" href="_sheet.css" />
+<style>
+  .arts{display:flex;gap:6px;margin-top:8px}
+  .art{border:1px solid var(--line);border-radius:9px;background:var(--card);padding:5px 9px;min-width:0}
+  .art b{display:block;font-size:7.4px;font-weight:700;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .art span{display:block;margin-top:2px;font-family:'Mono';font-size:5.5px;letter-spacing:.07em;color:var(--muted);white-space:nowrap}
+  .art.on{background:var(--ink);border-color:transparent;color:var(--bg)}
+  .art.on span{color:var(--bg);opacity:.7}
+  .stack{margin-top:7px}
+  .layer{display:flex;align-items:center;gap:7px;height:34px;padding:0 7px;border-radius:8px;border:1px solid transparent;margin-bottom:2px}
+  .layer.sel{background:rgba(255,106,43,.10);border-color:rgba(255,106,43,.38)}
+  html[data-theme="light"] .layer.sel{background:rgba(231,89,17,.08);border-color:rgba(231,89,17,.38)}
+  .layer .ico{width:18px;height:18px;border-radius:5px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none;color:var(--muted)}
+  .layer .ico svg{width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .layer .nm{flex:1;min-width:0}
+  .layer .nm b{display:block;font-size:8.5px;font-weight:650;line-height:1.05;letter-spacing:-.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .layer .nm span{display:block;margin-top:1px;font-family:'Mono';font-size:5.8px;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+  .layer .ctl{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;flex:none;color:var(--muted)}
+  .layer.sel .ctl{color:var(--ink)}
+  .layer .ctl svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+  <div class="grain"></div>
+
+  <div class="status">
+    <span>9:41</span>
+    <span class="sys">
+      <svg width="16" height="10" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor" opacity=".45"/></svg>
+      <svg width="15" height="10" viewBox="0 0 16 11"><path d="M1 3.5a10 10 0 0 1 14 0M3.6 6.2a6.2 6.2 0 0 1 8.8 0M6.4 9a2.4 2.4 0 0 1 3.2 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <svg width="22" height="10" viewBox="0 0 24 11"><rect x=".7" y=".7" width="19.5" height="9.6" rx="3" fill="none" stroke="currentColor" stroke-opacity=".6"/><rect x="2.4" y="2.4" width="14" height="6.2" rx="1.6" fill="currentColor"/><path d="M21.7 4v3a2 2 0 0 0 0-3" fill="currentColor" opacity=".55"/></svg>
+    </span>
+  </div>
+
+  <div class="top">
+    <div class="back"><svg class="di" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></div>
+    <div class="title"><b>Layers</b><span>BOARD / SCENE STACK</span></div>
+    <button class="close"><svg class="di" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+
+  <div class="tabs">
+    <button>Import</button><button>Board</button><button>Shapes</button><button>Kits</button><button>Images</button><button class="on">Layers</button><button>Motion</button>
+  </div>
+
+  <div class="body">
+    <div class="sec" style="margin-top:0"><h2>ARTBOARD FRAME</h2><span>BOARD</span></div>
+    <div class="arts">
+      <div class="art on"><b>My first board</b><span>390 × 700</span></div>
+    </div>
+
+    <div class="sec"><h2>SCENE STACK</h2><span>4 LAYERS</span></div>
+    <div class="stack">
+      <div class="layer sel">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 16c2.6-1.2 4.2-7 8-7s5.4 5.8 8 7"/><path d="M4 16c3-4 5-7 8-7s5 3 8 7"/></svg></div>
+        <div class="nm"><b>Muted Pebble Blob</b><span>BLOB · 150×164</span></div>
+        <div class="ctl"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></div>
+        <div class="ctl"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7-2.6"/></svg></div>
+      </div>
+      <div class="layer">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></div>
+        <div class="nm"><b>Weekly report</b><span>CARD · 204×158</span></div>
+        <div class="ctl"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></div>
+        <div class="ctl"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7-2.6"/></svg></div>
+      </div>
+      <div class="layer">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></div>
+        <div class="nm"><b>First board</b><span>TEXT · 42PX</span></div>
+        <div class="ctl"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></div>
+        <div class="ctl"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7-2.6"/></svg></div>
+      </div>
+      <div class="layer">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></div>
+        <div class="nm"><b>System Kicker</b><span>TEXT · 10PX</span></div>
+        <div class="ctl"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></div>
+        <div class="ctl"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7-2.6"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><div class="state"><i></i>4 LAYERS · 1 SELECTED</div><div>BOARD · MY FIRST BOARD</div></div>
+  <div class="homebar"></div>
+
+<script>
+  const q = new URLSearchParams(location.search);
+  document.documentElement.dataset.theme = q.get('theme') === 'light' ? 'light' : 'dark';
+</script>
+</body>
+</html>

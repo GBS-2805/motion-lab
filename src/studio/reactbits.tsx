@@ -3652,8 +3652,12 @@ const DEMO: Record<string, Record<string, unknown>> = {
   'reactbits-griddistortion': { imageSrc: SHOT(2), grid: 12 },
   'reactbits-glideselect': { options: ['Next.js', 'Remix', 'Astro', 'Vite'], defaultValue: 'Next.js' },
   'reactbits-shredder': {
-    items: ['Draft one', 'Draft two', 'Draft three'],
-    renderItem: (item: string) => <span className="text-sm">{item}</span>,
+    items: [
+      { id: 'draft-one', label: 'Draft one' },
+      { id: 'draft-two', label: 'Draft two' },
+      { id: 'draft-three', label: 'Draft three' },
+    ],
+    renderItem: (item: { label: string }) => <span className="text-sm">{item.label}</span>,
     height: 200,
   },
   'reactbits-pixelblast': { color: '#4f6ef7', accentColor: '#22d3ee', pixelSize: 8 },

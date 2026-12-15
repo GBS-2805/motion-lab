@@ -17,7 +17,7 @@ const bookCollections = [
 
 export default function GridList01() {
   return (
-    <div className="flex items-center justify-center p-8">
+    <div className="flex items-center justify-center p-4 sm:p-8">
       <div>
         <h2 className="text-balance font-medium text-muted-foreground text-sm">
           Favorite Book Collections

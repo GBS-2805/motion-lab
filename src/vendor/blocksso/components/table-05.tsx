@@ -94,9 +94,10 @@ const columns: ColumnDef<Item>[] = [
     header: ({ table }) => (
       <Checkbox
         aria-label="Select all"
-        checked={table.getIsAllPageRowsSelected()}
-        indeterminate={
+        checked={
           table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()
+            ? 'indeterminate'
+            : table.getIsAllPageRowsSelected()
         }
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
       />

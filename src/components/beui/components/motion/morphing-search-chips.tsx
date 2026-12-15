@@ -602,7 +602,7 @@ export function MorphingSearchChips({
               <div
                 {...gate}
                 className={cn(
-                  "absolute inset-x-0 z-10",
+                  "pointer-events-none absolute inset-x-0 z-10",
                   below ? "top-full mt-2" : "bottom-full mb-2",
                 )}
               >
@@ -626,7 +626,7 @@ export function MorphingSearchChips({
                   }
                   transition={reduce ? { duration: 0 } : MORPH_ENTER}
                   style={{ borderRadius: SURFACE_RADIUS, x: "-50%" }}
-                  className={cn("absolute left-1/2", below ? "top-0" : "bottom-0", GLASS)}
+                  className={cn("pointer-events-none absolute left-1/2", below ? "top-0" : "bottom-0", GLASS)}
                 />
                 {/* Content waits for the shape to arrive and leaves before it goes. */}
                 <motion.div
@@ -637,7 +637,12 @@ export function MorphingSearchChips({
                   // Never shorter than this session's tallest list, so narrowing a
                   // search leaves empty glass instead of pulling the card down.
                   style={{ minHeight: panelFloor || undefined }}
-                  className="relative p-2"
+                  /* While the panel animates out it is still in the DOM. It
+                     must not catch the next card's tap. */
+                  className={cn(
+                    "relative p-2",
+                    panelOpen ? "pointer-events-auto" : "pointer-events-none",
+                  )}
                 >
                   <div ref={measureRows}>{panel}</div>
                 </motion.div>

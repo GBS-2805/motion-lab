@@ -40,7 +40,7 @@ export default function Stats02() {
               <CardTitle className="font-normal text-base">
                 {item.metric}
               </CardTitle>
-              <div className="mt-1 flex items-baseline gap-2 md:block lg:flex">
+              <div className="mt-1 flex flex-wrap items-baseline gap-2 md:block lg:flex">
                 <div className="flex items-baseline font-semibold text-xl text-primary tabular-nums sm:text-2xl">
                   {item.current}
                   <span className="ml-2 font-medium text-muted-foreground text-sm tabular-nums">
