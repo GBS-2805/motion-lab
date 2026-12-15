@@ -46,3 +46,21 @@ Native text layers: wordmark, WORK / STUDIO / CONTACT, SHOWREEL — 2026, SELECT
 - ChromaGrid's shipped demo titles and Unsplash photos are fully replaced by the page's own names, subtitles and dark artwork.
 - On phone, ChromaGrid falls back to one column (its inline `--chroma-min` is 180px and the node is 369px wide), so the work list is long but no preview is cropped.
 - Only the active artboard paints its background in the editor; click the DESKTOP / PHONE artboard tag to switch.
+
+## Case study — Evening Light
+
+A portfolio case-study page for one studio project, in the same black / cream / orange system and the same catalogue blocks as the landing page.
+
+- **Board file:** `ink-studio-case-evening-light.motionlab.json` (two artboards: phone `ab-phone-case` 393×2335 at x=0, desktop `ab-desktop-case` 1440×2195 at x=533).
+- **Cover:** `CASE STUDY — 01` label, Split Text `EVENING LIGHT`, Blur Text `A brand film about the last hour of light.`, and a single-item ChromaGrid cover still (`showInfo: false`, 16:10).
+- **Short intro:** `THE BRIEF` label plus a Blur Text paragraph: `A three-minute brand film following the last hour of sun across salt flats, steel and skin.`
+- **Three stills:** one ChromaGrid (3 columns desktop, 1 column phone) with custom artwork and captions: `Last light` / Film still — 01, `Watch dial` / Film still — 02, `Afterglow` / Film still — 03.
+- **Credit line:** `CREDITS` label; phone stacks `CLIENT — EVENING LIGHT`, `DIRECTION & MOTION — INK STUDIO`, `SOUND — STUDIO NORTH · 2026`; desktop sets them on one line.
+- **Next-project link:** `NEXT PROJECT` label, Split Text `LOW TIDE`, Blur Text `Product loop · 2026 — the next case study.`, and beUI Button `Next project: Low Tide`. It is a static board link visual; no route is wired in Motion Lab.
+- **Blocks used:** `reactbits-split-text`, `reactbits-blur-text`, `reactbits-chromagrid`, `beui-button-base`, plus native Google Sans text (nav, labels, credits, footer).
+- **Artwork:** `public/images/ink-studio/case-evening-light-cover.webp`, `case-evening-light-01.webp`, `case-evening-light-02.webp`, `case-evening-light-03.webp` — 1200×800 dark on-brand placeholder stills.
+- **Screenshots:**
+  - `ink-studio-case-evening-light-phone-393x852.png` — phone viewport (393×852).
+  - `ink-studio-case-evening-light-phone-full.png` — full phone page (393×2335).
+  - `ink-studio-case-evening-light-desktop-1440x900.png` — desktop viewport (1440×900).
+  - `ink-studio-case-evening-light-desktop-full.png` — full desktop page (1440×2195).
