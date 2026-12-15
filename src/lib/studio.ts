@@ -29,7 +29,7 @@ export type BlockStyle = {
   image: string
 }
 
-export type StudioBlock = { id: string; item: string; style: BlockStyle }
+export type StudioBlock = { id: string; item: string; style: BlockStyle; props?: Record<string, unknown> }
 
 /*
   The width each ecosystem's components are designed at. The bench renders a

@@ -34,9 +34,15 @@ Native text layers: wordmark, WORK / STUDIO / CONTACT, SHOWREEL — 2026, SELECT
 - `ink-studio-landing-desktop-1440x900.png` — desktop viewport (1440×900).
 - `ink-studio-landing-desktop-full.png` — full desktop page (1440×2421).
 
+## Page content
+
+- **ChromaGrid** (`Evening Light` / Brand film · 2026, `Steel Arches` / Title sequence, `Low Tide` / Product loop, `Cloud Front` / Campaign · 2026, `Pink Drift` / Music visual, `Cumulus` / Identity in motion): the six items are stored on each node's `blockProps.items` and replace the shipped demo photos with six dark 1200×800 placeholder stills in `public/images/ink-studio/` (`work-01-evening-light.webp` … `work-06-cumulus.webp`). Accent is `#FF5A1F`.
+- **MorphSlider** slides (real showreel names): `Evening Light — Brand film`, `Low Tide — Product loop`, `Cloud Front — App film`, `Steel Arches — Titles`, `Cumulus — Data story`. The five stills stay on the block's local `/images/lab/*.webp` frames; the captions are stored on each node's `blockProps.items`.
+- `blockProps` is passed through by `LabLayer` → `StudioBlockView` → `Bench` to both `ReactBitsPreview` overrides and registry demos (`MorphSliderDemo`), so the board keeps its layout, colours and block choices unchanged.
+
 ## Rendering notes
 
-- Screenshots come from the Motion Lab canvas with editor chrome hidden. MorphSlider is on slide 2 in the stills ("Frame 2"); the block keeps its own numbered frame captions on its other slides.
-- ChromaGrid titles/subtitles are real atom edits made inside Motion Lab (`Evening Light`, `Steel Arches`, `Low Tide`, `Cloud Front`, `Pink Drift`, `Cumulus`). The block's shipped demo photos are left in place.
+- Screenshots come from the Motion Lab canvas with editor chrome hidden. MorphSlider is paused on slide 2 for the stills: "Low Tide — Product loop" (the watch frame). The other slides use the slide names above.
+- ChromaGrid's shipped demo titles and Unsplash photos are fully replaced by the page's own names, subtitles and dark artwork.
 - On phone, ChromaGrid falls back to one column (its inline `--chroma-min` is 180px and the node is 369px wide), so the work list is long but no preview is cropped.
 - Only the active artboard paints its background in the editor; click the DESKTOP / PHONE artboard tag to switch.

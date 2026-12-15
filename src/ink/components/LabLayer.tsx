@@ -272,7 +272,7 @@ const LabMount: React.FC<{
 
   if (!item) return null
 
-  const block: StudioBlock = { id: node.id, item: item.id, style: { ...styleFor(item), ...(node.labStyle || {}) } }
+  const block: StudioBlock = { id: node.id, item: item.id, style: { ...styleFor(item), ...(node.labStyle || {}) }, props: node.blockProps }
 
   return (
     <div

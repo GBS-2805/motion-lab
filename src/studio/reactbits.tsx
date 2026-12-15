@@ -3756,7 +3756,7 @@ const CENTERED = new Set([
   'reactbits-curvedloop',
 ])
 
-export function ReactBitsPreview({ id }: { id: string }) {
+export function ReactBitsPreview({ id, overrides }: { id: string; overrides?: Record<string, unknown> }) {
   const host = useRef<HTMLDivElement>(null)
   const [near, setNear] = useState(false)
   useEffect(() => {
@@ -3778,7 +3778,7 @@ export function ReactBitsPreview({ id }: { id: string }) {
     Block = lazy(load)
     cache.set(id, Block)
   }
-  const demo = DEMO[id] ?? {}
+  const demo = { ...(DEMO[id] ?? {}), ...(overrides ?? {}) }
   /* `contain` keeps a fixed-position demo (a cursor trail) inside the card
      without a transform: a transform on this wrapper would exempt every
      static layer below it from the visual gate's spill checks. */

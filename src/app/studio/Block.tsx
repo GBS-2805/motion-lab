@@ -271,14 +271,14 @@ export function StudioBlockView({
             block is released, so the card keeps its measured width and the
             heavy component is the only thing dropped. */}
         <Stage width={frameWidth ?? item.frame ?? PREVIEW_WIDTH[item.brand]} align={item.align}>
-          {near ? <Bench item={item.id} style={block.style} /> : <div aria-hidden style={{ minHeight: held ?? undefined }} />}
+          {near ? <Bench item={item.id} style={block.style} props={block.props} /> : <div aria-hidden style={{ minHeight: held ?? undefined }} />}
         </Stage>
       </div>
     </div>
   )
 }
 
-function Bench({ item, style }: { item: string; style: BlockStyle }) {
+function Bench({ item, style, props }: { item: string; style: BlockStyle; props?: Record<string, unknown> }) {
   switch (item) {
     case 'beui-button-base':
       return (
@@ -465,7 +465,7 @@ function Bench({ item, style }: { item: string; style: BlockStyle }) {
           <div className="w-full max-w-full overflow-x-auto">
             <DemoBoundary>
               <Suspense fallback={<div aria-hidden style={{ minHeight: 120 }} />}>
-                <Demo />
+                <Demo {...(props ?? {})} />
               </Suspense>
             </DemoBoundary>
           </div>
@@ -481,7 +481,7 @@ function Bench({ item, style }: { item: string; style: BlockStyle }) {
         )
       }
       if (item.startsWith('beui-')) return <BeuiPreview id={item} />
-      if (item.startsWith('reactbits-')) return <ReactBitsPreview id={item} />
+      if (item.startsWith('reactbits-')) return <ReactBitsPreview id={item} overrides={props} />
       if (item.startsWith('bencho-')) return <BenchoPreview id={item} />
       return null
   }

@@ -208,11 +208,12 @@ function FlexCarouselDemo() {
   )
 }
 
-function MorphSliderDemo() {
+function MorphSliderDemo({ items, startIndex }: { items?: { image: string; caption?: string }[]; startIndex?: number }) {
+  const slides = items?.length ? items : SHOTS.map((image, i) => ({ image, caption: `Frame ${i + 1}` }))
   return (
     <Loaded>
       <div className="relative h-[340px] w-full">
-        <MorphSlider items={SHOTS.map((image, i) => ({ image, caption: `Frame ${i + 1}` }))} autoplay showCaptions />
+        <MorphSlider items={slides} startIndex={startIndex} autoplay showCaptions />
       </div>
     </Loaded>
   )

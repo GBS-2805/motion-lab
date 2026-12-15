@@ -1,7 +1,7 @@
 {
   "format": "motion-lab-board",
   "version": 1,
-  "savedAt": 1797372334706,
+  "savedAt": 1797373470681,
   "name": "Ink Studio — Landing Page",
   "board": {
     "nodes": [
@@ -343,7 +343,32 @@
         "locked": false,
         "effects": [],
         "keyframes": {},
-        "staggerMs": 0
+        "staggerMs": 0,
+        "blockProps": {
+          "items": [
+            {
+              "image": "/images/lab/11812293.webp",
+              "caption": "Evening Light — Brand film"
+            },
+            {
+              "image": "/images/lab/12526783.webp",
+              "caption": "Low Tide — Product loop"
+            },
+            {
+              "image": "/images/lab/13955043.webp",
+              "caption": "Cloud Front — App film"
+            },
+            {
+              "image": "/images/lab/13960439.webp",
+              "caption": "Steel Arches — Titles"
+            },
+            {
+              "image": "/images/lab/10589433.webp",
+              "caption": "Cumulus — Data story"
+            }
+          ],
+          "startIndex": 0
+        }
       },
       {
         "id": "p-work-label",
@@ -412,39 +437,45 @@
         "effects": [],
         "keyframes": {},
         "staggerMs": 0,
-        "atomEdits": {
-          "e1": {
-            "text": "Evening Light",
-            "fp": {
-              "tag": "span",
-              "kind": "text",
-              "text": "Golden Hour"
+        "blockProps": {
+          "items": [
+            {
+              "image": "/images/ink-studio/work-01-evening-light.webp",
+              "title": "Evening Light",
+              "subtitle": "Brand film · 2026",
+              "accent": "#FF5A1F"
+            },
+            {
+              "image": "/images/ink-studio/work-02-steel-arches.webp",
+              "title": "Steel Arches",
+              "subtitle": "Title sequence",
+              "accent": "#FF5A1F"
+            },
+            {
+              "image": "/images/ink-studio/work-03-low-tide.webp",
+              "title": "Low Tide",
+              "subtitle": "Product loop",
+              "accent": "#FF5A1F"
+            },
+            {
+              "image": "/images/ink-studio/work-04-cloud-front.webp",
+              "title": "Cloud Front",
+              "subtitle": "Campaign · 2026",
+              "accent": "#FF5A1F"
+            },
+            {
+              "image": "/images/ink-studio/work-05-pink-drift.webp",
+              "title": "Pink Drift",
+              "subtitle": "Music visual",
+              "accent": "#FF5A1F"
+            },
+            {
+              "image": "/images/ink-studio/work-06-cumulus.webp",
+              "title": "Cumulus",
+              "subtitle": "Identity in motion",
+              "accent": "#FF5A1F"
             }
-          },
-          "e2": {
-            "text": "Low Tide",
-            "fp": {
-              "tag": "span",
-              "kind": "text",
-              "text": "Black Beach"
-            }
-          },
-          "e3": {
-            "text": "Title sequence",
-            "fp": {
-              "tag": "span",
-              "kind": "text",
-              "text": "Sculpture"
-            }
-          },
-          "e4": {
-            "text": "Product loop",
-            "fp": {
-              "tag": "span",
-              "kind": "text",
-              "text": "Landscape"
-            }
-          }
+          ]
         }
       },
       {
@@ -854,7 +885,32 @@
         "locked": false,
         "effects": [],
         "keyframes": {},
-        "staggerMs": 0
+        "staggerMs": 0,
+        "blockProps": {
+          "items": [
+            {
+              "image": "/images/lab/11812293.webp",
+              "caption": "Evening Light — Brand film"
+            },
+            {
+              "image": "/images/lab/12526783.webp",
+              "caption": "Low Tide — Product loop"
+            },
+            {
+              "image": "/images/lab/13955043.webp",
+              "caption": "Cloud Front — App film"
+            },
+            {
+              "image": "/images/lab/13960439.webp",
+              "caption": "Steel Arches — Titles"
+            },
+            {
+              "image": "/images/lab/10589433.webp",
+              "caption": "Cumulus — Data story"
+            }
+          ],
+          "startIndex": 0
+        }
       },
       {
         "id": "d-work-label",
@@ -923,39 +979,45 @@
         "effects": [],
         "keyframes": {},
         "staggerMs": 0,
-        "atomEdits": {
-          "e1": {
-            "text": "Evening Light",
-            "fp": {
-              "tag": "span",
-              "kind": "text",
-              "text": "Golden Hour"
+        "blockProps": {
+          "items": [
+            {
+              "image": "/images/ink-studio/work-01-evening-light.webp",
+              "title": "Evening Light",
+              "subtitle": "Brand film · 2026",
+              "accent": "#FF5A1F"
+            },
+            {
+              "image": "/images/ink-studio/work-02-steel-arches.webp",
+              "title": "Steel Arches",
+              "subtitle": "Title sequence",
+              "accent": "#FF5A1F"
+            },
+            {
+              "image": "/images/ink-studio/work-03-low-tide.webp",
+              "title": "Low Tide",
+              "subtitle": "Product loop",
+              "accent": "#FF5A1F"
+            },
+            {
+              "image": "/images/ink-studio/work-04-cloud-front.webp",
+              "title": "Cloud Front",
+              "subtitle": "Campaign · 2026",
+              "accent": "#FF5A1F"
+            },
+            {
+              "image": "/images/ink-studio/work-05-pink-drift.webp",
+              "title": "Pink Drift",
+              "subtitle": "Music visual",
+              "accent": "#FF5A1F"
+            },
+            {
+              "image": "/images/ink-studio/work-06-cumulus.webp",
+              "title": "Cumulus",
+              "subtitle": "Identity in motion",
+              "accent": "#FF5A1F"
             }
-          },
-          "e2": {
-            "text": "Low Tide",
-            "fp": {
-              "tag": "span",
-              "kind": "text",
-              "text": "Black Beach"
-            }
-          },
-          "e3": {
-            "text": "Title sequence",
-            "fp": {
-              "tag": "span",
-              "kind": "text",
-              "text": "Sculpture"
-            }
-          },
-          "e4": {
-            "text": "Product loop",
-            "fp": {
-              "tag": "span",
-              "kind": "text",
-              "text": "Landscape"
-            }
-          }
+          ]
         }
       },
       {
@@ -1282,6 +1344,6 @@
       "loop": true,
       "cutOnMotion": false
     },
-    "savedAt": 1797372334705
+    "savedAt": 1797373470681
   }
 }
