@@ -640,13 +640,21 @@ export function applyTokensToScene(nodes: SceneNode[], tokens: DesignTokens): Sc
   });
 }
 
+/* Real device presets carry a device mockup frame (services/deviceFrames.ts).
+   The artboard width/height is the true logical screen size of that model:
+   pt on iOS, dp on Android, default scaled points on macOS. */
 export const ARTBOARD_PRESETS: Artboard[] = [
   { id: 'ab-first', name: 'My first board', x: 0, y: 0, width: 390, height: 700, background: 'transparent' },
-  { id: 'ab-iphone', name: 'iPhone 393×852', x: 0, y: 0, width: 393, height: 852, background: 'transparent' },
-  { id: 'ab-flip7', name: 'Flip 7 412×915', x: 0, y: 0, width: 412, height: 915, background: 'transparent' },
-  { id: 'ab-ipad', name: 'iPad 820×1180', x: 0, y: 0, width: 820, height: 1180, background: 'transparent' },
-  { id: 'ab-desktop', name: 'Desktop 1440×900', x: 0, y: 0, width: 1440, height: 900, background: 'transparent' },
-  { id: 'ab-laptop', name: 'Laptop 1280×800', x: 0, y: 0, width: 1280, height: 800, background: 'transparent' },
+  { id: 'ab-iphone-15-pro', name: 'iPhone 15 Pro', x: 0, y: 0, width: 393, height: 852, background: 'transparent', device: 'iphone-15-pro' },
+  { id: 'ab-iphone-15-pro-max', name: 'iPhone 15 Pro Max', x: 0, y: 0, width: 430, height: 932, background: 'transparent', device: 'iphone-15-pro-max' },
+  { id: 'ab-pixel-8', name: 'Google Pixel 8', x: 0, y: 0, width: 412, height: 915, background: 'transparent', device: 'pixel-8' },
+  { id: 'ab-galaxy-s24', name: 'Samsung Galaxy S24', x: 0, y: 0, width: 360, height: 780, background: 'transparent', device: 'galaxy-s24' },
+  { id: 'ab-galaxy-z-flip7', name: 'Samsung Galaxy Z Flip7', x: 0, y: 0, width: 360, height: 840, background: 'transparent', device: 'galaxy-z-flip7' },
+  { id: 'ab-galaxy-z-flip7-cover', name: 'Samsung Galaxy Z Flip7 Cover', x: 0, y: 0, width: 361, height: 399, background: 'transparent', device: 'galaxy-z-flip7-cover' },
+  { id: 'ab-ipad-pro-11', name: 'iPad Pro 11-inch (M4)', x: 0, y: 0, width: 834, height: 1210, background: 'transparent', device: 'ipad-pro-11-m4' },
+  { id: 'ab-galaxy-tab-s9', name: 'Samsung Galaxy Tab S9', x: 0, y: 0, width: 800, height: 1280, background: 'transparent', device: 'galaxy-tab-s9' },
+  { id: 'ab-macbook-air-13', name: 'MacBook Air 13-inch (M3)', x: 0, y: 0, width: 1470, height: 956, background: 'transparent', device: 'macbook-air-13-m3' },
+  { id: 'ab-macbook-pro-14', name: 'MacBook Pro 14-inch (M3)', x: 0, y: 0, width: 1512, height: 982, background: 'transparent', device: 'macbook-pro-14-m3' },
   { id: 'ab-square', name: 'Square 512×512', x: 0, y: 0, width: 512, height: 512, background: 'transparent' },
   { id: 'ab-poster', name: 'Poster 1080×1080', x: 0, y: 0, width: 1080, height: 1080, background: 'transparent' },
   { id: 'ab-story', name: 'Story 1080×1920', x: 0, y: 0, width: 1080, height: 1920, background: 'transparent' },
@@ -655,13 +663,12 @@ export const ARTBOARD_PRESETS: Artboard[] = [
   { id: 'ab-banner', name: 'Banner 1500×500', x: 0, y: 0, width: 1500, height: 500, background: 'transparent' },
 ];
 
-/* Artboard presets, grouped by the device they stand for. The order here is
-   the order a person picks them: phone screens first, then tablet, desktop,
-   and the free canvas sizes. */
+/* Artboard presets, grouped by the device they stand for. */
 export const ARTBOARD_GROUPS: { label: string; ids: string[] }[] = [
-  { label: 'Phone', ids: ['ab-first', 'ab-iphone', 'ab-flip7'] },
-  { label: 'Tablet', ids: ['ab-ipad'] },
-  { label: 'Desktop', ids: ['ab-desktop', 'ab-laptop'] },
+  { label: 'Board', ids: ['ab-first'] },
+  { label: 'Phone', ids: ['ab-iphone-15-pro', 'ab-iphone-15-pro-max', 'ab-pixel-8', 'ab-galaxy-s24', 'ab-galaxy-z-flip7', 'ab-galaxy-z-flip7-cover'] },
+  { label: 'Tablet', ids: ['ab-ipad-pro-11', 'ab-galaxy-tab-s9'] },
+  { label: 'Laptop', ids: ['ab-macbook-air-13', 'ab-macbook-pro-14'] },
   { label: 'Canvas and print', ids: ['ab-square', 'ab-poster', 'ab-story', 'ab-feed', 'ab-a4', 'ab-banner'] },
 ];
 

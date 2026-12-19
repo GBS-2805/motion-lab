@@ -178,6 +178,8 @@ export interface Artboard {
   height: number;
   background: string;
   radius?: number;
+  /** Device mockup frame id (see services/deviceFrames.ts); empty for a plain board. */
+  device?: string;
 }
 
 export interface DesignTokens {

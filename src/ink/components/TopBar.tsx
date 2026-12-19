@@ -291,7 +291,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           </button>
 
           {boardMenuOpen && (
-            <div className={`absolute left-0 mt-2 w-52 rounded-2xl p-1.5 z-50 ${pillSurface}`}>
+            <div className={`absolute left-0 mt-2 w-52 rounded-2xl p-1.5 z-50 max-h-[calc(100dvh-96px)] overflow-y-auto overscroll-contain studio-scroll ${pillSurface}`}>
               {ARTBOARD_PRESETS.map((ab) => (
                 <button
                   key={ab.id}
@@ -301,7 +301,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                     setBoardMenuOpen(false);
                   }}
                   className={`w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold flex items-center justify-between focus-ring ${
-                    artboard.id === ab.id
+                    artboard.width === ab.width && artboard.height === ab.height && (artboard.device ?? '') === (ab.device ?? '')
                       ? 'bg-[var(--wheel-accent)] text-ink'
                       : 'hover:bg-surface-2'
                   }`}

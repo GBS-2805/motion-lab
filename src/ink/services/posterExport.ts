@@ -5,6 +5,7 @@
 import { saveBlob } from '../../lib/saveBlob';
 import type { Artboard } from '../types';
 import { uploadPoster } from './boardCloud';
+import { deviceFrameFor, deviceMargins } from './deviceFrames';
 
 const POSTER_W = 1080;
 const POSTER_H = 1350;
@@ -12,6 +13,35 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 
 function slug(s: string): string {
   return (s || 'poster').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'poster';
+}
+
+/** Export box: the artboard screen, plus the device frame margins when one is set. */
+function exportBox(ab: Artboard): { x: number; y: number; width: number; height: number } {
+  const frame = deviceFrameFor(ab.device);
+  if (!frame) return { x: ab.x, y: ab.y, width: ab.width, height: ab.height };
+  const m = deviceMargins(frame);
+  return {
+    x: ab.x - m.left,
+    y: ab.y - m.top,
+    width: ab.width + m.left + m.right,
+    height: ab.height + m.top + m.bottom,
+  };
+}
+
+/** Copy the live device chrome into an export clone, above the scene nodes. */
+function appendDeviceFrame(clone: SVGSVGElement, ab: Artboard): void {
+  if (!deviceFrameFor(ab.device)) return;
+  const overlay = document.querySelector('svg[data-device-overlay-svg]');
+  if (!overlay) return;
+  const group = Array.from(overlay.querySelectorAll('g[data-device-overlay]')).find(
+    (g) => g.getAttribute('data-device-overlay') === ab.id
+  );
+  if (!group) return;
+  const copy = group.cloneNode(true) as SVGGElement;
+  copy.removeAttribute('data-device-overlay');
+  copy.removeAttribute('data-device');
+  copy.setAttribute('opacity', '1');
+  (clone.querySelector('#camera-g') ?? clone).appendChild(copy);
 }
 
 /* The five faces the bundle carries. Keep this list in step with the
@@ -127,9 +157,10 @@ export async function renderPosterBlob(artboard: Artboard): Promise<Blob> {
 
   const clone = svg.cloneNode(true) as SVGSVGElement;
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  const box = exportBox(ab);
   clone.setAttribute('width', String(POSTER_W));
   clone.setAttribute('height', String(POSTER_H));
-  clone.setAttribute('viewBox', `${ab.x} ${ab.y} ${ab.width} ${ab.height}`);
+  clone.setAttribute('viewBox', `${box.x} ${box.y} ${box.width} ${box.height}`);
   clone.removeAttribute('class');
   clone.removeAttribute('style');
 
@@ -138,6 +169,7 @@ export async function renderPosterBlob(artboard: Artboard): Promise<Blob> {
   clone.querySelector('#board-grid')?.remove();
   const frame = clone.querySelector('#artboard-frame');
   if (frame) frame.setAttribute('stroke', 'none');
+  appendDeviceFrame(clone, ab);
   clone.querySelectorAll('foreignObject').forEach((fo) => fo.remove());
 
   if (ab.background && ab.background !== 'transparent') {
@@ -195,9 +227,9 @@ export async function renderPosterBlob(artboard: Artboard): Promise<Blob> {
     ctx.drawImage(img, 0, 0, POSTER_W, POSTER_H);
 
     // Redraw the captured subtitle runs on top of the raster.
-    const s = Math.min(POSTER_W / ab.width, POSTER_H / ab.height);
-    const offX = (POSTER_W - ab.width * s) / 2;
-    const offY = (POSTER_H - ab.height * s) / 2;
+    const s = Math.min(POSTER_W / box.width, POSTER_H / box.height);
+    const offX = (POSTER_W - box.width * s) / 2;
+    const offY = (POSTER_H - box.height * s) / 2;
     const measure = document.createElement('canvas').getContext('2d');
     for (const t of foTexts) {
       const tr = parseNodeTransform(t.nodeTransform);
@@ -221,7 +253,7 @@ export async function renderPosterBlob(artboard: Artboard): Promise<Blob> {
       if (line) lines.push(line);
 
       ctx.save();
-      ctx.setTransform(s, 0, 0, s, offX - ab.x * s, offY - ab.y * s);
+      ctx.setTransform(s, 0, 0, s, offX - box.x * s, offY - box.y * s);
       ctx.translate(tr[0], tr[1]);
       ctx.rotate(tr[2]);
       ctx.scale(tr[3], tr[4]);
@@ -296,10 +328,11 @@ export async function exportSvg(artboard: Artboard): Promise<void> {
   const foTexts = collectForeignTexts(svg);
 
   const clone = svg.cloneNode(true) as SVGSVGElement;
+  const box = exportBox(ab);
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  clone.setAttribute('width', String(ab.width));
-  clone.setAttribute('height', String(ab.height));
-  clone.setAttribute('viewBox', `${ab.x} ${ab.y} ${ab.width} ${ab.height}`);
+  clone.setAttribute('width', String(box.width));
+  clone.setAttribute('height', String(box.height));
+  clone.setAttribute('viewBox', `${box.x} ${box.y} ${box.width} ${box.height}`);
   clone.removeAttribute('class');
   clone.removeAttribute('style');
 
@@ -308,6 +341,7 @@ export async function exportSvg(artboard: Artboard): Promise<void> {
   clone.querySelector('#board-grid')?.remove();
   const frame = clone.querySelector('#artboard-frame');
   if (frame) frame.setAttribute('stroke', 'none');
+  appendDeviceFrame(clone, ab);
 
   const measure = document.createElement('canvas').getContext('2d');
   Array.from(clone.querySelectorAll('foreignObject')).forEach((fo, i) => {

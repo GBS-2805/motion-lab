@@ -90,7 +90,7 @@ const ArtboardPresetGrid: React.FC<{ artboard: Artboard; onPick: (ab: Artboard) 
           <div className="text-[9px] font-mono-tabular uppercase tracking-[0.16em] text-ink-muted">{group.label}</div>
           <div className="grid grid-cols-2 gap-1.5">
             {items.map((ab) => {
-              const active = artboard.width === ab.width && artboard.height === ab.height;
+              const active = artboard.width === ab.width && artboard.height === ab.height && (artboard.device ?? '') === (ab.device ?? '');
               return (
                 <button
                   key={ab.id}
@@ -103,7 +103,7 @@ const ArtboardPresetGrid: React.FC<{ artboard: Artboard; onPick: (ab: Artboard) 
                       : 'border-line bg-surface-2 hover:border-line-strong'
                   }`}
                 >
-                  <span className="block truncate text-[11px] font-semibold text-ink">{ab.name.replace(/\s+\d.*$/, '')}</span>
+                  <span className="block truncate text-[11px] font-semibold text-ink">{ab.name}</span>
                   <span className={`block font-mono-tabular text-[9px] ${active ? 'text-ink-2' : 'text-ink-muted'}`}>{ab.width}×{ab.height}</span>
                 </button>
               );

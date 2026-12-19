@@ -49,6 +49,7 @@ import { BENCHO_BLOCKS, buildBenchoNodes, buildBlockssoNodes, buildBeuiNodes } f
 import { itemOf } from '../studio';
 import { PREVIEW_WIDTH, styleFor, type BlockStyle } from '../lib/studio';
 import { KIT_CATALOG } from './services/kitsData';
+import { fitDeviceViewport } from './services/deviceFrames';
 import { clamp, performBooleanOp, uid, anchorsToPathD } from './services/vectorMath';
 import type { BlockAtom } from './services/blockAtoms';
 import { VectorCanvas } from './components/VectorCanvas';
@@ -86,6 +87,7 @@ function sanitizeArtboards(raw: unknown, base: Artboard): Artboard[] {
         height: a.height as number,
         background: typeof a.background === 'string' ? a.background : 'transparent',
         radius: typeof a.radius === 'number' ? a.radius : 16,
+        device: typeof a.device === 'string' ? a.device : undefined,
       })) as Artboard[];
     if (list.length > 0) return list;
   }
@@ -1074,10 +1076,11 @@ export const App: React.FC = () => {
   const handleZoomToFit = useCallback(() => {
     const vw = window.innerWidth;
     const vh = window.innerHeight - 120;
-    const fitZoom = clamp(Math.min((vw - 24) / artboard.width, (vh - 40) / artboard.height), 0.45, 2.2);
-    setViewport({ panX: 0, panY: 0, zoom: fitZoom, rotation: 0 });
+    // Fit the whole device (bezel, buttons, laptop deck), not just the screen.
+    const fit = fitDeviceViewport(artboard, vw, vh);
+    setViewport({ panX: fit.panX, panY: fit.panY, zoom: fit.zoom, rotation: 0 });
     announce('Zoomed to fit board');
-  }, [artboard.width, artboard.height, announce]);
+  }, [artboard.width, artboard.height, artboard.device, announce]);
 
   const handleZoomToSelection = useCallback(() => {
     const sel = nodes.filter((n) => selectedIds.includes(n.id));
@@ -1759,7 +1762,10 @@ export const App: React.FC = () => {
         onSelectArtboard={(ab) => {
           /* Keep the artboard's own id: replacing it with the preset id
              desyncs activeArtboardId and every later pick/update no-ops. */
-          setArtboard((prev) => ({ ...prev, name: ab.name, width: ab.width, height: ab.height }));
+          setArtboard((prev) => ({ ...prev, name: ab.name, width: ab.width, height: ab.height, device: ab.device }));
+          // Refit around the new screen size and device frame.
+          const fit = fitDeviceViewport(ab, window.innerWidth, window.innerHeight - 120);
+          setViewport({ panX: fit.panX, panY: fit.panY, zoom: fit.zoom, rotation: 0 });
           announce(`Switched board to ${ab.name}`);
         }}
         onToggleTheme={() => {
@@ -2266,7 +2272,10 @@ export const App: React.FC = () => {
           /* Keep the artboard's own id (same desync guard as the top bar):
              adopting the preset id strands activeArtboardId and later
              size updates stop matching anything. */
-          setArtboard((prev) => ({ ...prev, name: ab.name, width: ab.width, height: ab.height }));
+          setArtboard((prev) => ({ ...prev, name: ab.name, width: ab.width, height: ab.height, device: ab.device }));
+          // Refit around the new screen size and device frame.
+          const fit = fitDeviceViewport(ab, window.innerWidth, window.innerHeight - 120);
+          setViewport({ panX: fit.panX, panY: fit.panY, zoom: fit.zoom, rotation: 0 });
           announce(`Artboard set to ${ab.name}`);
         }}
         onApplyTokens={handleApplyTokens}

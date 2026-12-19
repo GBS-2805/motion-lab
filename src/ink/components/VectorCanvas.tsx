@@ -36,7 +36,9 @@ import { evaluateNodeAtTime } from '../services/motionEngine';
 import { ensureGoogleFontLoaded, getFontCssStack } from '../services/googleFonts';
 
 import { BenchoLayer } from './BenchoLayer';
+import { DeviceOverlay } from './DeviceOverlay';
 import { LKLayer } from './LKLayer';
+import { deviceFrameFor, deviceRadii, roundRectPathD, screenFillFor } from '../services/deviceFrames';
 import { ensureCatalog, matchCatalogAnchors } from '../services/blockIcons';
 
 /* Text layout: real wrapping for SVG text. SVG <text> never breaks lines, so a
@@ -1741,6 +1743,17 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
               </radialGradient>
             );
           })}
+          {(() => {
+            const activeFrame = deviceFrameFor(artboard.device);
+            if (!activeFrame) return null;
+            return (
+              <clipPath id="device-screen-clip">
+                <path
+                  d={roundRectPathD(artboard.x, artboard.y, artboard.width, artboard.height, deviceRadii(activeFrame).screen)}
+                />
+              </clipPath>
+            );
+          })()}
         </defs>
 
         {/* Camera Transform Group */}
@@ -1770,26 +1783,49 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
             />
           )}
 
-          {/* Artboard Frames (multi-artboard: one per artboard, active brightest) */}
-          {artboards.map((ab) => (
-            <rect
-              key={ab.id}
-              id={ab.id === activeArtboardId ? 'artboard-frame' : undefined}
-              data-ab={ab.id}
-              x={ab.x}
-              y={ab.y}
-              width={ab.width}
-              height={ab.height}
-              rx={ab.radius ?? 16}
-              fill={ab.background === 'transparent' ? 'none' : ab.background}
-              stroke="none"
-              opacity={ab.id === activeArtboardId ? 1 : 0.55}
-              pointerEvents="none"
-            />
-          ))}
+          {/* Artboard screens (multi-artboard: one per artboard, active brightest).
+              A device preset rounds the screen to its true corner radius and
+              paints the screen base; DeviceOverlay adds the frame around it. */}
+          {artboards.map((ab) => {
+            const frame = deviceFrameFor(ab.device);
+            const active = ab.id === activeArtboardId;
+            if (frame) {
+              return (
+                <path
+                  key={ab.id}
+                  id={active ? 'artboard-frame' : undefined}
+                  data-ab={ab.id}
+                  data-device={frame.id}
+                  d={roundRectPathD(ab.x, ab.y, ab.width, ab.height, deviceRadii(frame).screen)}
+                  fill={screenFillFor(ab.background, theme === 'dark')}
+                  stroke="none"
+                  opacity={active ? 1 : 0.55}
+                  pointerEvents="none"
+                />
+              );
+            }
+            return (
+              <rect
+                key={ab.id}
+                id={active ? 'artboard-frame' : undefined}
+                data-ab={ab.id}
+                x={ab.x}
+                y={ab.y}
+                width={ab.width}
+                height={ab.height}
+                rx={ab.radius ?? 16}
+                fill={ab.background === 'transparent' ? 'none' : ab.background}
+                stroke="none"
+                opacity={active ? 1 : 0.55}
+                pointerEvents="none"
+              />
+            );
+          })}
 
-          {/* Scene Objects */}
-          {nodes.map((node, index) => {
+          {/* Scene Objects. Device presets clip content to the rounded screen. */}
+          {(() => {
+            const activeDeviceFrame = deviceFrameFor(artboard.device);
+            const renderedNodes = nodes.map((node, index) => {
             if (!node.visible) return null;
             const evalT = isPlaying || currentTimeMs > 0 ? evaluateNodeAtTime(node, currentTimeMs, index) : null;
             const nx = evalT ? evalT.x : node.x;
@@ -2091,7 +2127,13 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
                 )}
               </g>
             );
-          })}
+          });
+            return activeDeviceFrame ? (
+              <g clipPath="url(#device-screen-clip)">{renderedNodes}</g>
+            ) : (
+              <>{renderedNodes}</>
+            );
+          })()}
 
           {/* Draft Shape Preview */}
           {draftShape && (
@@ -2360,6 +2402,17 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
         onSourceEdit={onSourceEdit}
         ungroupTick={ungroupTick}
         iconPaths={iconPaths}
+      />
+
+      {/* Device mockup frames: bezel, buttons, notch/island, home indicator and
+          laptop deck sit above the live blocks and below selection handles. */}
+      <DeviceOverlay
+        artboards={artboards}
+        activeArtboardId={activeArtboardId}
+        artboard={artboard}
+        viewport={viewport}
+        canvasSize={canvasSize}
+        theme={theme}
       />
 
       {/* Live Snap / Transform Readout */}
