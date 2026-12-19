@@ -27,11 +27,19 @@ it unpublished so no stale build can be opened.
   opens every catalogue block on the Catalogue and the Editor at 320, 343, 390 and 430px in light and in
   dark, opens each overlay the block serves at 343px, and fails on a control past the card edge, an empty
   band, a cut value, or an overlay that is see-through, leaves the screen, or has text below 4.5:1
-  against its own background. It also gates fidelity: every `ITEMS` source file must exist, be imported
+  against its own background. It also gates fidelity: every `ITEMS source file must exist, be imported
   by the bench and have its bench case. True 1:1 is enforced: each block sits in a declared-width
-  `[data-preview-frame]` inside an `overflow-x: auto` `[data-preview-stage]`, no host transform may
+  `[data-preview-frame]` sits inside an `overflow-x: auto` [data-preview-stage]`, no host transform may
   scale it (uniform fit-scaling is a failure now), every pixel must be reachable by scrolling, and no
   input, textarea or select value may be truncated at the block's own width. Use `npm run visual --
   --only <block-slug>` for one block, `-- --theme dark` for one theme, or `-- --widths 343` for one
   viewport. The dark run is a fresh dark `prefers-color-scheme` context and fails if the app does not
   actually apply its dark theme.
+
+## Design skills
+
+For any screen, UI, layout or visual style work, read the matching account skills before editing:
+frontend-design and ui-craft for web UI, android-mobile-frontend-design for Android screens,
+image-generation for pictures and icons, motion for animation, accessibility for a11y. When matching a
+mockup, screenshot, design file or live page, also read visual-fidelity and reference-fidelity and
+verify with a real visual comparison.
