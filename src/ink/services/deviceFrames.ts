@@ -61,8 +61,10 @@ export interface DeviceFrame {
   rimEdge: string;
   glass: string;
   cutout: DeviceCutout;
-  /** Small front camera dot in the top bezel. */
+  /** Small front camera dot in the bezel. */
   cameraDot: boolean;
+  /** Bezel side that holds the camera dot; default top. */
+  cameraDotSide?: 'top' | 'left' | 'right';
   homeIndicator: DeviceHomeIndicator | null;
   buttons: DeviceButton[];
   base: DeviceBase | null;
@@ -84,6 +86,21 @@ export interface CornerRadii {
 
 /** How far a side/top button sticks out past the metal frame. */
 export const DEVICE_BUTTON_OUT = 4.5;
+
+/** Frame colours a user can put on any device frame. */
+export interface DeviceFinish {
+  id: string;
+  name: string;
+  body: string;
+  rimEdge: string;
+}
+
+export const DEVICE_FINISHES: DeviceFinish[] = [
+  { id: 'silver', name: 'Silver', body: '#C9CDD3', rimEdge: '#F2F3F5' },
+  { id: 'graphite', name: 'Graphite', body: '#3A3C40', rimEdge: '#8A8E95' },
+  { id: 'gold', name: 'Gold', body: '#C7A56A', rimEdge: '#EAD3A2' },
+  { id: 'blue', name: 'Blue', body: '#3D5A80', rimEdge: '#9AB7D8' },
+];
 
 const IPHONE_BODY = {
   bezel: 11,
@@ -211,6 +228,89 @@ const DEVICE_FRAME_LIST: DeviceFrame[] = [
     base: null,
   },
   {
+    ...IPHONE_BODY,
+    id: 'iphone-16',
+    name: 'iPhone 16',
+    kind: 'phone',
+    body: '#4C8E8A',
+    rimEdge: '#9CC9C5',
+    buttons: [
+      { side: 'left', offset: 110, length: 26 },
+      { side: 'left', offset: 162, length: 52 },
+      { side: 'left', offset: 226, length: 52 },
+      { side: 'right', offset: 258, length: 36 },
+    ],
+  },
+  {
+    ...IPHONE_BODY,
+    id: 'iphone-16-pro',
+    name: 'iPhone 16 Pro',
+    kind: 'phone',
+    screenRadius: 55,
+    body: '#B49B7F',
+    rimEdge: '#E0CDB4',
+    buttons: [
+      { side: 'left', offset: 112, length: 28 },
+      { side: 'left', offset: 166, length: 56 },
+      { side: 'left', offset: 232, length: 56 },
+      { side: 'right', offset: 268, length: 38 },
+    ],
+  },
+  {
+    ...IPHONE_BODY,
+    id: 'iphone-16-pro-max',
+    name: 'iPhone 16 Pro Max',
+    kind: 'phone',
+    body: '#B49B7F',
+    rimEdge: '#E0CDB4',
+    buttons: [
+      { side: 'left', offset: 120, length: 30 },
+      { side: 'left', offset: 178, length: 60 },
+      { side: 'left', offset: 248, length: 60 },
+      { side: 'right', offset: 286, length: 42 },
+    ],
+  },
+  {
+    id: 'pixel-9',
+    name: 'Google Pixel 9',
+    kind: 'phone',
+    bezel: 10,
+    bezelBottom: 10,
+    screenRadius: 28,
+    rim: 3.5,
+    body: '#43474C',
+    rimEdge: '#9BA1A8',
+    glass: '#08090A',
+    cutout: { type: 'punch', width: 12, height: 12, top: 10, radius: 6 },
+    cameraDot: false,
+    homeIndicator: { width: 108, height: 4, bottom: 8 },
+    buttons: [
+      { side: 'right', offset: 150, length: 74 },
+      { side: 'right', offset: 238, length: 44 },
+    ],
+    base: null,
+  },
+  {
+    id: 'galaxy-s25',
+    name: 'Samsung Galaxy S25',
+    kind: 'phone',
+    bezel: 9,
+    bezelBottom: 9,
+    screenRadius: 26,
+    rim: 3,
+    body: '#2C3A4D',
+    rimEdge: '#7C8DA4',
+    glass: '#070708',
+    cutout: { type: 'punch', width: 11, height: 11, top: 9, radius: 5.5 },
+    cameraDot: false,
+    homeIndicator: { width: 108, height: 4, bottom: 8 },
+    buttons: [
+      { side: 'right', offset: 120, length: 66 },
+      { side: 'right', offset: 200, length: 44 },
+    ],
+    base: null,
+  },
+  {
     id: 'ipad-pro-11-m4',
     name: 'iPad Pro 11-inch (M4)',
     kind: 'tablet',
@@ -248,6 +348,49 @@ const DEVICE_FRAME_LIST: DeviceFrame[] = [
     buttons: [
       { side: 'right', offset: 92, length: 52 },
       { side: 'right', offset: 156, length: 76 },
+    ],
+    base: null,
+  },
+  {
+    id: 'ipad-pro-11-m4-landscape',
+    name: 'iPad Pro 11-inch (M4) Landscape',
+    kind: 'tablet',
+    bezel: 18,
+    bezelBottom: 18,
+    screenRadius: 24,
+    rim: 4,
+    body: '#57585C',
+    rimEdge: '#A2A4AA',
+    glass: '#08080A',
+    cutout: { type: 'none', width: 0, height: 0, top: 0, radius: 0 },
+    cameraDot: true,
+    cameraDotSide: 'right',
+    homeIndicator: { width: 134, height: 5, bottom: 8 },
+    buttons: [
+      { side: 'right', offset: 600, length: 56 },
+      { side: 'right', offset: 672, length: 36 },
+      { side: 'right', offset: 720, length: 36 },
+    ],
+    base: null,
+  },
+  {
+    id: 'galaxy-tab-s9-landscape',
+    name: 'Samsung Galaxy Tab S9 Landscape',
+    kind: 'tablet',
+    bezel: 16,
+    bezelBottom: 16,
+    screenRadius: 18,
+    rim: 4,
+    body: '#3E3F42',
+    rimEdge: '#8E9298',
+    glass: '#08080A',
+    cutout: { type: 'none', width: 0, height: 0, top: 0, radius: 0 },
+    cameraDot: true,
+    cameraDotSide: 'right',
+    homeIndicator: { width: 108, height: 4, bottom: 8 },
+    buttons: [
+      { side: 'top', offset: 92, length: 52 },
+      { side: 'top', offset: 156, length: 76 },
     ],
     base: null,
   },
@@ -291,9 +434,20 @@ const DEVICE_FRAMES: Record<string, DeviceFrame> = Object.fromEntries(
   DEVICE_FRAME_LIST.map((f) => [f.id, f])
 );
 
-export function deviceFrameFor(deviceId?: string | null): DeviceFrame | null {
+export function deviceFrameFor(
+  deviceId?: string | null,
+  finishId?: string | null
+): DeviceFrame | null {
   if (!deviceId) return null;
-  return DEVICE_FRAMES[deviceId] ?? null;
+  const frame = DEVICE_FRAMES[deviceId];
+  if (!frame) return null;
+  const finish = finishId ? DEVICE_FINISHES.find((f) => f.id === finishId) : undefined;
+  return finish ? { ...frame, body: finish.body, rimEdge: finish.rimEdge } : frame;
+}
+
+/** Every device frame in menu order, for the frame picker. */
+export function deviceFrameOptions(): DeviceFrame[] {
+  return DEVICE_FRAME_LIST;
 }
 
 export function deviceMargins(frame: DeviceFrame): DeviceMargins {

@@ -90,6 +90,7 @@ function sanitizeArtboards(raw: unknown, base: Artboard): Artboard[] {
         background: typeof a.background === 'string' ? a.background : 'transparent',
         radius: typeof a.radius === 'number' ? a.radius : 16,
         device: typeof a.device === 'string' ? a.device : undefined,
+        deviceFinish: typeof a.deviceFinish === 'string' ? a.deviceFinish : undefined,
       })) as Artboard[];
     if (list.length > 0) return list;
   }
@@ -1768,7 +1769,7 @@ export const App: React.FC = () => {
         onSelectArtboard={(ab) => {
           /* Keep the artboard's own id: replacing it with the preset id
              desyncs activeArtboardId and every later pick/update no-ops. */
-          setArtboard((prev) => ({ ...prev, name: ab.name, width: ab.width, height: ab.height, device: ab.device }));
+          setArtboard((prev) => ({ ...prev, name: ab.name, width: ab.width, height: ab.height, device: ab.device, deviceFinish: ab.deviceFinish }));
           // Refit around the new screen size and device frame.
           const fit = fitDeviceViewport(ab, window.innerWidth, window.innerHeight - 120);
           setViewport({ panX: fit.panX, panY: fit.panY, zoom: fit.zoom, rotation: 0 });
@@ -2284,7 +2285,7 @@ export const App: React.FC = () => {
              stride, a right pin keeps its right margin, and a center pin
              stays centred. Layers without constraints do not move. */
           const reflowed = reflowNodes(nodes, nw, nh);
-          setArtboard({ ...prev, name: ab.name, width: nw, height: nh, device: ab.device });
+          setArtboard({ ...prev, name: ab.name, width: nw, height: nh, device: ab.device, deviceFinish: ab.deviceFinish });
           // Refit around the new screen size and device frame.
           const fit = fitDeviceViewport(ab, window.innerWidth, window.innerHeight - 120);
           setViewport({ panX: fit.panX, panY: fit.panY, zoom: fit.zoom, rotation: 0 });

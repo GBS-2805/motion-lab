@@ -16,7 +16,10 @@ import {
   screenFillFor,
 } from './deviceFrames';
 
-type FrameArtboard = Pick<Artboard, 'x' | 'y' | 'width' | 'height' | 'background' | 'device'>;
+type FrameArtboard = Pick<
+  Artboard,
+  'x' | 'y' | 'width' | 'height' | 'background' | 'device' | 'deviceFinish'
+>;
 
 interface Box {
   x: number;
@@ -81,7 +84,7 @@ const circle = (
  * units. Returns an empty string when the artboard has no device frame.
  */
 export function deviceFrameBodySvg(ab: FrameArtboard, themeDark: boolean): string {
-  const frame = deviceFrameFor(ab.device);
+  const frame = deviceFrameFor(ab.device, ab.deviceFinish);
   if (!frame) return '';
   const { x, y, width: w, height: h } = ab;
   const b = frame.bezel;
@@ -216,10 +219,23 @@ export function deviceFrameBodySvg(ab: FrameArtboard, themeDark: boolean): strin
     }
   }
   if (frame.cameraDot) {
-    parts.push(
-      circle(cx, y - b / 2, 2.6, '#101216', frame.rimEdge, 0.7),
-      circle(cx - 0.8, y - b / 2 - 0.8, 0.8, '#3A4A66')
-    );
+    const side = frame.cameraDotSide ?? 'top';
+    if (side === 'right') {
+      parts.push(
+        circle(x + w + b / 2, y + h / 2, 2.6, '#101216', frame.rimEdge, 0.7),
+        circle(x + w + b / 2 - 0.8, y + h / 2 - 0.8, 0.8, '#3A4A66')
+      );
+    } else if (side === 'left') {
+      parts.push(
+        circle(x - b / 2, y + h / 2, 2.6, '#101216', frame.rimEdge, 0.7),
+        circle(x - b / 2 - 0.8, y + h / 2 - 0.8, 0.8, '#3A4A66')
+      );
+    } else {
+      parts.push(
+        circle(cx, y - b / 2, 2.6, '#101216', frame.rimEdge, 0.7),
+        circle(cx - 0.8, y - b / 2 - 0.8, 0.8, '#3A4A66')
+      );
+    }
   }
   if (frame.homeIndicator) {
     const hi = frame.homeIndicator;

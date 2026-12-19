@@ -192,6 +192,8 @@ export interface Artboard {
   radius?: number;
   /** Device mockup frame id (see services/deviceFrames.ts); empty for a plain board. */
   device?: string;
+  /** Optional frame colour id (see DEVICE_FINISHES); empty uses the device's own colour. */
+  deviceFinish?: string;
 }
 
 export interface DesignTokens {

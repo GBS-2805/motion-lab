@@ -5,6 +5,7 @@
 
 import React, { useEffect, useState } from 'react';
 import type { Artboard } from '../types';
+import { DEVICE_FINISHES, deviceFrameFor, deviceFrameOptions } from '../services/deviceFrames';
 
 interface ArtboardPanelProps {
   artboard: Artboard;
@@ -58,8 +59,9 @@ export const ArtboardPanel: React.FC<ArtboardPanelProps> = ({
     onChange(which === 'w' ? { width: clamped } : { height: clamped });
   };
 
-  const left = Math.max(8, Math.min(x, window.innerWidth - 238));
-  const top = Math.max(70, Math.min(y, window.innerHeight - 330));
+  const left = Math.max(8, Math.min(x, window.innerWidth - 254));
+  const top = Math.max(70, Math.min(y, window.innerHeight - 470));
+  const frame = deviceFrameFor(artboard.device, artboard.deviceFinish);
 
   return (
     <>
@@ -76,7 +78,9 @@ export const ArtboardPanel: React.FC<ArtboardPanelProps> = ({
           position: 'fixed',
           left,
           top,
-          width: 230,
+          width: 246,
+          maxHeight: 'calc(100vh - 90px)',
+          overflowY: 'auto',
           zIndex: 71,
           borderRadius: 16,
           background: 'rgba(24,23,26,0.88)',
@@ -177,6 +181,72 @@ export const ArtboardPanel: React.FC<ArtboardPanelProps> = ({
             </label>
           ))}
         </div>
+        <div style={{ height: 1, background: 'rgba(255,255,255,0.07)' }} />
+
+        <div style={{ fontFamily: MONO, fontSize: 9, letterSpacing: '0.12em', color: '#A8A5AF', padding: '12px 0 8px' }}>DEVICE FRAME</div>
+        <select
+          id="ab-device"
+          aria-label="Device frame"
+          value={frame ? artboard.device ?? '' : ''}
+          onChange={(e) => {
+            const device = e.target.value;
+            onChange({ device: device || undefined, deviceFinish: device ? artboard.deviceFinish : undefined });
+          }}
+          style={{
+            width: '100%',
+            height: 36,
+            borderRadius: 10,
+            background: '#1E1D22',
+            border: '1px solid rgba(255,255,255,0.14)',
+            color: '#E8E8EB',
+            fontFamily: MONO,
+            fontSize: 11,
+            padding: '0 8px',
+            marginBottom: 10,
+            pointerEvents: 'auto',
+          }}
+        >
+          <option value="">No frame</option>
+          {deviceFrameOptions().map((f) => (
+            <option key={f.id} value={f.id}>{f.name}</option>
+          ))}
+        </select>
+        {frame && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, paddingBottom: 12 }}>
+            {[{ id: '', name: 'Auto', swatch: '' }, ...DEVICE_FINISHES.map((f) => ({ id: f.id, name: f.name, swatch: f.body }))].map((f) => {
+              const selected = (artboard.deviceFinish ?? '') === f.id;
+              return (
+                <button
+                  key={f.id || 'auto'}
+                  type="button"
+                  aria-label={`${f.name} frame colour`}
+                  aria-pressed={selected}
+                  onClick={() => onChange({ deviceFinish: f.id || undefined })}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    height: 26,
+                    padding: '0 8px',
+                    borderRadius: 8,
+                    background: selected ? 'rgba(255,255,255,0.14)' : '#1E1D22',
+                    border: `1px solid ${selected ? accent : 'rgba(255,255,255,0.14)'}`,
+                    color: '#E8E8EB',
+                    fontFamily: MONO,
+                    fontSize: 9,
+                    letterSpacing: '0.04em',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {f.swatch && (
+                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: f.swatch, display: 'inline-block' }} />
+                  )}
+                  {f.name}
+                </button>
+              );
+            })}
+          </div>
+        )}
         <div style={{ height: 1, background: 'rgba(255,255,255,0.07)' }} />
 
         <div style={{ fontFamily: MONO, fontSize: 9, letterSpacing: '0.12em', color: '#A8A5AF', padding: '12px 0 8px' }}>CORNER RADIUS</div>
