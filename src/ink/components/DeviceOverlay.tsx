@@ -30,7 +30,11 @@ export const DeviceOverlay: React.FC<DeviceOverlayProps> = ({
   canvasSize,
   theme,
 }) => {
-  if (!artboards.some((ab) => deviceFrameFor(ab.device))) return null;
+  const framed = artboards.flatMap((ab) => {
+    const frame = deviceFrameFor(ab.device);
+    return frame ? [{ ab, frame }] : [];
+  });
+  if (framed.length === 0) return null;
   const themeDark = theme === 'dark';
 
   return (
@@ -47,19 +51,15 @@ export const DeviceOverlay: React.FC<DeviceOverlayProps> = ({
           artboard.y + artboard.height / 2
         )})`}
       >
-        {artboards.map((ab) => {
-          const frame = deviceFrameFor(ab.device);
-          if (!frame) return null;
-          return (
-            <g
-              key={ab.id}
-              data-device-overlay={ab.id}
-              data-device={frame.id}
-              opacity={ab.id === activeArtboardId ? 1 : 0.55}
-              dangerouslySetInnerHTML={{ __html: deviceFrameBodySvg(ab, themeDark) }}
-            />
-          );
-        })}
+        {framed.map(({ ab, frame }) => (
+          <g
+            key={ab.id}
+            data-device-overlay={ab.id}
+            data-device={frame.id}
+            opacity={ab.id === activeArtboardId ? 1 : 0.55}
+            dangerouslySetInnerHTML={{ __html: deviceFrameBodySvg(ab, themeDark) }}
+          />
+        ))}
       </g>
     </svg>
   );

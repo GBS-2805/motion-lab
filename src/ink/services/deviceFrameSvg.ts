@@ -58,14 +58,14 @@ const rect = (
   y: number,
   w: number,
   h: number,
-  r: number | CornerRadii,
+  r: number,
   fill: string,
   stroke?: string,
   strokeWidth?: number
 ): string =>
-  `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${n(
-    typeof r === 'number' ? r : 0
-  )}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="${n(strokeWidth ?? 1)}"` : ''}/>`;
+  `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${n(r)}" fill="${fill}"${
+    stroke ? ` stroke="${stroke}" stroke-width="${n(strokeWidth ?? 1)}"` : ''
+  }/>`;
 
 const circle = (
   cx: number,

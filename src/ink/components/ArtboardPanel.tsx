@@ -28,6 +28,17 @@ const SWATCHES: { label: string; value: string }[] = [
 ];
 
 const MONO = "'JetBrains Mono', monospace";
+const SECTION_LABEL: React.CSSProperties = {
+  fontFamily: MONO,
+  fontSize: 9,
+  letterSpacing: '0.12em',
+  color: '#A8A5AF',
+  padding: '12px 0 8px',
+};
+const FINISH_CHOICES = [
+  { id: '', name: 'Auto', swatch: '' },
+  ...DEVICE_FINISHES.map((f) => ({ id: f.id, name: f.name, swatch: f.body })),
+];
 
 export const ArtboardPanel: React.FC<ArtboardPanelProps> = ({
   artboard,
@@ -108,7 +119,7 @@ export const ArtboardPanel: React.FC<ArtboardPanelProps> = ({
         </div>
         <div style={{ height: 1, background: 'rgba(255,255,255,0.07)' }} />
 
-        <div style={{ fontFamily: MONO, fontSize: 9, letterSpacing: '0.12em', color: '#A8A5AF', padding: '12px 0 8px' }}>BACKGROUND</div>
+        <div style={SECTION_LABEL}>BACKGROUND</div>
         <div style={{ display: 'flex', gap: 10, paddingBottom: 12 }}>
           {SWATCHES.map((sw) => {
             const selected = (artboard.background || 'transparent') === sw.value;
@@ -137,7 +148,7 @@ export const ArtboardPanel: React.FC<ArtboardPanelProps> = ({
         </div>
         <div style={{ height: 1, background: 'rgba(255,255,255,0.07)' }} />
 
-        <div style={{ fontFamily: MONO, fontSize: 9, letterSpacing: '0.12em', color: '#A8A5AF', padding: '12px 0 8px' }}>SIZE</div>
+        <div style={SECTION_LABEL}>SIZE</div>
         <div style={{ display: 'flex', gap: 10, paddingBottom: 12 }}>
           {([
             { key: 'w' as const, tag: 'W (PX)', val: wText, set: setWText },
@@ -183,7 +194,7 @@ export const ArtboardPanel: React.FC<ArtboardPanelProps> = ({
         </div>
         <div style={{ height: 1, background: 'rgba(255,255,255,0.07)' }} />
 
-        <div style={{ fontFamily: MONO, fontSize: 9, letterSpacing: '0.12em', color: '#A8A5AF', padding: '12px 0 8px' }}>DEVICE FRAME</div>
+        <div style={SECTION_LABEL}>DEVICE FRAME</div>
         <select
           id="ab-device"
           aria-label="Device frame"
@@ -213,7 +224,7 @@ export const ArtboardPanel: React.FC<ArtboardPanelProps> = ({
         </select>
         {frame && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, paddingBottom: 12 }}>
-            {[{ id: '', name: 'Auto', swatch: '' }, ...DEVICE_FINISHES.map((f) => ({ id: f.id, name: f.name, swatch: f.body }))].map((f) => {
+            {FINISH_CHOICES.map((f) => {
               const selected = (artboard.deviceFinish ?? '') === f.id;
               return (
                 <button
@@ -249,7 +260,7 @@ export const ArtboardPanel: React.FC<ArtboardPanelProps> = ({
         )}
         <div style={{ height: 1, background: 'rgba(255,255,255,0.07)' }} />
 
-        <div style={{ fontFamily: MONO, fontSize: 9, letterSpacing: '0.12em', color: '#A8A5AF', padding: '12px 0 8px' }}>CORNER RADIUS</div>
+        <div style={SECTION_LABEL}>CORNER RADIUS</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingBottom: 12 }}>
           <input
             id="ab-radius"
