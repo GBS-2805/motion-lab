@@ -680,6 +680,11 @@ export function BenchoPreview({ id }: { id: string }) {
   useEffect(() => {
     const el = host.current
     if (!el) return
+    // The native WebView hosts one block at a time; skip viewport gating there.
+    if (typeof window !== 'undefined' && (window as unknown as Record<string, unknown>).InkAndroid) {
+      setNear(true)
+      return
+    }
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) {
         setNear(true)
