@@ -51,7 +51,7 @@ import { BENCHO_BLOCKS, buildBenchoNodes, buildBlockssoNodes, buildBeuiNodes } f
 import { itemOf } from '../studio';
 import { PREVIEW_WIDTH, styleFor, type BlockStyle } from '../lib/studio';
 import { KIT_CATALOG } from './services/kitsData';
-import { fitDeviceViewport } from './services/deviceFrames';
+import { deviceFrameFor, fitDeviceViewport } from './services/deviceFrames';
 import { clamp, performBooleanOp, uid, anchorsToPathD } from './services/vectorMath';
 import type { BlockAtom } from './services/blockAtoms';
 import { VectorCanvas } from './components/VectorCanvas';
@@ -80,18 +80,22 @@ function sanitizeArtboards(raw: unknown, base: Artboard): Artboard[] {
   if (Array.isArray(raw)) {
     const list = (raw as Record<string, unknown>[])
       .filter((a) => a && typeof a === 'object' && typeof a.width === 'number' && typeof a.height === 'number')
-      .map((a, i) => ({
-        id: typeof a.id === 'string' && a.id ? a.id : `ab-${i}`,
-        name: typeof a.name === 'string' ? a.name : `Artboard ${i + 1}`,
-        x: typeof a.x === 'number' ? a.x : 0,
-        y: typeof a.y === 'number' ? a.y : 0,
-        width: a.width as number,
-        height: a.height as number,
-        background: typeof a.background === 'string' ? a.background : 'transparent',
-        radius: typeof a.radius === 'number' ? a.radius : 16,
-        device: typeof a.device === 'string' ? a.device : undefined,
-        deviceFinish: typeof a.deviceFinish === 'string' ? a.deviceFinish : undefined,
-      })) as Artboard[];
+      .map((a, i) => {
+        const device = typeof a.device === 'string' ? a.device : undefined;
+        const frame = deviceFrameFor(device);
+        return {
+          id: typeof a.id === 'string' && a.id ? a.id : `ab-${i}`,
+          name: typeof a.name === 'string' ? a.name : `Artboard ${i + 1}`,
+          x: typeof a.x === 'number' ? a.x : 0,
+          y: typeof a.y === 'number' ? a.y : 0,
+          width: frame ? frame.screenWidth : (a.width as number),
+          height: frame ? frame.screenHeight : (a.height as number),
+          background: typeof a.background === 'string' ? a.background : 'transparent',
+          radius: typeof a.radius === 'number' ? a.radius : 16,
+          device,
+          deviceFinish: typeof a.deviceFinish === 'string' ? a.deviceFinish : undefined,
+        };
+      }) as Artboard[];
     if (list.length > 0) return list;
   }
   const baseRadius = typeof base.radius === 'number' ? base.radius : 16;
@@ -1360,7 +1364,21 @@ export const App: React.FC = () => {
   }, [announce]);
 
   const handleUpdateArtboard = useCallback((id: string, patchArtboard: Partial<Artboard>) => {
-    setArtboards((prev) => prev.map((a) => (a.id === id ? { ...a, ...patchArtboard } : a)));
+    const prevBoard = artboardsRef.current.find((a) => a.id === id);
+    if (!prevBoard) return;
+    const nextBoard = { ...prevBoard, ...patchArtboard };
+    const frame = deviceFrameFor(nextBoard.device);
+    // A device artboard always keeps the model's real logical screen size.
+    if (frame) {
+      nextBoard.width = frame.screenWidth;
+      nextBoard.height = frame.screenHeight;
+    }
+    setArtboards((prev) => prev.map((a) => (a.id === id ? nextBoard : a)));
+    // Picking or clearing a device frame changes the screen size; refit the board.
+    if ((prevBoard.device ?? '') !== (nextBoard.device ?? '')) {
+      const fit = fitDeviceViewport(nextBoard, window.innerWidth, window.innerHeight - 120);
+      setViewport({ panX: fit.panX, panY: fit.panY, zoom: fit.zoom, rotation: 0 });
+    }
   }, []);
 
   const handleOpenArtboardOptions = useCallback((id: string) => {
@@ -1769,9 +1787,11 @@ export const App: React.FC = () => {
         onSelectArtboard={(ab) => {
           /* Keep the artboard's own id: replacing it with the preset id
              desyncs activeArtboardId and every later pick/update no-ops. */
-          setArtboard((prev) => ({ ...prev, name: ab.name, width: ab.width, height: ab.height, device: ab.device, deviceFinish: ab.deviceFinish }));
+          const frame = deviceFrameFor(ab.device);
+          const next = frame ? { ...ab, width: frame.screenWidth, height: frame.screenHeight } : ab;
+          setArtboard((prev) => ({ ...prev, name: next.name, width: next.width, height: next.height, device: next.device, deviceFinish: next.deviceFinish }));
           // Refit around the new screen size and device frame.
-          const fit = fitDeviceViewport(ab, window.innerWidth, window.innerHeight - 120);
+          const fit = fitDeviceViewport(next, window.innerWidth, window.innerHeight - 120);
           setViewport({ panX: fit.panX, panY: fit.panY, zoom: fit.zoom, rotation: 0 });
           announce(`Switched board to ${ab.name}`);
         }}
@@ -2280,14 +2300,16 @@ export const App: React.FC = () => {
              adopting the preset id strands activeArtboardId and later
              size updates stop matching anything. */
           const prev = artboard;
-          const nw = ab.width, nh = ab.height;
+          const frame = deviceFrameFor(ab.device);
+          const next = frame ? { ...ab, width: frame.screenWidth, height: frame.screenHeight } : ab;
+          const nw = next.width, nh = next.height;
           /* Constraints reflow against the new board: a left pin keeps its
              stride, a right pin keeps its right margin, and a center pin
              stays centred. Layers without constraints do not move. */
           const reflowed = reflowNodes(nodes, nw, nh);
-          setArtboard({ ...prev, name: ab.name, width: nw, height: nh, device: ab.device, deviceFinish: ab.deviceFinish });
+          setArtboard({ ...prev, name: next.name, width: nw, height: nh, device: next.device, deviceFinish: next.deviceFinish });
           // Refit around the new screen size and device frame.
-          const fit = fitDeviceViewport(ab, window.innerWidth, window.innerHeight - 120);
+          const fit = fitDeviceViewport(next, window.innerWidth, window.innerHeight - 120);
           setViewport({ panX: fit.panX, panY: fit.panY, zoom: fit.zoom, rotation: 0 });
           if (nw !== prev.width || nh !== prev.height) commitNodes(reflowed, 'Applied constraints');
           announce(`Artboard set to ${ab.name}`);

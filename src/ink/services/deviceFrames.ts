@@ -48,6 +48,9 @@ export interface DeviceFrame {
   id: string;
   name: string;
   kind: DeviceKind;
+  /** Real logical screen size in artboard units (CSS px on web, dp on Android). */
+  screenWidth: number;
+  screenHeight: number;
   bezel: number;
   bezelBottom: number;
   screenRadius: number;
@@ -118,7 +121,7 @@ const IPHONE_BODY = {
 
 const IPHONE_16_PRO_BODY = { ...IPHONE_BODY, body: '#B49B7F', rimEdge: '#E0CDB4' };
 
-type DeviceBody = Omit<DeviceFrame, 'id' | 'name' | 'body' | 'rimEdge'>;
+type DeviceBody = Omit<DeviceFrame, 'id' | 'name' | 'body' | 'rimEdge' | 'screenWidth' | 'screenHeight'>;
 
 const PIXEL_BODY: DeviceBody = {
   kind: 'phone',
@@ -158,6 +161,8 @@ const IPAD_11: DeviceFrame = {
   id: 'ipad-pro-11-m4',
   name: 'iPad Pro 11-inch (M4)',
   kind: 'tablet',
+  screenWidth: 834,
+  screenHeight: 1210,
   bezel: 18,
   bezelBottom: 18,
   screenRadius: 24,
@@ -180,6 +185,8 @@ const TAB_S9: DeviceFrame = {
   id: 'galaxy-tab-s9',
   name: 'Samsung Galaxy Tab S9',
   kind: 'tablet',
+  screenWidth: 800,
+  screenHeight: 1280,
   bezel: 16,
   bezelBottom: 16,
   screenRadius: 18,
@@ -202,6 +209,8 @@ const landscape = (base: DeviceFrame, id: string, name: string): DeviceFrame => 
   ...base,
   id,
   name,
+  screenWidth: base.screenHeight,
+  screenHeight: base.screenWidth,
   cameraDotSide: 'right',
   buttons: base.buttons.map((b) =>
     b.side === 'top' ? { ...b, side: 'right' } : b.side === 'right' ? { ...b, side: 'top' } : b
@@ -214,6 +223,8 @@ const DEVICE_FRAME_LIST: DeviceFrame[] = [
     id: 'iphone-15-pro',
     name: 'iPhone 15 Pro',
     kind: 'phone',
+    screenWidth: 393,
+    screenHeight: 852,
     buttons: [
       { side: 'left', offset: 110, length: 26 },
       { side: 'left', offset: 162, length: 52 },
@@ -226,6 +237,8 @@ const DEVICE_FRAME_LIST: DeviceFrame[] = [
     id: 'iphone-15-pro-max',
     name: 'iPhone 15 Pro Max',
     kind: 'phone',
+    screenWidth: 430,
+    screenHeight: 932,
     buttons: [
       { side: 'left', offset: 118, length: 28 },
       { side: 'left', offset: 174, length: 56 },
@@ -233,13 +246,15 @@ const DEVICE_FRAME_LIST: DeviceFrame[] = [
       { side: 'right', offset: 216, length: 94 },
     ],
   },
-  { ...PIXEL_BODY, id: 'pixel-8', name: 'Google Pixel 8', body: '#3C4043', rimEdge: '#8A9097' },
-  { ...GALAXY_S_BODY, id: 'galaxy-s24', name: 'Samsung Galaxy S24', body: '#44464B', rimEdge: '#959AA1' },
+  { ...PIXEL_BODY, id: 'pixel-8', name: 'Google Pixel 8', screenWidth: 412, screenHeight: 915, body: '#3C4043', rimEdge: '#8A9097' },
+  { ...GALAXY_S_BODY, id: 'galaxy-s24', name: 'Samsung Galaxy S24', screenWidth: 360, screenHeight: 780, body: '#44464B', rimEdge: '#959AA1' },
   {
     // Unfolded main screen: 1080 x 2520 px at 480 dpi (3x) = 360 x 840 dp.
     id: 'galaxy-z-flip7',
     name: 'Samsung Galaxy Z Flip7',
     kind: 'phone',
+    screenWidth: 360,
+    screenHeight: 840,
     bezel: 8,
     bezelBottom: 8,
     screenRadius: 22,
@@ -263,6 +278,8 @@ const DEVICE_FRAME_LIST: DeviceFrame[] = [
     id: 'galaxy-z-flip7-cover',
     name: 'Samsung Galaxy Z Flip7 Cover',
     kind: 'phone',
+    screenWidth: 361,
+    screenHeight: 399,
     bezel: 5,
     bezelBottom: 6,
     screenRadius: 41.14,
@@ -286,6 +303,8 @@ const DEVICE_FRAME_LIST: DeviceFrame[] = [
     id: 'iphone-16',
     name: 'iPhone 16',
     kind: 'phone',
+    screenWidth: 393,
+    screenHeight: 852,
     body: '#4C8E8A',
     rimEdge: '#9CC9C5',
     buttons: [
@@ -300,6 +319,8 @@ const DEVICE_FRAME_LIST: DeviceFrame[] = [
     id: 'iphone-16-pro',
     name: 'iPhone 16 Pro',
     kind: 'phone',
+    screenWidth: 402,
+    screenHeight: 874,
     buttons: [
       { side: 'left', offset: 112, length: 28 },
       { side: 'left', offset: 166, length: 56 },
@@ -312,6 +333,8 @@ const DEVICE_FRAME_LIST: DeviceFrame[] = [
     id: 'iphone-16-pro-max',
     name: 'iPhone 16 Pro Max',
     kind: 'phone',
+    screenWidth: 440,
+    screenHeight: 956,
     buttons: [
       { side: 'left', offset: 120, length: 30 },
       { side: 'left', offset: 178, length: 60 },
@@ -319,8 +342,8 @@ const DEVICE_FRAME_LIST: DeviceFrame[] = [
       { side: 'right', offset: 286, length: 42 },
     ],
   },
-  { ...PIXEL_BODY, id: 'pixel-9', name: 'Google Pixel 9', body: '#43474C', rimEdge: '#9BA1A8' },
-  { ...GALAXY_S_BODY, id: 'galaxy-s25', name: 'Samsung Galaxy S25', body: '#2C3A4D', rimEdge: '#7C8DA4' },
+  { ...PIXEL_BODY, id: 'pixel-9', name: 'Google Pixel 9', screenWidth: 412, screenHeight: 923, body: '#43474C', rimEdge: '#9BA1A8' },
+  { ...GALAXY_S_BODY, id: 'galaxy-s25', name: 'Samsung Galaxy S25', screenWidth: 360, screenHeight: 780, body: '#2C3A4D', rimEdge: '#7C8DA4' },
   IPAD_11,
   TAB_S9,
   landscape(IPAD_11, 'ipad-pro-11-m4-landscape', 'iPad Pro 11-inch (M4) Landscape'),
@@ -329,6 +352,8 @@ const DEVICE_FRAME_LIST: DeviceFrame[] = [
     id: 'macbook-air-13-m3',
     name: 'MacBook Air 13-inch (M3)',
     kind: 'laptop',
+    screenWidth: 1470,
+    screenHeight: 956,
     bezel: 16,
     bezelBottom: 18,
     screenRadius: 14,
@@ -346,6 +371,8 @@ const DEVICE_FRAME_LIST: DeviceFrame[] = [
     id: 'macbook-pro-14-m3',
     name: 'MacBook Pro 14-inch (M3)',
     kind: 'laptop',
+    screenWidth: 1512,
+    screenHeight: 982,
     bezel: 15,
     bezelBottom: 17,
     screenRadius: 14,

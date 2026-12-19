@@ -55,11 +55,18 @@ export const ArtboardPanel: React.FC<ArtboardPanelProps> = ({
   useEffect(() => { setWText(String(Math.round(artboard.width))); }, [artboard.width]);
   useEffect(() => { setHText(String(Math.round(artboard.height))); }, [artboard.height]);
 
+  const device = deviceFrameFor(artboard.device);
+  const locked = device !== null;
   const maxR = Math.max(0, Math.floor(Math.min(artboard.width, artboard.height) / 2));
   const radius = Math.min(artboard.radius ?? 16, maxR);
   const label = (artboard.name.split(' ')[0] || 'AB').toUpperCase().slice(0, 6);
 
   const commitSize = (which: 'w' | 'h', raw: string) => {
+    if (locked) {
+      setWText(String(Math.round(artboard.width)));
+      setHText(String(Math.round(artboard.height)));
+      return;
+    }
     const n = parseInt(raw, 10);
     if (!Number.isFinite(n)) {
       setWText(String(Math.round(artboard.width)));
@@ -156,6 +163,7 @@ export const ArtboardPanel: React.FC<ArtboardPanelProps> = ({
           ]).map((f) => (
             <label
               key={f.key}
+              title={locked ? 'Device size is fixed to the real screen' : undefined}
               style={{
                 flex: 1,
                 display: 'block',
@@ -165,6 +173,7 @@ export const ArtboardPanel: React.FC<ArtboardPanelProps> = ({
                 border: '1px solid rgba(255,255,255,0.14)',
                 padding: '5px 10px 4px',
                 boxSizing: 'border-box',
+                opacity: locked ? 0.55 : 1,
               }}
             >
               <span style={{ display: 'block', fontFamily: MONO, fontSize: 8, letterSpacing: '0.1em', color: '#A8A5AF' }}>{f.tag}</span>
@@ -173,7 +182,8 @@ export const ArtboardPanel: React.FC<ArtboardPanelProps> = ({
                 type="text"
                 inputMode="numeric"
                 value={f.val}
-                onChange={(e) => f.set(e.target.value.replace(/[^0-9]/g, ''))}
+                disabled={locked}
+                onChange={(e) => { if (!locked) f.set(e.target.value.replace(/[^0-9]/g, '')); }}
                 onBlur={(e) => commitSize(f.key, e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') commitSize(f.key, (e.target as HTMLInputElement).value); }}
                 style={{
@@ -200,8 +210,12 @@ export const ArtboardPanel: React.FC<ArtboardPanelProps> = ({
           aria-label="Device frame"
           value={frame ? artboard.device ?? '' : ''}
           onChange={(e) => {
-            const device = e.target.value;
-            onChange({ device: device || undefined, deviceFinish: device ? artboard.deviceFinish : undefined });
+            const next = deviceFrameFor(e.target.value);
+            onChange({
+              device: next?.id,
+              deviceFinish: next ? artboard.deviceFinish : undefined,
+              ...(next ? { width: next.screenWidth, height: next.screenHeight } : {}),
+            });
           }}
           style={{
             width: '100%',
@@ -267,11 +281,14 @@ export const ArtboardPanel: React.FC<ArtboardPanelProps> = ({
             type="range"
             min={0}
             max={Math.max(1, maxR)}
-            value={radius}
-            onChange={(e) => onChange({ radius: parseInt(e.target.value, 10) })}
-            style={{ flex: 1, accentColor: accent, height: 18, pointerEvents: 'auto' }}
+            value={device ? Math.round(device.screenRadius) : radius}
+            disabled={locked}
+            onChange={(e) => { if (!locked) onChange({ radius: parseInt(e.target.value, 10) }); }}
+            style={{ flex: 1, accentColor: accent, height: 18, pointerEvents: 'auto', opacity: locked ? 0.55 : 1 }}
           />
-          <span style={{ fontFamily: MONO, fontSize: 11, color: accent, minWidth: 24, textAlign: 'right' }}>{radius}</span>
+          <span style={{ fontFamily: MONO, fontSize: 11, color: accent, minWidth: 24, textAlign: 'right' }}>
+            {device ? Math.round(device.screenRadius) : radius}
+          </span>
         </div>
         <div style={{ height: 1, background: 'rgba(255,255,255,0.07)' }} />
 

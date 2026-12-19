@@ -4,6 +4,7 @@
  */
 import { Artboard, DesignTokens, MotionAtomType, SceneNode } from '../types';
 import { generateBlobAnchors, uid } from './vectorMath';
+import { deviceFrameFor } from './deviceFrames';
 
 export const STARTER_TOKENS: DesignTokens = {
   name: 'Obsidian Cream',
@@ -643,25 +644,40 @@ export function applyTokensToScene(nodes: SceneNode[], tokens: DesignTokens): Sc
 /* Real device presets carry a device mockup frame (services/deviceFrames.ts).
    The artboard width/height is the true logical screen size of that model:
    pt on iOS, dp on Android, default scaled points on macOS. */
+const devicePreset = (id: string, name: string, device: string): Artboard => {
+  const frame = deviceFrameFor(device);
+  if (!frame) throw new Error(`Unknown device frame: ${device}`);
+  return {
+    id,
+    name,
+    x: 0,
+    y: 0,
+    width: frame.screenWidth,
+    height: frame.screenHeight,
+    background: 'transparent',
+    device,
+  };
+};
+
 export const ARTBOARD_PRESETS: Artboard[] = [
   { id: 'ab-first', name: 'My first board', x: 0, y: 0, width: 390, height: 700, background: 'transparent' },
-  { id: 'ab-iphone-15-pro', name: 'iPhone 15 Pro', x: 0, y: 0, width: 393, height: 852, background: 'transparent', device: 'iphone-15-pro' },
-  { id: 'ab-iphone-15-pro-max', name: 'iPhone 15 Pro Max', x: 0, y: 0, width: 430, height: 932, background: 'transparent', device: 'iphone-15-pro-max' },
-  { id: 'ab-iphone-16', name: 'iPhone 16', x: 0, y: 0, width: 393, height: 852, background: 'transparent', device: 'iphone-16' },
-  { id: 'ab-iphone-16-pro', name: 'iPhone 16 Pro', x: 0, y: 0, width: 402, height: 874, background: 'transparent', device: 'iphone-16-pro' },
-  { id: 'ab-iphone-16-pro-max', name: 'iPhone 16 Pro Max', x: 0, y: 0, width: 440, height: 956, background: 'transparent', device: 'iphone-16-pro-max' },
-  { id: 'ab-pixel-8', name: 'Google Pixel 8', x: 0, y: 0, width: 412, height: 915, background: 'transparent', device: 'pixel-8' },
-  { id: 'ab-pixel-9', name: 'Google Pixel 9', x: 0, y: 0, width: 412, height: 923, background: 'transparent', device: 'pixel-9' },
-  { id: 'ab-galaxy-s24', name: 'Samsung Galaxy S24', x: 0, y: 0, width: 360, height: 780, background: 'transparent', device: 'galaxy-s24' },
-  { id: 'ab-galaxy-s25', name: 'Samsung Galaxy S25', x: 0, y: 0, width: 360, height: 780, background: 'transparent', device: 'galaxy-s25' },
-  { id: 'ab-galaxy-z-flip7', name: 'Samsung Galaxy Z Flip7', x: 0, y: 0, width: 360, height: 840, background: 'transparent', device: 'galaxy-z-flip7' },
-  { id: 'ab-galaxy-z-flip7-cover', name: 'Samsung Galaxy Z Flip7 Cover', x: 0, y: 0, width: 361, height: 399, background: 'transparent', device: 'galaxy-z-flip7-cover' },
-  { id: 'ab-ipad-pro-11', name: 'iPad Pro 11-inch (M4)', x: 0, y: 0, width: 834, height: 1210, background: 'transparent', device: 'ipad-pro-11-m4' },
-  { id: 'ab-ipad-pro-11-landscape', name: 'iPad Pro 11-inch (M4) Landscape', x: 0, y: 0, width: 1210, height: 834, background: 'transparent', device: 'ipad-pro-11-m4-landscape' },
-  { id: 'ab-galaxy-tab-s9', name: 'Samsung Galaxy Tab S9', x: 0, y: 0, width: 800, height: 1280, background: 'transparent', device: 'galaxy-tab-s9' },
-  { id: 'ab-galaxy-tab-s9-landscape', name: 'Samsung Galaxy Tab S9 Landscape', x: 0, y: 0, width: 1280, height: 800, background: 'transparent', device: 'galaxy-tab-s9-landscape' },
-  { id: 'ab-macbook-air-13', name: 'MacBook Air 13-inch (M3)', x: 0, y: 0, width: 1470, height: 956, background: 'transparent', device: 'macbook-air-13-m3' },
-  { id: 'ab-macbook-pro-14', name: 'MacBook Pro 14-inch (M3)', x: 0, y: 0, width: 1512, height: 982, background: 'transparent', device: 'macbook-pro-14-m3' },
+  devicePreset('ab-iphone-15-pro', 'iPhone 15 Pro', 'iphone-15-pro'),
+  devicePreset('ab-iphone-15-pro-max', 'iPhone 15 Pro Max', 'iphone-15-pro-max'),
+  devicePreset('ab-iphone-16', 'iPhone 16', 'iphone-16'),
+  devicePreset('ab-iphone-16-pro', 'iPhone 16 Pro', 'iphone-16-pro'),
+  devicePreset('ab-iphone-16-pro-max', 'iPhone 16 Pro Max', 'iphone-16-pro-max'),
+  devicePreset('ab-pixel-8', 'Google Pixel 8', 'pixel-8'),
+  devicePreset('ab-pixel-9', 'Google Pixel 9', 'pixel-9'),
+  devicePreset('ab-galaxy-s24', 'Samsung Galaxy S24', 'galaxy-s24'),
+  devicePreset('ab-galaxy-s25', 'Samsung Galaxy S25', 'galaxy-s25'),
+  devicePreset('ab-galaxy-z-flip7', 'Samsung Galaxy Z Flip7', 'galaxy-z-flip7'),
+  devicePreset('ab-galaxy-z-flip7-cover', 'Samsung Galaxy Z Flip7 Cover', 'galaxy-z-flip7-cover'),
+  devicePreset('ab-ipad-pro-11', 'iPad Pro 11-inch (M4)', 'ipad-pro-11-m4'),
+  devicePreset('ab-ipad-pro-11-landscape', 'iPad Pro 11-inch (M4) Landscape', 'ipad-pro-11-m4-landscape'),
+  devicePreset('ab-galaxy-tab-s9', 'Samsung Galaxy Tab S9', 'galaxy-tab-s9'),
+  devicePreset('ab-galaxy-tab-s9-landscape', 'Samsung Galaxy Tab S9 Landscape', 'galaxy-tab-s9-landscape'),
+  devicePreset('ab-macbook-air-13', 'MacBook Air 13-inch (M3)', 'macbook-air-13-m3'),
+  devicePreset('ab-macbook-pro-14', 'MacBook Pro 14-inch (M3)', 'macbook-pro-14-m3'),
   { id: 'ab-square', name: 'Square 512×512', x: 0, y: 0, width: 512, height: 512, background: 'transparent' },
   { id: 'ab-poster', name: 'Poster 1080×1080', x: 0, y: 0, width: 1080, height: 1080, background: 'transparent' },
   { id: 'ab-story', name: 'Story 1080×1920', x: 0, y: 0, width: 1080, height: 1920, background: 'transparent' },
