@@ -6,6 +6,7 @@ import { saveBlob } from '../../lib/saveBlob';
 import type { Artboard } from '../types';
 import { uploadPoster } from './boardCloud';
 import { deviceFrameFor, deviceMargins } from './deviceFrames';
+import { deviceFrameBodySvg } from './deviceFrameSvg';
 
 const POSTER_W = 1080;
 const POSTER_H = 1350;
@@ -28,20 +29,15 @@ function exportBox(ab: Artboard): { x: number; y: number; width: number; height:
   };
 }
 
-/** Copy the live device chrome into an export clone, above the scene nodes. */
+/** Draw the device chrome in an export clone, above the scene nodes. */
 function appendDeviceFrame(clone: SVGSVGElement, ab: Artboard): void {
-  if (!deviceFrameFor(ab.device)) return;
-  const overlay = document.querySelector('svg[data-device-overlay-svg]');
-  if (!overlay) return;
-  const group = Array.from(overlay.querySelectorAll('g[data-device-overlay]')).find(
-    (g) => g.getAttribute('data-device-overlay') === ab.id
-  );
-  if (!group) return;
-  const copy = group.cloneNode(true) as SVGGElement;
-  copy.removeAttribute('data-device-overlay');
-  copy.removeAttribute('data-device');
-  copy.setAttribute('opacity', '1');
-  (clone.querySelector('#camera-g') ?? clone).appendChild(copy);
+  const themeDark = document.documentElement.classList.contains('dark');
+  const body = deviceFrameBodySvg(ab, themeDark);
+  if (!body) return;
+  const group = document.createElementNS(SVG_NS, 'g');
+  group.setAttribute('opacity', '1');
+  group.innerHTML = body;
+  (clone.querySelector('#camera-g') ?? clone).appendChild(group);
 }
 
 /* The five faces the bundle carries. Keep this list in step with the
