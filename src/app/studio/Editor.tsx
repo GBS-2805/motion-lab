@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Check, ChevronDown, ChevronUp, Copy, Plus, Search, X } from 'lucide-react'
 
-import { ITEMS, brandOf, itemOf, type StudioItem } from '../../studio'
+import { ITEMS, brandOf, itemOf, usesBodyCopy, type StudioItem } from '../../studio'
 import { cx } from '../../lib/cx'
 import {
   FONTS,
@@ -350,14 +350,16 @@ export function Editor({
                   <Field label="Title">
                     <input className={INPUT} value={current.style.title} onChange={(event) => patch({ title: event.target.value })} />
                   </Field>
-                  <Field label="Body">
-                    <textarea
-                      rows={3}
-                      className="w-full rounded-[7px] bg-surface-2 px-2.5 py-2 text-[12.5px] leading-[1.45] text-ink outline-none ring-1 ring-inset ring-line focus:ring-select"
-                      value={current.style.body}
-                      onChange={(event) => patch({ body: event.target.value })}
-                    />
-                  </Field>
+                  {usesBodyCopy(item.id) && (
+                    <Field label="Body">
+                      <textarea
+                        rows={3}
+                        className="w-full rounded-[7px] bg-surface-2 px-2.5 py-2 text-[12.5px] leading-[1.45] text-ink outline-none ring-1 ring-inset ring-line focus:ring-select"
+                        value={current.style.body}
+                        onChange={(event) => patch({ body: event.target.value })}
+                      />
+                    </Field>
+                  )}
                 </Section>
                 ) : (
                   <p className="text-[11px] leading-[1.5] text-ink-muted">

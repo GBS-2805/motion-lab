@@ -311,3 +311,8 @@ export const TOTALS = {
 
 export const brandOf = (id: BrandId) => BRANDS.find((b) => b.id === id)!
 export const itemOf = (id: string) => ITEMS.find((i) => i.id === id)
+
+/* The Button bench draws only its label, so a Body field would change
+   nothing. Both inspectors hide it for these items. */
+const NO_BODY_COPY = new Set(['beui-button-base'])
+export const usesBodyCopy = (id: string | undefined) => !id || !NO_BODY_COPY.has(id)

@@ -282,19 +282,16 @@ function Bench({ item, style }: { item: string; style: BlockStyle }) {
   switch (item) {
     case 'beui-button-base':
       return (
-        <div className="flex flex-col items-start gap-3 py-1">
-          <Button
-            variant="primary"
-            size="md"
-            ripple
-            className="!rounded-[var(--radius)]"
-            style={{ fontSize: style.size }}
-          >
-            {style.showIcon && <StudioIcon name={style.icon} size={16} />}
-            {style.title}
-          </Button>
-          <p className="max-w-[40ch] text-[11.5px] leading-[1.45] opacity-70">{style.body}</p>
-        </div>
+        <Button
+          variant="primary"
+          size="md"
+          ripple
+          className="!rounded-[var(--radius)]"
+          style={{ fontSize: style.size }}
+        >
+          {style.showIcon && <StudioIcon name={style.icon} size={16} />}
+          {style.title}
+        </Button>
       )
 
     case 'beui-tabs':
