@@ -17,6 +17,9 @@ it unpublished so no stale build can be opened.
 - Show the real dev-server preview, not full-browser mode, a copied browser context, or a screenshot.
   Use full-browser mode only when the user explicitly asks for browser use or a specific browser-only
   failure cannot be diagnosed any other way.
+- Browser checks open a fresh tab on the current dev host, never `http://127.0.0.1:3000`: the cloud
+  browser blocks localhost, and a check on it runs to its timeout. The hostname changes after a VM
+  restore, so take it from `cloud_show_dev_server` and open that URL first, to sign the host in.
 
 ## Checks
 
