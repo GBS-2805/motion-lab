@@ -2269,7 +2269,7 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
             })}
           {/* Artboard tags: Illustrator-style label chips hanging off each frame border */}
           {artboards.map((ab) => {
-            const label = (ab.name.split(' ')[0] || 'AB').toUpperCase().slice(0, 6);
+            const label = (ab.name.split(' ')[0] || 'AB').toUpperCase();
             /* The tag hangs 26px above the frame, in screen pixels. At a low
                zoom that lands under the fixed header and the artboard name is
                cut by the back button and the presets pill. Push the tag down
@@ -2285,12 +2285,14 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
               <g key={`tag-${ab.id}`} transform={`translate(${ab.x}, ${ab.y}) scale(${1 / viewport.zoom}) translate(0, ${tagPush})`}>
                 <g
                   id={`artboard-tag-${ab.id}`}
+                  data-testid={`artboard-tag-${ab.id}`}
                   style={{ cursor: 'pointer' }}
                   onPointerDown={(e) => {
                     e.stopPropagation();
                     onOpenArtboardOptions(ab.id);
                   }}
                 >
+                  <rect x={-2} y={-38} width={Math.max(48, tagW + 4)} height={48} fill="transparent" />
                   <rect
                     x={0}
                     y={-26}

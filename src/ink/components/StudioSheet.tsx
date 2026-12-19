@@ -13,6 +13,7 @@ import {
   ArrowDown,
   ArrowUp,
   Check,
+  ChevronRight,
   Circle,
   Code2,
   Copy,
@@ -66,6 +67,7 @@ import {
   ToolId,
 } from '../types';
 import { ARTBOARD_GROUPS, ARTBOARD_PRESETS, MOTION_ATOMS } from '../services/kitsData';
+import { deviceFrameFor, deviceFrameOptions, type DeviceFrame, type DeviceKind } from '../services/deviceFrames';
 import { DEFAULT_SPRING, PIECE_MOTION_PRESETS, type PieceMotion } from '../services/htmlExport';
 import { BENCHO_BLOCKS, KIT_PURPOSES, kitPurposeOf, kitScreensOf, type KitPurpose, type KitScreen } from '../services/benchoKit';
 import { LabCatalogue } from './LabCatalogue';
@@ -83,11 +85,11 @@ const PIECE_FONTS: { id: string; label: string; stack: string }[] = [
 ];
 
 /* Artboard presets grouped by device, with the real size on every choice. */
-const ArtboardPresetGrid: React.FC<{ artboard: Artboard; onPick: (ab: Artboard) => void }> = ({ artboard, onPick }) => (
+const ArtboardPresetGrid: React.FC<{ artboard: Artboard; onPick: (ab: Artboard) => void; presets?: Artboard[] }> = ({ artboard, onPick, presets = ARTBOARD_PRESETS }) => (
   <div className="space-y-2.5">
     {ARTBOARD_GROUPS.map((group) => {
       const items = group.ids
-        .map((id) => ARTBOARD_PRESETS.find((p) => p.id === id))
+        .map((id) => presets.find((p) => p.id === id))
         .filter((p): p is Artboard => !!p);
       if (!items.length) return null;
       return (
@@ -102,7 +104,7 @@ const ArtboardPresetGrid: React.FC<{ artboard: Artboard; onPick: (ab: Artboard) 
                   type="button"
                   onClick={() => onPick(ab)}
                   aria-label={`${ab.name} artboard`}
-                  className={`min-h-[40px] rounded-lg border px-2 py-1 text-left focus-ring ${
+                  className={`min-h-[44px] rounded-lg border px-2 py-1 text-left focus-ring ${
                     active
                       ? 'border-[var(--wheel-accent)] bg-[var(--wheel-accent)]/15'
                       : 'border-line bg-surface-2 hover:border-line-strong'
@@ -119,6 +121,123 @@ const ArtboardPresetGrid: React.FC<{ artboard: Artboard; onPick: (ab: Artboard) 
     })}
   </div>
 );
+
+const DEVICE_KIND_GROUPS: { kind: DeviceKind; label: string }[] = [
+  { kind: 'phone', label: 'Phone' },
+  { kind: 'tablet', label: 'Tablet' },
+  { kind: 'laptop', label: 'Laptop' },
+];
+
+const frameRowClass = (active: boolean) =>
+  `w-full min-h-[44px] rounded-xl border px-3 py-2 text-left flex items-center justify-between gap-2 focus-ring ${
+    active
+      ? 'border-[var(--wheel-accent)] bg-[var(--wheel-accent)]/15'
+      : 'border-line bg-surface-2 hover:border-line-strong'
+  }`;
+
+const FrameChoice: React.FC<{ frame: DeviceFrame; active: boolean; testId: string; onPick: () => void }> = ({ frame, active, testId, onPick }) => (
+  <button
+    type="button"
+    data-testid={testId}
+    onClick={onPick}
+    aria-label={frame.name}
+    aria-pressed={active}
+    className={frameRowClass(active)}
+  >
+    <span className="flex min-w-0 flex-col">
+      <span className="truncate text-[11px] font-semibold text-ink">{frame.name}</span>
+      <span className="font-mono-tabular text-[9px] text-ink-muted">{frame.screenWidth}×{frame.screenHeight}</span>
+    </span>
+  </button>
+);
+
+/* Frame tab: name/current frame header, presets, No frame, Recent, all device
+   frames grouped by kind, then Board options. Task 9 turns the header into the
+   editable name field. */
+const FramePickerPanel: React.FC<{
+  artboard: Artboard;
+  presets: Artboard[];
+  recentDeviceIds: string[];
+  onPickPreset: (ab: Artboard) => void;
+  onPickDevice: (deviceId: string) => void;
+  onOpenBoardOptions: () => void;
+}> = ({ artboard, presets, recentDeviceIds, onPickPreset, onPickDevice, onOpenBoardOptions }) => {
+  const current = deviceFrameFor(artboard.device);
+  const frames = deviceFrameOptions();
+  const recent = recentDeviceIds
+    .map((id) => frames.find((f) => f.id === id))
+    .filter((f): f is DeviceFrame => !!f);
+  return (
+    <div className="space-y-4">
+      <div data-testid="frame-current-head" className="rounded-xl border border-line bg-surface-2 px-3 py-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <b className="min-w-0 truncate text-sm font-semibold text-ink">{artboard.name}</b>
+          <span className="shrink-0 font-mono-tabular text-[11px] text-ink-2">{artboard.width}×{artboard.height}</span>
+        </div>
+        <div className="mt-1 font-mono-tabular text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+          {current ? `Frame · ${current.name}` : 'No frame'}
+        </div>
+      </div>
+
+      <section className="space-y-2">
+        <h3 className="text-xs font-semibold text-ink-muted">Board presets</h3>
+        <ArtboardPresetGrid artboard={artboard} presets={presets} onPick={onPickPreset} />
+      </section>
+
+      <button
+        type="button"
+        onClick={() => onPickDevice('')}
+        aria-label="No frame"
+        aria-pressed={!artboard.device}
+        className={frameRowClass(!artboard.device)}
+      >
+        <span className="flex flex-col">
+          <span className="text-xs font-semibold text-ink">No frame</span>
+          <span className="text-[11px] text-ink-muted">Plain board · keep current size</span>
+        </span>
+        {!artboard.device && <Check size={16} className="shrink-0 text-ink-2" />}
+      </button>
+
+      {recent.length > 0 && (
+        <section className="space-y-2">
+          <h3 className="text-xs font-semibold text-ink-muted">Recent</h3>
+          <div data-testid="frame-recent" className="grid grid-cols-2 gap-1.5">
+            {recent.map((f) => (
+              <FrameChoice key={f.id} frame={f} active={artboard.device === f.id} testId={`frame_recent_${f.id}`} onPick={() => onPickDevice(f.id)} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="space-y-2">
+        <h3 className="text-xs font-semibold text-ink-muted">Device frames</h3>
+        {DEVICE_KIND_GROUPS.map(({ kind, label }) => {
+          const items = frames.filter((f) => f.kind === kind);
+          if (!items.length) return null;
+          return (
+            <div key={kind} className="space-y-1">
+              <div className="text-[9px] font-mono-tabular uppercase tracking-[0.16em] text-ink-muted">{label}</div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {items.map((f) => (
+                  <FrameChoice key={f.id} frame={f} active={artboard.device === f.id} testId={`device_frame_${f.id}`} onPick={() => onPickDevice(f.id)} />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </section>
+
+      <button
+        type="button"
+        onClick={onOpenBoardOptions}
+        className="w-full min-h-[44px] px-3 rounded-xl border border-line bg-surface-2 text-left text-xs font-semibold text-ink flex items-center justify-between gap-2 focus-ring"
+      >
+        <span>Board options...</span>
+        <ChevronRight size={15} className="text-ink-muted" />
+      </button>
+    </div>
+  );
+};
 import { BenchoLivePreview } from './BenchoLivePreview';
 import {
   applyKineticPreset,
@@ -241,6 +360,9 @@ interface StudioSheetProps {
   nodes: SceneNode[];
   selectedIds: string[];
   artboard: Artboard;
+  recentDeviceIds: string[];
+  onPickDevice: (deviceId: string) => void;
+  onOpenBoardOptions: () => void;
   tokens: DesignTokens;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
@@ -404,6 +526,9 @@ export const StudioSheet: React.FC<StudioSheetProps> = ({
   nodes,
   selectedIds,
   artboard,
+  recentDeviceIds,
+  onPickDevice,
+  onOpenBoardOptions,
   gridMode,
   snapToGrid,
   snapToPixel,
@@ -850,6 +975,7 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
       icons: { title: 'Icons', sub: 'ASSETS / MONOLINE 24 GRID', footL: '205 MARKS / 11 SETS', footR: 'VECTOR · 24 GRID' },
       export: { title: 'Export', sub: 'EXPORT / POSTER', footL: 'READY TO EXPORT', footR: 'PNG · SVG · GSAP · LOTTIE · INK' },
       figma: { title: 'Plug-ins', sub: 'ASSETS / PLUG-INS', footL: 'PLUG-INS', footR: 'INSTALLED' },
+      frame: { title: 'Frame', sub: 'BOARD / DEVICE FRAME', footL: `${artboard.width}×${artboard.height}`, footR: 'FRAME · RECENT · NONE' },
       layers: { title: 'Layers', sub: 'BOARD / SCENE STACK', footL: `${nodes.length} LAYERS`, footR: 'REORDER · HIDE · LOCK' },
       motion: (() => {
         if (timelineOpen) {
@@ -921,6 +1047,7 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
                   : 'Board',
               ],
               ...(benchoColorTab ? [['colors', 'Colors'] as [SheetTab, string]] : []),
+              ['frame', 'Frame'],
               ['shapes', 'Shapes'],
               ['styles', 'Styles'],
               ['kits', 'Kits'],
@@ -941,7 +1068,7 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
               ref={(el) => { if (id) tabRefs.current[id] = el; }}
               data-active={activeTab === id}
               onClick={() => onChangeTab(id)}
-              className={`ns-tab min-h-[40px] px-3 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors focus-ring ${
+              className={`ns-tab min-h-[44px] px-3 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors focus-ring ${
                 activeTab === id
                   ? 'bg-[var(--wheel-accent)] text-[#18181B]'
                   : 'text-ink-muted hover:bg-surface-2'
@@ -2984,13 +3111,30 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
           );
         })()}
 
+        {/* ================= FRAME TAB ================= */}
+        {activeTab === 'frame' && (
+          <FramePickerPanel
+            artboard={artboard}
+            presets={ARTBOARD_PRESETS}
+            recentDeviceIds={recentDeviceIds}
+            onPickPreset={(ab) => { onChangeArtboard(ab); onChangeTab(null); }}
+            onPickDevice={onPickDevice}
+            onOpenBoardOptions={onOpenBoardOptions}
+          />
+        )}
+
         {/* ================= LAYERS TAB ================= */}
         {activeTab === 'layers' && (
           <div className="space-y-4">
-            <section className="space-y-2">
-              <h3 className="text-xs font-semibold text-ink-muted">Artboard Frame</h3>
-              <ArtboardPresetGrid artboard={artboard} onPick={onChangeArtboard} />
-            </section>
+            <button
+              type="button"
+              data-testid="layers-frame-row"
+              onClick={() => onChangeTab('frame')}
+              className="w-full min-h-[44px] px-3 rounded-xl border border-line bg-surface flex items-center justify-between gap-2 text-left focus-ring"
+            >
+              <span className="min-w-0 truncate text-xs font-semibold text-ink">Frame · {artboard.name}</span>
+              <ChevronRight size={15} className="shrink-0 text-ink-muted" />
+            </button>
 
             <section className="space-y-2">
               <h3 className="text-xs font-semibold text-ink-muted">Scene Stack ({nodes.length})</h3>
@@ -3026,7 +3170,7 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
                       <div className="flex items-center gap-0.5 shrink-0">
                         <button
                           type="button"
-                          aria-label="Move layer up"
+                          aria-label={`Move ${node.name} up`}
                           disabled={actualIdx >= nodes.length - 1}
                           onClick={() => {
                             const copy = [...nodes];
@@ -3034,13 +3178,13 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
                             copy.splice(actualIdx + 1, 0, item);
                             onCommitNodes(copy, 'Reordered layers');
                           }}
-                          className="min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center text-ink-2 disabled:opacity-25 focus-ring"
+                          className="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-ink-2 disabled:opacity-25 focus-ring"
                         >
                           <ArrowUp size={15} />
                         </button>
                         <button
                           type="button"
-                          aria-label="Move layer down"
+                          aria-label={`Move ${node.name} down`}
                           disabled={actualIdx <= 0}
                           onClick={() => {
                             const copy = [...nodes];
@@ -3048,23 +3192,23 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
                             copy.splice(actualIdx - 1, 0, item);
                             onCommitNodes(copy, 'Reordered layers');
                           }}
-                          className="min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center text-ink-2 disabled:opacity-25 focus-ring"
+                          className="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-ink-2 disabled:opacity-25 focus-ring"
                         >
                           <ArrowDown size={15} />
                         </button>
                         <button
                           type="button"
-                          aria-label={node.visible ? 'Hide layer' : 'Show layer'}
+                          aria-label={node.visible ? `Hide ${node.name}` : `Show ${node.name}`}
                           onClick={() => onUpdateNode(node.id, { visible: !node.visible }, true)}
-                          className="min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center text-ink-2 focus-ring"
+                          className="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-ink-2 focus-ring"
                         >
                           {node.visible ? <Eye size={15} /> : <EyeOff size={15} />}
                         </button>
                         <button
                           type="button"
-                          aria-label={node.locked ? 'Unlock layer' : 'Lock layer'}
+                          aria-label={node.locked ? `Unlock ${node.name}` : `Lock ${node.name}`}
                           onClick={() => onUpdateNode(node.id, { locked: !node.locked }, true)}
-                          className="min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center text-ink-2 focus-ring"
+                          className="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-ink-2 focus-ring"
                         >
                           {node.locked ? <Lock size={15} /> : <Unlock size={15} />}
                         </button>

@@ -54,7 +54,7 @@ export type MotionAtomType = 'metaball-goo' | 'thermal-heat' | 'ascii-matrix';
 
 export type BooleanOp = 'union' | 'subtract' | 'intersect' | 'exclude';
 
-export type SheetTab = 'shapes' | 'kits' | 'images' | 'export' | 'icons' | 'figma' | 'import' | 'inspector' | 'colors' | 'layers' | 'motion' | 'settings' | 'styles' | 'share' | 'states' | null;
+export type SheetTab = 'shapes' | 'kits' | 'images' | 'export' | 'icons' | 'figma' | 'import' | 'inspector' | 'frame' | 'colors' | 'layers' | 'motion' | 'settings' | 'styles' | 'share' | 'states' | null;
 
 export interface PathAnchor {
   id: string;

@@ -140,6 +140,11 @@ export const App: React.FC = () => {
     )
   );
   const [activeArtboardId, setActiveArtboardId] = useState<string>(() => artboards[0]?.id ?? ARTBOARD_PRESETS[0].id);
+  const [recentDeviceIds, setRecentDeviceIds] = useState<string[]>([]);
+  const rememberDevice = useCallback((deviceId: string) => {
+    if (!deviceId) return;
+    setRecentDeviceIds((prev) => [deviceId, ...prev.filter((id) => id !== deviceId)].slice(0, 4));
+  }, []);
   const artboardsRef = useRef<Artboard[]>(artboards);
   artboardsRef.current = artboards;
   const artboard = useMemo<Artboard>(
@@ -1374,6 +1379,9 @@ export const App: React.FC = () => {
       nextBoard.height = frame.screenHeight;
       // Picking a different model renames the board; its tag chip follows the name.
       if ((prevBoard.device ?? '') !== frame.id) nextBoard.name = frame.name;
+      if (patchArtboard.device) rememberDevice(frame.id);
+    } else {
+      nextBoard.deviceFinish = undefined;
     }
     setArtboards((prev) => prev.map((a) => (a.id === id ? nextBoard : a)));
     // Picking or clearing a device frame changes the screen size; refit the board.
@@ -1381,15 +1389,26 @@ export const App: React.FC = () => {
       const fit = fitDeviceViewport(nextBoard, window.innerWidth, window.innerHeight - 120);
       setViewport({ panX: fit.panX, panY: fit.panY, zoom: fit.zoom, rotation: 0 });
     }
+  }, [rememberDevice]);
+
+  const handlePickDevice = useCallback((deviceId: string) => {
+    handleUpdateArtboard(activeArtboardIdRef.current, { device: deviceId || undefined });
+    setActiveSheet(null);
+  }, [handleUpdateArtboard]);
+
+  const handleOpenBoardOptions = useCallback(() => {
+    setActiveSheet(null);
+    setArtboardPanelId(activeArtboardIdRef.current);
   }, []);
 
   const handleOpenArtboardOptions = useCallback((id: string) => {
-    setArtboardPanelId(id);
     if (id !== activeArtboardIdRef.current) {
       setActiveArtboardId(id);
       setViewport((vp) => ({ ...vp, panX: 0, panY: 16 }));
     }
-  }, []);
+    setArtboardPanelId(null);
+    openStudioSheet('frame');
+  }, [openStudioSheet]);
 
   const handleSharePoster = useCallback(async () => {
     try {
@@ -1805,8 +1824,11 @@ export const App: React.FC = () => {
           });
         }}
         onOpenSheet={(tab) => {
-          if (tab) toggleStudioSheet(tab);
-          else setActiveSheet(null);
+          if (!tab) setActiveSheet(null);
+          else if (tab === 'frame') {
+            setArtboardPanelId(null);
+            openStudioSheet('frame');
+          } else toggleStudioSheet(tab);
         }}
         onZoomFit={handleZoomToFit}
         onDuplicate={handleDuplicate}
@@ -2264,6 +2286,9 @@ export const App: React.FC = () => {
         nodes={nodes}
         selectedIds={selectedIds}
         artboard={artboard}
+        recentDeviceIds={recentDeviceIds}
+        onPickDevice={handlePickDevice}
+        onOpenBoardOptions={handleOpenBoardOptions}
         tokens={tokens}
         gridMode={gridMode}
         snapToGrid={snapToGrid}
@@ -2303,6 +2328,7 @@ export const App: React.FC = () => {
              size updates stop matching anything. */
           const prev = artboard;
           const frame = deviceFrameFor(ab.device);
+          if (frame) rememberDevice(frame.id);
           const next = frame ? { ...ab, width: frame.screenWidth, height: frame.screenHeight } : ab;
           const nw = next.width, nh = next.height;
           /* Constraints reflow against the new board: a left pin keeps its

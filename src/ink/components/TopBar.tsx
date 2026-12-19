@@ -15,6 +15,7 @@ import {
   Moon,
   MoreHorizontal,
   Settings2,
+  Smartphone,
   Sun,
   Trash2,
   Save as SaveIcon,
@@ -122,13 +123,16 @@ export const TopBar: React.FC<TopBarProps> = ({
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5" /><path d="M11 6l-6 6 6 6" /></svg>
           </button>
-          <span
-            className="ml-1.5 text-[14.5px] pointer-events-none truncate"
-            style={{ color: subInk, letterSpacing: '0.01em', maxWidth: '44vw' }}
+          <button
+            type="button"
+            onClick={() => onOpenSheet('frame')}
+            aria-label={`Board name and frame for ${artboard.name}`}
+            className="ml-1.5 min-w-0 flex-1 min-h-[44px] pointer-events-auto truncate text-left text-[15px] font-medium focus-ring"
+            style={{ color: subInk, letterSpacing: '0.01em', maxWidth: '56vw' }}
           >
             {artboard.name}
-          </span>
-          <div className="relative ml-auto flex items-center gap-[14px] pointer-events-auto pr-1">
+          </button>
+          <div className="relative ml-auto flex shrink-0 items-center gap-2 pointer-events-auto pr-1">
             <button
               type="button"
               onClick={onToggleTheme}
@@ -312,6 +316,17 @@ export const TopBar: React.FC<TopBarProps> = ({
                   </span>
                 </button>
               ))}
+              <div className="my-1 border-t border-line" />
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenSheet('frame');
+                  setBoardMenuOpen(false);
+                }}
+                className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring"
+              >
+                <Smartphone size={15} /> Frame...
+              </button>
             </div>
           )}
         </div>
