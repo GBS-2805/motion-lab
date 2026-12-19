@@ -1,14 +1,14 @@
 /**
- * Phone boards list (approved mobile-first mock hi-C). Real data only: the
- * rows come from the boards index, thumbs are real mini-renders, and the
- * check ring marks the board that is open. "New board" starts a blank
- * 1080x1080 board, exactly what its caption says. The three-dot overflow on
- * each row opens a bottom sheet with Rename / Share / Delete against the
- * real board store.
+ * Phone boards list (native home mockup). Real data only: rows come from the
+ * boards index, thumbs are real mini-renders, the check ring marks the open
+ * board. "New board" starts a blank 1080x1080 board. The overflow menu runs
+ * Rename / Share / Delete against the real board store.
  * @license SPDX-License-Identifier: Apache-2.0
  */
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { BoardMeta } from '../services/boardCloud';
+import { inApp } from '../../lib/shell';
 
 interface BoardsScreenProps {
   boards: BoardMeta[];
@@ -18,9 +18,8 @@ interface BoardsScreenProps {
   onRenameBoard: (id: string, name: string) => void;
   onShareBoard: (id: string) => void;
   onDeleteBoard: (id: string) => void;
+  onToggleTheme?: () => void;
   theme: 'dark' | 'light';
-  /* The site theme, mirrored before first paint so the screen matches the
-     rest of the studio and there is no flash of the other colour. */
   boardTheme?: string;
 }
 
@@ -28,7 +27,10 @@ function relTime(ts: number): string {
   const now = Date.now();
   const d = new Date(ts);
   const nowD = new Date();
-  const sameDay = d.getFullYear() === nowD.getFullYear() && d.getMonth() === nowD.getMonth() && d.getDate() === nowD.getDate();
+  const sameDay =
+    d.getFullYear() === nowD.getFullYear() &&
+    d.getMonth() === nowD.getMonth() &&
+    d.getDate() === nowD.getDate();
   if (sameDay) {
     const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     return `Modified today, ${time}`;
@@ -39,11 +41,11 @@ function relTime(ts: number): string {
   return `Modified ${d.toLocaleDateString([], { month: 'short', year: 'numeric' })}`;
 }
 
-const DotsIcon: React.FC<{ size?: number }> = ({ size = 20 }) => (
+const DotsIcon: React.FC<{ size?: number }> = ({ size = 16 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <circle cx="12" cy="5" r="1.9" />
-    <circle cx="12" cy="12" r="1.9" />
-    <circle cx="12" cy="19" r="1.9" />
+    <circle cx="5" cy="12" r="1.5" />
+    <circle cx="12" cy="12" r="1.5" />
+    <circle cx="19" cy="12" r="1.5" />
   </svg>
 );
 
@@ -72,15 +74,39 @@ const TrashIcon: React.FC<{ size?: number }> = ({ size = 20 }) => (
   </svg>
 );
 
-export const BoardsScreen: React.FC<BoardsScreenProps> = ({ boards, activeId, onOpenBoard, onNewBoard, onRenameBoard, onShareBoard, onDeleteBoard, theme, boardTheme }) => {
+export const BoardsScreen: React.FC<BoardsScreenProps> = ({
+  boards,
+  activeId,
+  onOpenBoard,
+  onNewBoard,
+  onRenameBoard,
+  onShareBoard,
+  onDeleteBoard,
+  onToggleTheme,
+  theme,
+  boardTheme,
+}) => {
   const sorted = [...boards].sort((a, b) => (b.savedAt ?? 0) - (a.savedAt ?? 0));
-  /* One theme for the whole site: the lab's data-theme on <html> wins. */
   const dark = (boardTheme ?? theme) === 'dark';
-  /* The site's tokens, so this screen is the same palette as the lab and the
-     studio chrome. `dark` is still used for the few fixed-value accents. */
-  const fg = 'var(--color-ink)';
-  const sub = 'var(--color-ink-muted)';
-  const hair = 'var(--color-line)';
+  /* The portal sits on <body>, outside the studio token scope: carry the
+     theme's own values so the home and its menu keep the right colours. */
+  const fg = dark ? '#F2EEE6' : '#121211';
+  const sub = dark ? '#8E8A93' : '#726E67';
+  const hair = dark ? 'rgba(242,238,230,.13)' : 'rgba(18,18,17,.14)';
+
+  /* The app shell is transformed, so a fixed child stays below the site
+     header. The home owns the phone viewport: portal it and stop the page
+     scrollbar beside it. */
+  useEffect(() => {
+    const html = document.documentElement.style.overflow;
+    const body = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = html;
+      document.body.style.overflow = body;
+    };
+  }, []);
 
   const [menuId, setMenuId] = useState<string | null>(null);
   const [sheet, setSheet] = useState<'menu' | 'rename' | 'confirm'>('menu');
@@ -96,77 +122,136 @@ export const BoardsScreen: React.FC<BoardsScreenProps> = ({ boards, activeId, on
     }
   }, [sheet, menuId]);
 
-  const openMenu = (b: BoardMeta) => { setMenuId(b.id); setSheet('menu'); setDraft(b.name); };
-  const closeMenu = () => { setMenuId(null); setSheet('menu'); };
+  const openMenu = (b: BoardMeta) => {
+    setMenuId(b.id);
+    setSheet('menu');
+    setDraft(b.name);
+  };
+  const closeMenu = () => {
+    setMenuId(null);
+    setSheet('menu');
+  };
   const submitRename = () => {
     if (menuId && draft.trim()) onRenameBoard(menuId, draft);
     closeMenu();
   };
 
-  const rowBtn = { display: 'flex', alignItems: 'center', gap: 14, width: '100%', padding: '13px 6px', background: 'none', border: 'none', borderBottom: `1px solid ${hair}`, color: fg, fontSize: 16.5, textAlign: 'left' as const, cursor: 'pointer', fontFamily: 'inherit' };
-  const actionBtn = { flex: 1, padding: '13px 0', borderRadius: 13, fontSize: 16, fontWeight: 600, cursor: 'pointer', border: 'none', fontFamily: 'inherit' };
+  const rowBtn = {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 14,
+    width: '100%',
+    padding: '13px 6px',
+    background: 'none',
+    border: 'none',
+    borderBottom: `1px solid ${hair}`,
+    color: fg,
+    fontSize: 16.5,
+    textAlign: 'left' as const,
+    cursor: 'pointer',
+    fontFamily: 'inherit',
+  };
+  const actionBtn = {
+    flex: 1,
+    padding: '13px 0',
+    borderRadius: 13,
+    fontSize: 16,
+    fontWeight: 600,
+    cursor: 'pointer',
+    border: 'none',
+    fontFamily: 'inherit',
+  };
 
-  return (
-    <div style={{ position: 'absolute', inset: 0, background: 'var(--color-canvas)', color: fg, overflowY: 'auto', WebkitOverflowScrolling: 'touch', fontFamily: 'inherit' }}>
-      <div style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 20px)', padding: 'calc(env(safe-area-inset-top, 0px) + 20px) 24px 0' }}>
-        <div style={{ fontSize: 24, fontWeight: 500, letterSpacing: '-0.01em' }}>Boards</div>
-        <div style={{ fontSize: 13, color: sub, marginTop: 5 }}>
-          {sorted.length} board{sorted.length === 1 ? '' : 's'}
-        </div>
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
+    <div className={`hb-screen ${dark ? 'hb-dark' : 'hb-light'}`}>
+
+      <div className="hb-nav">
+        <div className="hb-brand"><span className="hb-branddot" />Motion Lab</div>
+        {onToggleTheme && (
+          <button
+            type="button"
+            className="hb-theme"
+            onClick={onToggleTheme}
+            aria-label={`Switch to ${dark ? 'light' : 'dark'} mode`}
+          >
+            <svg className="hb-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19" />
+            </svg>
+            <svg className="hb-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
+            </svg>
+          </button>
+        )}
       </div>
-      <div style={{ marginTop: 8 }}>
+
+      <div className="hb-head">
+        <h1 className="hb-h1">Boards</h1>
+        <span className="hb-count">{sorted.length} BOARD{sorted.length === 1 ? '' : 'S'}</span>
+      </div>
+
+      <div className="hb-list">
         {sorted.map((b) => (
-          <div key={b.id} style={{ display: 'flex', alignItems: 'center', borderBottom: `1px solid ${hair}`, paddingLeft: 24, paddingRight: 6 }}>
+          <div className="hb-row" key={b.id}>
             <button
               type="button"
               onClick={() => onOpenBoard(b.id)}
               aria-label={`Open board ${b.name}`}
-              style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '14px 0', flex: 1, minWidth: 0, background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', color: fg, fontFamily: 'inherit' }}
+              className="hb-board"
             >
-              <div style={{ width: 60, height: 60, borderRadius: 10, background: dark ? '#1B1B22' : '#FFFFFF', border: dark ? '1px solid rgba(255,255,255,0.05)' : '1px solid rgba(0,0,0,0.08)', overflow: 'hidden', flex: 'none', position: 'relative' }}>
+              <div className="hb-thumb">
                 {b.thumb ? (
-                  <img src={b.thumb} alt="" width={60} height={60} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img src={b.thumb} alt="" width={56} height={56} />
                 ) : (
-                  <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(circle, ' + (dark ? '#33333E' : '#DFDFE3') + ' 1px, transparent 1.1px)', backgroundSize: '14px 14px' }} />
+                  <span className="hb-thumbdots" />
                 )}
               </div>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 17, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{b.name}</div>
-                <div style={{ fontSize: 13, color: sub, marginTop: 3 }}>{relTime(b.savedAt ?? Date.now())}</div>
-                <div style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", letterSpacing: '0.1em', color: dark ? '#6E6B78' : '#8A8A93', marginTop: 4 }}>{b.boards ?? 1} ARTBOARD{(b.boards ?? 1) === 1 ? '' : 'S'}</div>
+              <div className="hb-bt">
+                <b>{b.name}</b>
+                <span>{relTime(b.savedAt ?? Date.now())}</span>
+                <em>{b.boards ?? 1} ARTBOARD{(b.boards ?? 1) === 1 ? '' : 'S'}</em>
               </div>
-              <div style={{ marginLeft: 'auto', width: 40, height: 40, borderRadius: '50%', border: '2px solid #7A4A8C', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', opacity: b.id === activeId ? 1 : 0 }}>
-                <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--wheel-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6.5 11.5L10 15l7.5-8" stroke="#18181B" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              {b.id === activeId && (
+                <div className="hb-sync" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m5 12 4.5 4.5L19 7" />
+                  </svg>
                 </div>
-              </div>
+              )}
             </button>
             <button
               type="button"
               onClick={() => openMenu(b)}
               aria-label={`Board options: ${b.name}`}
               aria-haspopup="menu"
-              style={{ width: 44, height: 44, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', color: sub, cursor: 'pointer', borderRadius: '50%' }}
+              className="hb-opts"
             >
               <DotsIcon />
             </button>
           </div>
         ))}
+
+        <button type="button" onClick={onNewBoard} className="hb-new">
+          <div className="hb-plus">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#24152E" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </div>
+          <div>
+            <b>New board</b>
+            <span>starts a blank 1080 × 1080</span>
+          </div>
+        </button>
       </div>
-      <button
-        type="button"
-        onClick={onNewBoard}
-        style={{ display: 'flex', alignItems: 'center', gap: 16, margin: '22px 24px 0', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 14, padding: '14px 16px', width: 'calc(100% - 48px)', background: 'none', textAlign: 'left', cursor: 'pointer', color: fg, fontFamily: 'inherit' }}
-      >
-        <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'radial-gradient(circle at 34% 28%, #F4DDFF, #DFB0F5 60%, #CFA2EC)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', boxShadow: '0 6px 18px rgba(206,140,244,0.3)' }}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#18181B" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
-        </div>
-        <div>
-          <div style={{ fontSize: 17, fontWeight: 600 }}>New board</div>
-          <div style={{ fontSize: 12.5, color: 'var(--color-ink-muted)', marginTop: 3 }}>starts a blank 1080 × 1080</div>
-        </div>
-      </button>
-      <div style={{ height: 'calc(env(safe-area-inset-bottom, 0px) + 28px)' }} />
+
+      <div className="hb-foot">
+        <div className="hb-state"><i />ALL CHANGES SAVED</div>
+        <div>{sorted.length} BOARD{sorted.length === 1 ? '' : 'S'} · LOCAL</div>
+      </div>
+      {!inApp() && <div className="hb-home" aria-hidden="true" />}
+
       {menuBoard && (
         <div
           role="dialog"
@@ -177,9 +262,9 @@ export const BoardsScreen: React.FC<BoardsScreenProps> = ({ boards, activeId, on
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            style={{ width: '100%', background: 'var(--color-surface)', borderRadius: '22px 22px 0 0', borderTop: `1px solid ${hair}`, padding: '18px 20px calc(env(safe-area-inset-bottom, 0px) + 18px)', boxShadow: '0 -18px 50px rgba(0,0,0,0.45)' }}
+            style={{ width: '100%', background: dark ? '#121216' : '#FFFFFF', borderRadius: '22px 22px 0 0', borderTop: `1px solid ${hair}`, padding: '18px 20px calc(env(safe-area-inset-bottom, 0px) + 18px)', boxShadow: '0 -18px 50px rgba(0,0,0,0.45)' }}
           >
-            <div style={{ width: 44, height: 4, borderRadius: 2, background: 'var(--color-line-strong)', margin: '0 auto 14px' }} />
+            <div style={{ width: 44, height: 4, borderRadius: 2, background: hair, margin: '0 auto 14px' }} />
             {sheet === 'menu' && (
               <div role="menu">
                 <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: '0.14em', color: sub, textTransform: 'uppercase', marginBottom: 10 }}>Board</div>
@@ -236,6 +321,7 @@ export const BoardsScreen: React.FC<BoardsScreenProps> = ({ boards, activeId, on
           </div>
         </div>
       )}
-    </div>
+    </div>,
+    document.body
   );
 };

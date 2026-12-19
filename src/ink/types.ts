@@ -54,7 +54,7 @@ export type MotionAtomType = 'metaball-goo' | 'thermal-heat' | 'ascii-matrix';
 
 export type BooleanOp = 'union' | 'subtract' | 'intersect' | 'exclude';
 
-export type SheetTab = 'shapes' | 'kits' | 'images' | 'icons' | 'figma' | 'import' | 'inspector' | 'colors' | 'layers' | 'motion' | 'settings' | null;
+export type SheetTab = 'shapes' | 'kits' | 'images' | 'export' | 'icons' | 'figma' | 'import' | 'inspector' | 'colors' | 'layers' | 'motion' | 'settings' | 'styles' | 'share' | 'states' | null;
 
 export interface PathAnchor {
   id: string;
@@ -94,7 +94,19 @@ export interface Keyframe {
 
 export type KeyframeTracks = Partial<Record<KeyframeProperty, Keyframe[]>>;
 
+export type ConstraintH = 'fixed' | 'left' | 'right' | 'center';
+export type ConstraintV = 'fixed' | 'top' | 'bottom' | 'center';
+export interface NodeConstraints {
+  h: ConstraintH;
+  v: ConstraintV;
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
 export interface SceneNode {
+  constraints?: NodeConstraints;
   id: string;
   name: string;
   type: NodeType;

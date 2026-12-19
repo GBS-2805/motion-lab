@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { reflowNodes } from './services/constraints';
+import { decodeBoard } from './services/boardLink';
 import { setTheme as applyTheme, storedTheme, subscribeTheme } from '../lib/theme';
 import { inApp } from '../lib/shell';
 import { saveBlob } from '../lib/saveBlob';
@@ -98,7 +100,10 @@ function sanitizeArtboards(raw: unknown, base: Artboard): Artboard[] {
 // Local-first paint: the last saved board renders on the very first frame,
 // so the demo scene never flashes while cloud sync resolves (bug fix, Dec 3, 2026).
 const INITIAL_BOARD_ID = boardCloud.lastOpenId() || 'default';
-const LOCAL_BOOT = boardCloud.localSnapshot(INITIAL_BOARD_ID);
+const LOCAL_BOOT = (() => {
+  const shared = typeof location !== 'undefined' ? decodeBoard(location.hash) : null;
+  return (shared ?? boardCloud.localSnapshot(INITIAL_BOARD_ID)) as ReturnType<typeof boardCloud.localSnapshot>;
+})();
 
 export const App: React.FC = () => {
   /*
@@ -1734,6 +1739,7 @@ export const App: React.FC = () => {
           onRenameBoard={handleRenameBoard}
           onShareBoard={handleShareBoard}
           onDeleteBoard={handleDeleteBoard}
+          onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         />
         {announcement && (
           <div role="status" aria-live="polite" className="pointer-events-none fixed bottom-8 left-1/2 -translate-x-1/2 z-50 px-3 w-full max-w-[380px]">
@@ -2272,10 +2278,17 @@ export const App: React.FC = () => {
           /* Keep the artboard's own id (same desync guard as the top bar):
              adopting the preset id strands activeArtboardId and later
              size updates stop matching anything. */
-          setArtboard((prev) => ({ ...prev, name: ab.name, width: ab.width, height: ab.height, device: ab.device }));
+          const prev = artboard;
+          const nw = ab.width, nh = ab.height;
+          /* Constraints reflow against the new board: a left pin keeps its
+             stride, a right pin keeps its right margin, and a center pin
+             stays centred. Layers without constraints do not move. */
+          const reflowed = reflowNodes(nodes, nw, nh);
+          setArtboard({ ...prev, name: ab.name, width: nw, height: nh, device: ab.device });
           // Refit around the new screen size and device frame.
           const fit = fitDeviceViewport(ab, window.innerWidth, window.innerHeight - 120);
           setViewport({ panX: fit.panX, panY: fit.panY, zoom: fit.zoom, rotation: 0 });
+          if (nw !== prev.width || nh !== prev.height) commitNodes(reflowed, 'Applied constraints');
           announce(`Artboard set to ${ab.name}`);
         }}
         onApplyTokens={handleApplyTokens}
@@ -2303,6 +2316,12 @@ export const App: React.FC = () => {
         onSwapBlockIcon={(nodeId, iconName) => setSwapTarget({ kind: 'block', nodeId, iconName })}
         onDropKit={handleDropKit}
         onMotionChange={(patch) => setMotion((prev) => ({ ...prev, ...patch }))}
+        onExportPoster={handleExportPoster}
+        onExportSvg={() => { void exportSvg(artboard); }}
+        onSaveFile={handleSaveBoardFile}
+        onSharePoster={handleSharePoster}
+                theme={theme}
+                onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         onDuplicate={handleDuplicate}
         onDelete={handleDelete}
         onAnnounce={announce}

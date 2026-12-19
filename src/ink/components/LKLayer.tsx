@@ -658,6 +658,16 @@ export const LKLayer: React.FC<LKLayerProps> = ({
           }px) scale(${viewport.zoom}) translate(${-(artboard.x + artboard.width / 2)}px, ${-(artboard.y + artboard.height / 2)}px)`,
         }}
       >
+        <div
+          style={{
+            position: 'absolute',
+            left: artboard.x,
+            top: artboard.y,
+            width: artboard.width,
+            height: artboard.height,
+            overflow: 'hidden',
+          }}
+        >
         {lkNodes.map((node) => {
           const selected = selectedIds.includes(node.id);
           const atomsOpen = atomModeId === node.id && selected;
@@ -669,8 +679,8 @@ export const LKLayer: React.FC<LKLayerProps> = ({
               key={node.id}
               style={{
                 position: 'absolute',
-                left: node.x,
-                top: node.y,
+                left: node.x - artboard.x,
+                top: node.y - artboard.y,
                 width: node.width,
                 height: node.height,
                 transform: `rotate(${node.rotation}deg) scale(${node.scaleX}, ${node.scaleY})`,
@@ -762,6 +772,7 @@ export const LKLayer: React.FC<LKLayerProps> = ({
             </div>
           );
         })}
+        </div>
       </div>
     </div>
   );

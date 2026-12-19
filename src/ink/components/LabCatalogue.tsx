@@ -35,6 +35,18 @@ export function LabCatalogue({
 }) {
   const [query, setQuery] = useState('')
   const [family, setFamily] = useState('all')
+  const searchRef = useRef<HTMLInputElement>(null)
+  /* The chip on the search field is a real shortcut, not decoration. */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        searchRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   /* A new brand is a new shelf, so its family filter starts over. */
   useEffect(() => {
@@ -69,30 +81,39 @@ export function LabCatalogue({
   return (
     <section className="space-y-2.5">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-semibold font-mono-tabular uppercase tracking-wider text-ink-2">
+        <h3 className="k-head text-xs font-semibold font-mono-tabular uppercase tracking-wider text-ink-2">
           Block Kit // motion lab
         </h3>
-        <span className="text-[10px] font-mono-tabular text-ink-muted">
+        <span className="k-count text-[10px] font-mono-tabular text-ink-muted">
           {items.length} / {ITEMS.length}
         </span>
       </div>
 
-      <input
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search blocks"
-        aria-label="Search Motion Lab blocks"
-        className="h-10 w-full rounded-xl border border-line bg-surface px-3 text-xs text-ink outline-none placeholder:text-ink-muted focus:border-[var(--wheel-accent)]"
-      />
+      <div className="k-searchwrap">
+        <svg className="k-searchicon" viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.2" />
+          <path d="M10.2 10.2 13.4 13.4" />
+        </svg>
+        <input
+          ref={searchRef}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search blocks"
+          aria-label="Search Motion Lab blocks"
+          className="k-search h-10 w-full rounded-xl border border-line bg-surface px-3 text-xs text-ink outline-none placeholder:text-ink-muted focus:border-[var(--wheel-accent)]"
+        />
+        <span className="k-kbd" aria-hidden="true">⌘K</span>
+      </div>
 
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 studio-scroll">
+      <div className="k-pills flex items-center gap-1.5 overflow-x-auto pb-1 studio-scroll">
         {([['all', 'All'], ...BRANDS.map((b) => [b.id, b.name] as [string, string])] as [string, string][]).map(
           ([bid, blabel]) => (
             <button
               key={bid}
               type="button"
               onClick={() => onBrand(bid)}
-              className={`min-h-[36px] px-3.5 rounded-full text-[12px] font-semibold whitespace-nowrap border transition-colors focus-ring ${
+              data-active={brand === bid}
+              className={`k-pill min-h-[36px] px-3.5 rounded-full text-[12px] font-semibold whitespace-nowrap border transition-colors focus-ring ${
                 brand === bid
                   ? 'bg-[var(--wheel-accent)] text-[#18181B] border-[var(--wheel-accent)]'
                   : 'border-line bg-surface text-ink-2 hover:border-line-strong'
@@ -105,7 +126,7 @@ export function LabCatalogue({
       </div>
 
       {families.length > 1 && (
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 studio-scroll">
+        <div className="k-pills flex items-center gap-1.5 overflow-x-auto pb-1 studio-scroll">
           {([['all', 'All'], ...families.map(([name, n]) => [name, `${name} ${n}`] as [string, string])] as [
             string,
             string,
@@ -114,7 +135,8 @@ export function LabCatalogue({
               key={fid}
               type="button"
               onClick={() => setFamily(fid)}
-              className={`min-h-[28px] px-2.5 rounded-full text-[10px] font-mono-tabular font-semibold whitespace-nowrap border transition-colors focus-ring ${
+              data-active={family === fid}
+              className={`k-pill k-pill-sm min-h-[28px] px-2.5 rounded-full text-[10px] font-mono-tabular font-semibold whitespace-nowrap border transition-colors focus-ring ${
                 family === fid
                   ? 'bg-ink text-canvas border-ink'
                   : 'border-line bg-surface text-ink-2 hover:border-line-strong'
@@ -126,8 +148,8 @@ export function LabCatalogue({
         </div>
       )}
 
-      <p className="text-[11px] font-mono-tabular text-ink-muted">
-        {ITEMS.length} blocks · four ecosystems · click a card to drop it on the board
+      <p className="k-countline text-[11px] font-mono-tabular text-ink-muted">
+        <b>{ITEMS.length} blocks</b> · four ecosystems · tap a card to drop it
       </p>
 
       {items.length === 0 ? (
@@ -135,14 +157,14 @@ export function LabCatalogue({
           No block matches that.
         </p>
       ) : (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="k-grid grid grid-cols-2 gap-2">
           {items.map((item, index) => (
             <button
               key={item.id}
               type="button"
               onClick={() => onDrop(item.id)}
               aria-label={`Drop ${item.name} on the board`}
-              className="rounded-xl border border-line bg-surface overflow-hidden text-left transition-colors hover:border-[var(--wheel-accent)] focus-ring"
+              className="k-card rounded-xl border border-line bg-surface overflow-hidden text-left transition-colors hover:border-[var(--wheel-accent)] focus-ring"
             >
               {index < PREVIEW_LIMIT ? (
                 <Bench item={item} />
@@ -153,16 +175,16 @@ export function LabCatalogue({
                   </span>
                 </div>
               )}
-              <div className="px-2 pt-1.5 pb-2">
+              <div className="k-meta px-2 pt-1.5 pb-2">
                 <div className="flex items-baseline justify-between gap-1">
-                  <span className="truncate text-xs font-bold text-ink">{item.name}</span>
-                  <span className="shrink-0 text-[9px] font-mono-tabular uppercase text-ink-muted">
+                  <span className="k-name truncate text-xs font-bold text-ink">{item.name}</span>
+                  <span className="k-kind shrink-0 text-[9px] font-mono-tabular uppercase text-ink-muted">
                     {item.kind}
                   </span>
                 </div>
                 <div className="flex items-baseline justify-between gap-1">
-                  <span className="truncate text-[10px] text-ink-muted">{item.category}</span>
-                  <span className="shrink-0 text-[9px] font-mono-tabular uppercase text-ink-muted">
+                  <span className="k-cat truncate text-[10px] text-ink-muted">{item.category}</span>
+                  <span className="k-brandname shrink-0 text-[9px] font-mono-tabular uppercase text-ink-muted">
                     {brandName(item.brand)}
                   </span>
                 </div>
@@ -272,7 +294,7 @@ function Bench({ item }: { item: StudioItem }) {
   return (
     <div
       ref={box}
-      className="relative m-1.5 mb-0 h-[92px] overflow-hidden rounded-lg border border-line bg-white"
+      className="k-bench relative m-1.5 mb-0 h-[92px] overflow-hidden rounded-lg border border-line bg-white"
     >
       <div
         ref={inner}

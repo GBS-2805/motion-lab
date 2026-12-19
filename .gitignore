@@ -10,3 +10,19 @@ android/.gradle
 android/local.properties
 android/build
 android/app/build
+
+# Local proof, scratch output and design mockups
+/artifacts/
+/proof/
+/mockups/
+/screenshots/
+/tmp/
+/ink-native/
+/motion-lab-android/
+.agent/
+*.apk
+*.zip
+cmd.ok
+/public/assets/blocks/
+/public/kits_preview_*.json
+/public/mockups/

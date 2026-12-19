@@ -6,7 +6,7 @@
   does not get one entry per keystroke.
 */
 import { styleFor, type BlockStyle } from '../../lib/studio'
-import { itemOf } from '../../studio'
+import { itemOf, usesBodyCopy } from '../../studio'
 import type { SceneNode } from '../types'
 
 type ColourKey = 'bg' | 'surface' | 'ink' | 'accent'
@@ -89,20 +89,22 @@ export function LabInspector({
         />
       </div>
 
-      <div className="flex items-start gap-2">
-        <span className="w-16 pt-1 text-[10px] font-mono-tabular uppercase tracking-wider text-ink-muted ">
-          body
-        </span>
-        <textarea
-          defaultValue={value('body')}
-          key={`${node.id}-body`}
-          onChange={(e) => onLive({ body: e.target.value })}
-          onBlur={(e) => onCommit({ body: e.target.value })}
-          placeholder="Body"
-          rows={3}
-          className="min-w-0 flex-1 resize-y rounded-md border border-line bg-surface/70 px-2 py-1 text-xs text-ink "
-        />
-      </div>
+      {usesBodyCopy(item?.id) && (
+        <div className="flex items-start gap-2">
+          <span className="w-16 pt-1 text-[10px] font-mono-tabular uppercase tracking-wider text-ink-muted ">
+            body
+          </span>
+          <textarea
+            defaultValue={value('body')}
+            key={`${node.id}-body`}
+            onChange={(e) => onLive({ body: e.target.value })}
+            onBlur={(e) => onCommit({ body: e.target.value })}
+            placeholder="Body"
+            rows={3}
+            className="min-w-0 flex-1 resize-y rounded-md border border-line bg-surface/70 px-2 py-1 text-xs text-ink "
+          />
+        </div>
+      )}
 
       {COLOURS.map((c) => hexInput(c.key, c.label))}
     </section>
