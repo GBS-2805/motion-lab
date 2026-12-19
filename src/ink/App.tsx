@@ -1372,6 +1372,8 @@ export const App: React.FC = () => {
     if (frame) {
       nextBoard.width = frame.screenWidth;
       nextBoard.height = frame.screenHeight;
+      // Picking a different model renames the board; its tag chip follows the name.
+      if ((prevBoard.device ?? '') !== frame.id) nextBoard.name = frame.name;
     }
     setArtboards((prev) => prev.map((a) => (a.id === id ? nextBoard : a)));
     // Picking or clearing a device frame changes the screen size; refit the board.
