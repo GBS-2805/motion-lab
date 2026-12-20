@@ -801,7 +801,9 @@ const checkSlice = async (theme, slice) => {
   /* A page with many shader blocks mounted is slow under software WebGL; a
      sweep can raise this when the default 30s is not enough to reach a card. */
   const actionTimeout = Number(process.env.GATE_TIMEOUT ?? 0)
-  page.setDefaultTimeout(actionTimeout > 0 ? actionTimeout : 60000)
+  /* Heavy WebGL previews block their page for tens of seconds while shaders
+     compile on a software renderer, so an action can wait longer than a minute. */
+  page.setDefaultTimeout(actionTimeout > 0 ? actionTimeout : 180000)
   const errors = []
   let lastMeasured = 'startup'
   page.on('pageerror', (error) => {
@@ -1369,10 +1371,13 @@ async function verifyCoverage(dir) {
       for (const id of entry.items ?? []) union.get(key).add(id)
     }
   }
+  /* CI checks one theme per job, so each manifest covers part of the matrix.
+     Every requested surface, theme and width must still be covered, even when
+     a whole theme or shard failed to write a manifest. */
   const combinations = []
-  for (const surface of base.surfaces ?? []) {
-    for (const theme of base.themes ?? []) {
-      for (const viewport of base.widths ?? []) combinations.push({ surface, theme, viewport })
+  for (const surface of SURFACES) {
+    for (const theme of THEMES) {
+      for (const viewport of WIDTHS) combinations.push({ surface, theme, viewport })
     }
   }
   console.log(

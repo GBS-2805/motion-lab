@@ -13,13 +13,15 @@ concurrency:
 
 jobs:
   visual:
-    name: Visual shard ${{ matrix.shard }}/20
+    name: Visual ${{ matrix.theme }} shard ${{ matrix.shard }}/20
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        # One theme per job lets one browser use all runner cores.
+        theme: [light, dark]
     steps:
       - name: Check out the code
         uses: actions/checkout@v5
@@ -61,13 +63,14 @@ jobs:
             sleep 1
           done
 
-          echo "Running shard ${{ matrix.shard }}/20 (index ${shard_index}) with 2 workers"
+          echo "Running ${{ matrix.theme }} shard ${{ matrix.shard }}/20 (index ${shard_index}) with 1 worker"
           start=$(date +%s)
           set +e
           node scripts/visual-check.mjs \
             --shard "${shard_index}/20" \
-            --workers 2 \
-            --coverage-file "artifacts/visual-coverage/coverage-${shard_index}-of-20.json"
+            --theme "${{ matrix.theme }}" \
+            --workers 1 \
+            --coverage-file "artifacts/visual-coverage/coverage-${{ matrix.theme }}-${shard_index}-of-20.json"
           status=$?
           set -e
           end=$(date +%s)
@@ -78,7 +81,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: visual-screenshots-${{ matrix.shard }}-of-20
+          name: visual-screenshots-${{ matrix.theme }}-${{ matrix.shard }}-of-20
           path: artifacts/visual/
           if-no-files-found: error
           retention-days: 14
@@ -87,7 +90,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: visual-coverage-${{ matrix.shard }}-of-20
+          name: visual-coverage-${{ matrix.theme }}-${{ matrix.shard }}-of-20
           path: artifacts/visual-coverage/
           if-no-files-found: warn
           retention-days: 14
