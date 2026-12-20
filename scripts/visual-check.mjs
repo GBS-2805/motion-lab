@@ -783,7 +783,7 @@ const checkSlice = async (theme, slice) => {
   const browser = await chromium.launch({
     executablePath: chromiumPath,
     headless: true,
-    args: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'],
+    args: ['--no-sandbox', '--disable-dev-shm-usage'],
   })
   try {
   const context = await browser.newContext({
@@ -799,7 +799,7 @@ const checkSlice = async (theme, slice) => {
   /* A page with many shader blocks mounted is slow under software WebGL; a
      sweep can raise this when the default 30s is not enough to reach a card. */
   const actionTimeout = Number(process.env.GATE_TIMEOUT ?? 0)
-  if (actionTimeout > 0) page.setDefaultTimeout(actionTimeout)
+  page.setDefaultTimeout(actionTimeout > 0 ? actionTimeout : 60000)
   const errors = []
   let lastMeasured = 'startup'
   page.on('pageerror', (error) => {
@@ -1052,10 +1052,9 @@ const checkSlice = async (theme, slice) => {
       await page.screenshot({ path: file, animations: 'disabled' })
     }
   }
-  const report = async (surface, list, viewport, explicitIndices) => {
-    const shots = viewport === 343 && !noShots
+  const report = async (surface, list, explicitIndices) => {
     const dir = theme === 'light' ? path.join(outDir, surface) : path.join(outDir, theme, surface)
-    if (shots) await mkdir(dir, { recursive: true })
+    if (!noShots) await mkdir(dir, { recursive: true })
     const found = []
     const total = await list.count()
     const indices = explicitIndices ?? indicesOf(total, slice)
@@ -1069,115 +1068,124 @@ const checkSlice = async (theme, slice) => {
       }))
       if (meta.skip) continue
       if (only && !slug(meta.title).includes(only)) continue
-      /* GATE_TRACE names the card a stall is sitting on, and page errors
-         carry the card that was on screen when they happened. */
-      lastMeasured = `${surface} ${viewport} ${i} ${meta.title}`
-      if (process.env.GATE_TRACE) {
-        console.log(`trace ${surface} ${theme} ${viewport} ${i} ${meta.title}`)
-      }
-      await card.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }))
-      /* The app header is sticky; leave room for it so the card's own top is
-         not hidden under it in the screenshot. */
-      await card.evaluate((el) => {
-        const rect = el.getBoundingClientRect()
-        window.scrollBy(0, rect.top - 132)
-      })
-      await page.waitForTimeout(200)
-      /* A generated block mounts lazily when it comes near the viewport; wait
-         for the component to replace its loading state before measuring. */
-      const previewTimeout = actionTimeout > 0 ? Math.min(actionTimeout, 30000) : 6000
-      const previewDeadline = Date.now() + previewTimeout
-      while (await card.locator('[data-preview-pending]').count()) {
-        if (Date.now() >= previewDeadline) break
-        await page.waitForTimeout(100)
-      }
-      const pendingLeft = Boolean(await card.locator('[data-preview-pending]').count())
-      const failedToMount = Boolean(await card.locator('[data-preview-failed]').count())
-      /* The frame width is set from a ResizeObserver, so give it two frames to
-         settle inside the stage before measuring; otherwise a block can be
-         measured while its frame is still the design width. */
-      await card.evaluate(async (el) => {
-        const stage = el.querySelector('[data-preview-stage]')
-        const frame = el.querySelector('[data-preview-frame]')
-        if (!stage || !frame) return
-        let last = -1
-        for (let i = 0; i < 60; i += 1) {
-          const width = frame.getBoundingClientRect().width
-          if (width <= stage.clientWidth + 1 && width === last) return
-          last = width
-          await new Promise((resolve) => requestAnimationFrame(() => resolve()))
+      /* Measure each width while the card stays near the viewport. A lazy
+         shader-heavy preview mounts once per surface instead of once per
+         width pass. */
+      for (const viewport of WIDTHS) {
+        /* GATE_TRACE names the card a stall is sitting on, and page errors
+           carry the card that was on screen when they happened. */
+        lastMeasured = `${surface} ${viewport} ${i} ${meta.title}`
+        if (process.env.GATE_TRACE) {
+          console.log(`trace ${surface} ${theme} ${viewport} ${i} ${meta.title}`)
         }
-      })
-      /* Let the block's entry animation finish; a label that is still
-         expanding is not a clipped label. */
-      await page.waitForTimeout(250)
-      const row = await card.evaluate(measureCard)
-      if (row.skip) continue
-      if (pendingLeft) row.fidelity.push('preview did not finish mounting')
-      if (failedToMount) row.fidelity.push('preview threw while mounting')
-      const itemIndex = itemPosition.get(row.item)
-      const prefix = `${String((itemIndex ?? i) + 1).padStart(2, '0')}-${slug(row.title)}`
-      let shot = null
-      let rightShot = null
-      let overlays = []
-      if (shots) {
-        const file = path.join(dir, `${prefix}.png`)
-        await hideChrome(true)
-        await shoot(card, file)
-        shot = path.relative(root, file)
-        /* A block wider than the card must be reachable: capture the far end
-           as well, so the shot proves nothing is hidden behind the card. */
-        const scrollable = await card.evaluate((el) =>
-          [...el.querySelectorAll('[data-preview-stage]')].some(
-            (stage) => stage.scrollWidth - stage.clientWidth > 1,
-          ),
-        )
-        if (scrollable) {
-          await card.evaluate((el) => {
-            for (const stage of el.querySelectorAll('[data-preview-stage]')) {
-              stage.scrollLeft = stage.scrollWidth
-            }
-          })
-          await page.waitForTimeout(200)
-          const rightFile = path.join(dir, `${prefix}-right.png`)
-          await shoot(card, rightFile)
-          rightShot = path.relative(root, rightFile)
+        await page.setViewportSize({ width: viewport, height: 844 })
+        await card.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }))
+        /* The app header is sticky; leave room for it so the card's own top is
+           not hidden under it in the screenshot. */
+        await card.evaluate((el) => {
+          const rect = el.getBoundingClientRect()
+          window.scrollBy(0, rect.top - 132)
+        })
+        await page.waitForTimeout(200)
+        /* A generated block mounts lazily when it comes near the viewport; wait
+           for the component to replace its loading state before measuring. */
+        const previewTimeout = actionTimeout > 0 ? Math.min(actionTimeout, 30000) : 20000
+        const previewDeadline = Date.now() + previewTimeout
+        while (await card.locator('[data-preview-pending]').count()) {
+          if (Date.now() >= previewDeadline) break
+          await page.waitForTimeout(100)
+        }
+        const pendingLeft = Boolean(await card.locator('[data-preview-pending]').count())
+        const failedToMount = Boolean(await card.locator('[data-preview-failed]').count())
+        /* The frame width is set from a ResizeObserver, so give it two frames to
+           settle inside the stage before measuring; otherwise a block can be
+           measured while its frame is still the design width. */
+        await card.evaluate(async (el) => {
+          const stage = el.querySelector('[data-preview-stage]')
+          const frame = el.querySelector('[data-preview-frame]')
+          if (!stage || !frame) return
+          let last = -1
+          for (let i = 0; i < 60; i += 1) {
+            const width = frame.getBoundingClientRect().width
+            if (width <= stage.clientWidth + 1 && width === last) return
+            last = width
+            await new Promise((resolve) => requestAnimationFrame(() => resolve()))
+          }
+        })
+        /* Let the block's entry animation finish; a label that is still
+           expanding is not a clipped label. */
+        await page.waitForTimeout(250)
+        const row = await card.evaluate(measureCard)
+        if (row.skip) continue
+        if (pendingLeft) row.fidelity.push('preview did not finish mounting')
+        if (failedToMount) row.fidelity.push('preview threw while mounting')
+        const itemIndex = itemPosition.get(row.item)
+        const prefix = `${String((itemIndex ?? i) + 1).padStart(2, '0')}-${slug(row.title)}`
+        let shot = null
+        let rightShot = null
+        let overlays = []
+        if (viewport === 343 && !noShots) {
+          const file = path.join(dir, `${prefix}.png`)
+          await hideChrome(true)
+          await shoot(card, file)
+          shot = path.relative(root, file)
+          /* A block wider than the card must be reachable: capture the far end
+             as well, so the shot proves nothing is hidden behind the card. */
+          const scrollable = await card.evaluate((el) =>
+            [...el.querySelectorAll('[data-preview-stage]')].some(
+              (stage) => stage.scrollWidth - stage.clientWidth > 1,
+            ),
+          )
+          if (scrollable) {
+            await card.evaluate((el) => {
+              for (const stage of el.querySelectorAll('[data-preview-stage]')) {
+                stage.scrollLeft = stage.scrollWidth
+              }
+            })
+            await page.waitForTimeout(200)
+            const rightFile = path.join(dir, `${prefix}-right.png`)
+            await shoot(card, rightFile)
+            rightShot = path.relative(root, rightFile)
+            await hideChrome(false)
+            await card.evaluate((el) => {
+              for (const stage of el.querySelectorAll('[data-preview-stage]')) stage.scrollLeft = 0
+            })
+          }
           await hideChrome(false)
-          await card.evaluate((el) => {
-            for (const stage of el.querySelectorAll('[data-preview-stage]')) stage.scrollLeft = 0
-          })
         }
-        await hideChrome(false)
+        if (viewport === 343) overlays = await openOverlays(card, dir, prefix)
+        found.push({ ...row, viewport, overlays, shot, rightShot })
       }
-      if (viewport === 343) overlays = await openOverlays(card, dir, prefix)
-      found.push({ ...row, viewport, overlays, shot, rightShot })
     }
-    if (shots) {
-      console.log(`\n${surface.toUpperCase()} · ${theme.toUpperCase()} · ${viewport}px`)
-      console.table(
-        found.map(({ cuts, fidelity, overlays, shot, rightShot, ...rest }) => ({
-          ...rest,
-          cuts: cuts.length,
-          '1:1': fidelity.length ? 'no' : 'ok',
-          overlays: overlays.length,
-          shot,
-        })),
-      )
-    } else {
-      const bad = found.filter(
-        (row) => row.cuts.length || row.fidelity.length || row['empty below'] > 16,
-      ).length
-      console.log(
-        `${surface.toUpperCase()} · ${theme.toUpperCase()} · ${viewport}px · ${found.length} checked, ${bad} broken`,
-      )
-    }
-    for (const row of found) {
-      for (const cut of row.cuts) console.log(`  ${row.title}: ${cut}`)
-      for (const finding of row.fidelity) console.log(`  ${row.title}: ${finding}`)
-      if (row['empty below'] > 16) console.log(`  ${row.title}: ${row['empty below']}px empty below the block`)
-      for (const overlay of row.overlays) {
-        for (const finding of overlay.findings) {
-          console.log(`  ${row.title} · ${overlay.label}: ${finding}`)
+    for (const viewport of WIDTHS) {
+      const rows = found.filter((row) => row.viewport === viewport)
+      if (viewport === 343 && !noShots) {
+        console.log(`\n${surface.toUpperCase()} · ${theme.toUpperCase()} · ${viewport}px`)
+        console.table(
+          rows.map(({ cuts, fidelity, overlays, shot, rightShot, ...rest }) => ({
+            ...rest,
+            cuts: cuts.length,
+            '1:1': fidelity.length ? 'no' : 'ok',
+            overlays: overlays.length,
+            shot,
+          })),
+        )
+      } else {
+        const bad = rows.filter(
+          (row) => row.cuts.length || row.fidelity.length || row['empty below'] > 16,
+        ).length
+        console.log(
+          `${surface.toUpperCase()} · ${theme.toUpperCase()} · ${viewport}px · ${rows.length} checked, ${bad} broken`,
+        )
+      }
+      for (const row of rows) {
+        for (const cut of row.cuts) console.log(`  ${row.title}: ${cut}`)
+        for (const finding of row.fidelity) console.log(`  ${row.title}: ${finding}`)
+        if (row['empty below'] > 16) console.log(`  ${row.title}: ${row['empty below']}px empty below the block`)
+        for (const overlay of row.overlays) {
+          for (const finding of overlay.findings) {
+            console.log(`  ${row.title} · ${overlay.label}: ${finding}`)
+          }
         }
       }
     }
@@ -1271,12 +1279,8 @@ const checkSlice = async (theme, slice) => {
   if (!surfaceArg || surfaceArg === 'catalogue') {
     await tap(tab('Catalogue'))
     await page.waitForTimeout(500)
-    for (const viewport of WIDTHS) {
-      await page.setViewportSize({ width: viewport, height: 844 })
-      await page.waitForTimeout(350)
-      const found = await report('catalogue', cards(), viewport, indices)
-      results.push(...found.map((row) => ({ ...row, surface: 'catalogue', theme })))
-    }
+    const found = await report('catalogue', cards(), indices)
+    results.push(...found.map((row) => ({ ...row, surface: 'catalogue', theme })))
   }
   if (!surfaceArg || surfaceArg === 'editor') {
     await page.setViewportSize({ width: 343, height: 844 })
@@ -1289,12 +1293,8 @@ const checkSlice = async (theme, slice) => {
     if (!deckIndices.length) {
       errors.push(`${theme}: the editor did not seed (${seeded} rows after drop)`)
     }
-    for (const viewport of WIDTHS) {
-      await page.setViewportSize({ width: viewport, height: 844 })
-      await page.waitForTimeout(350)
-      const found = await report('editor', rows(), viewport, deckIndices)
-      results.push(...found.map((row) => ({ ...row, surface: 'editor', theme })))
-    }
+    const found = await report('editor', rows(), deckIndices)
+    results.push(...found.map((row) => ({ ...row, surface: 'editor', theme })))
   }
 
   /* Each worker must measure every previewable card in its own slice on each
