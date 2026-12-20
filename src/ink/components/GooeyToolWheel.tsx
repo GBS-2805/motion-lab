@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { LucideIcon } from 'lucide-react';
+import { LucideIcon, MousePointer2, Plus } from 'lucide-react';
 import { loadWheelSettings, subscribeWheelSettings, WheelSettings } from '../services/wheelSettings';
+import { ToolWordCanvas } from './ToolWordCanvas';
 
 export interface WheelItem {
   id: string;
@@ -26,6 +27,11 @@ interface GooeyToolWheelProps {
   onSelect: (id: string) => void;
   onDoubleSelect?: (id: string) => void;
   onSnapSelect?: (id: string) => void;
+  collapsed?: boolean;
+  paused?: boolean;
+  onExpand?: () => void;
+  onCollapse?: () => void;
+  theme?: 'dark' | 'light';
 }
 
 const MAX_BLOBS = 34;
@@ -296,6 +302,11 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
   onSelect,
   onDoubleSelect,
   onSnapSelect,
+  collapsed = false,
+  paused = false,
+  onExpand,
+  onCollapse,
+  theme = 'dark',
 }) => {
   const [ws, setWs] = useState<WheelSettings>(() => loadWheelSettings());
   useEffect(() => subscribeWheelSettings(() => setWs({ ...loadWheelSettings() })), []);
@@ -364,6 +375,7 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
   const angleOffsetRef = useRef<number>(computeInitialOffset());
   const slotsRef = useRef(slots);
   const onSnapSelectRef = useRef(onSnapSelect);
+  const onCollapseRef = useRef(onCollapse);
   const velocityRef = useRef(0);
   const draggingRef = useRef(false);
   const movedRef = useRef(false);
@@ -383,10 +395,10 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
   const downSlotRef = useRef<{ idx: number; id: string } | null>(null);
   const handledByPointerRef = useRef<number>(0);
   /* One tap must fire once. pointerup already runs the tap, and the browser
-     follows it with a click. A busy render (the Kits catalogue) can delay that
-     click past any time window, so remember the handled gesture and swallow
-     the next pointer-made click outright. */
-  const suppressClickRef = useRef(false);
+     follows it with a click. Swallow that ghost click only during a short
+     window, so a stale guard cannot eat a later compact-button click. */
+  const GHOST_CLICK_WINDOW_MS = 350;
+  const suppressClickUntilRef = useRef(0);
   const heatLevelRef = useRef<number>(slots.some((s) => s.active) ? 1 : 0);
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -412,7 +424,8 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
 
   useEffect(() => {
     onSnapSelectRef.current = onSnapSelect;
-  }, [onSnapSelect]);
+    onCollapseRef.current = onCollapse;
+  }, [onSnapSelect, onCollapse]);
 
   const computeBlobState = (nowMs: number, curAngleDeg: number, vel: number) => {
     const t = reducedMotion ? 0 : nowMs * 0.001;
@@ -639,6 +652,7 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
   };
 
   useEffect(() => {
+    if (collapsed || paused) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -796,6 +810,7 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
                 if (onSnapSelectRef.current) {
                   onSnapSelectRef.current(lockedItem.id);
                 }
+                onCollapseRef.current?.();
               }
             }
           }
@@ -946,7 +961,39 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
     rafId = requestAnimationFrame(renderFrame);
     return () => cancelAnimationFrame(rafId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reducedMotion, slots.length, ws.wheelSize, ws.cornerDistance, ws.palette, ws.fadeUnused, ws.flingInertia, ws.magneticDock]);
+  }, [reducedMotion, slots.length, ws.wheelSize, ws.cornerDistance, ws.palette, ws.fadeUnused, ws.flingInertia, ws.magneticDock, collapsed, paused]);
+
+  /* Outside tap collapses the expanded wheel; a drag that starts on the canvas
+     restores it (the drag itself pauses the wheel separately). */
+  useEffect(() => {
+    if (collapsed) return;
+    let downX = 0;
+    let downY = 0;
+    let outside = false;
+    const onDown = (e: PointerEvent) => {
+      outside = !containerRef.current?.contains(e.target as Node);
+      downX = e.clientX;
+      downY = e.clientY;
+    };
+    const onUp = (e: PointerEvent) => {
+      if (!outside) return;
+      outside = false;
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) <= 8) {
+        onCollapseRef.current?.();
+      }
+    };
+    const onCancel = () => {
+      outside = false;
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('pointerup', onUp, true);
+    document.addEventListener('pointercancel', onCancel, true);
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('pointerup', onUp, true);
+      document.removeEventListener('pointercancel', onCancel, true);
+    };
+  }, [collapsed]);
 
   const computePointerAngle = (clientX: number, clientY: number) => {
     const rect = containerRef.current?.getBoundingClientRect();
@@ -1005,6 +1052,7 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
       lastClickRef.current = { id: itemId, time: now, x: clientX, y: clientY };
       onSelect(itemId);
     }
+    onCollapseRef.current?.();
   };
 
   const handlePointerDown = (e: React.PointerEvent) => {
@@ -1012,7 +1060,7 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
     movedRef.current = false;
     wasDraggedRef.current = false;
     pointerCapturedRef.current = false;
-    suppressClickRef.current = false;
+    suppressClickUntilRef.current = 0;
     pointerDownXYRef.current = { x: e.clientX, y: e.clientY };
     downSlotRef.current = findTappedSlot(e.clientX, e.clientY);
     snapTargetOffsetRef.current = null;
@@ -1074,18 +1122,68 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
       const hit = findTappedSlot(e.clientX, e.clientY) || downSlotRef.current;
       if (hit) {
         handledByPointerRef.current = performance.now();
-        suppressClickRef.current = true;
+        suppressClickUntilRef.current = performance.now() + GHOST_CLICK_WINDOW_MS;
         triggerSlotTap(hit.idx, hit.id, e.clientX, e.clientY);
       }
     }
     downSlotRef.current = null;
   };
 
+  if (paused) return null;
+
+  if (collapsed) {
+    const isLeft = side === 'left';
+    const label = isLeft ? 'Add' : 'Tools';
+    const Icon = isLeft ? Plus : MousePointer2;
+    return (
+      <div
+        className={`fixed z-30 select-none ${isLeft ? 'left-3' : 'right-3'}`}
+        style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}
+      >
+        <button
+          type="button"
+          data-testid={isLeft ? 'corner-add-button' : 'corner-tools-button'}
+          aria-label={label}
+          aria-expanded={false}
+          onPointerDown={() => {
+            /* A fresh press is a new gesture, never the old ghost click. */
+            suppressClickUntilRef.current = 0;
+          }}
+          onClick={() => {
+            /* A wheel item tapped on touch can collapse the wheel under the
+               finger before the browser sends its click; do not reopen it. */
+            if (performance.now() < suppressClickUntilRef.current) {
+              suppressClickUntilRef.current = 0;
+              return;
+            }
+            onExpand?.();
+          }}
+          className={`corner-wheel-pop ${
+            isLeft ? 'corner-wheel-pop-left' : 'corner-wheel-pop-right'
+          } pointer-events-auto min-w-[44px] min-h-[44px] pl-2.5 pr-2 py-1 rounded-full flex items-center justify-center gap-1.5 border border-line bg-surface/90 backdrop-blur-md shadow-lg focus-ring`}
+        >
+          <Icon size={15} strokeWidth={2.1} className="text-ink shrink-0" aria-hidden="true" />
+          <ToolWordCanvas
+            word={label}
+            theme={theme}
+            width={isLeft ? 30 : 44}
+            height={22}
+            fontSize={13}
+            radius={22}
+            data-testid={isLeft ? 'corner-add-word' : 'corner-tools-word'}
+          />
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div
       ref={containerRef}
       style={{ width, height, pointerEvents: 'none', bottom: 'calc(env(safe-area-inset-bottom, 0px) * -1)' }}
-      className={`fixed z-30 select-none overflow-hidden ${
+      className={`corner-wheel-pop ${
+        side === 'left' ? 'corner-wheel-pop-left' : 'corner-wheel-pop-right'
+      } fixed z-30 select-none overflow-hidden ${
         side === 'left' ? 'left-0' : 'right-0'
       }`}
       onPointerDown={handlePointerDown}
@@ -1093,6 +1191,8 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       aria-label={`${title} magnetic thermal wheel`}
+      aria-expanded={true}
+      data-testid={side === 'left' ? 'corner-assets-wheel' : 'corner-tools-wheel'}
     >
       {/* Radial hit layer: only the corner goo region captures gestures; taps
           elsewhere in the box fall through to the canvas (approved fix). */}
@@ -1152,8 +1252,8 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
               // keyboard activation, which has no pointerup, so only guard the
               // pointer-made clicks here.
               if (e.detail > 0) {
-                if (suppressClickRef.current) {
-                  suppressClickRef.current = false;
+                if (performance.now() < suppressClickUntilRef.current) {
+                  suppressClickUntilRef.current = 0;
                   return;
                 }
                 if (performance.now() - handledByPointerRef.current < 500) return;

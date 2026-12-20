@@ -8,6 +8,8 @@ import {
   CreditCard,
   FileCode,
   Download,
+  Eye,
+  EyeOff,
   Flame,
   Grid3X3,
   Layers,
@@ -54,6 +56,8 @@ interface TopBarProps {
   onShare?: () => void;
   onImportImage?: () => void;
   onSave?: () => void;
+  focusMode?: boolean;
+  onToggleFocusMode?: () => void;
   onSaveAs?: (name: string) => void;
   /* Board file: the whole board as one JSON on disk; the backup path while
      cloud sync is off. */
@@ -91,6 +95,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   onSaveAs,
   onSaveFile,
   onOpenFile,
+  focusMode = false,
+  onToggleFocusMode,
 }) => {
   const [boardMenuOpen, setBoardMenuOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
@@ -220,6 +226,9 @@ export const TopBar: React.FC<TopBarProps> = ({
                 <button type="button" onClick={() => { onCycleGrid(); setMoreMenuOpen(false); }} className="w-full min-h-[42px] px-3 rounded-xl text-left text-xs font-semibold flex items-center justify-between hover:bg-surface-2 focus-ring">
                   <span className="flex items-center gap-2.5"><Grid3X3 size={15} /> Grid Mode</span>
                   <span className="font-mono-tabular opacity-70 capitalize">{gridMode}</span>
+                </button>
+                <button type="button" onClick={() => { onToggleFocusMode?.(); setMoreMenuOpen(false); }} className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring">
+                  {focusMode ? <Eye size={15} /> : <EyeOff size={15} />} {focusMode ? 'Show UI' : 'Focus mode'}
                 </button>
                 <div className="my-1 border-t border-line " />
                 <button type="button" onClick={() => { onOpenSheet('layers'); setMoreMenuOpen(false); }} className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring">
@@ -433,6 +442,16 @@ export const TopBar: React.FC<TopBarProps> = ({
                   <Grid3X3 size={15} /> Grid Mode
                 </span>
                 <span className="font-mono-tabular opacity-70 capitalize">{gridMode}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onToggleFocusMode?.();
+                  setMoreMenuOpen(false);
+                }}
+                className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring"
+              >
+                {focusMode ? <Eye size={15} /> : <EyeOff size={15} />} {focusMode ? 'Show UI' : 'Focus mode'}
               </button>
               <div className="my-1 border-t border-line " />
               <button

@@ -143,6 +143,10 @@ interface VectorCanvasProps {
   onSelectionScreenBox?: (box: { x: number; y: number; w: number; h: number } | null) => void;
   onSwapIcon?: (nodeId: string) => void;
   onSwapBlockIcon?: (nodeId: string, iconName: string) => void;
+  /** True while a canvas pointer gesture is active (wheel pause). */
+  onInteractionChange?: (active: boolean) => void;
+  /** True while the inline text editor is open. */
+  onTextEditChange?: (active: boolean) => void;
 }
 
 interface DraftShape {
@@ -204,6 +208,8 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
   onSelectionScreenBox,
   onSwapIcon,
   onSwapBlockIcon,
+  onInteractionChange,
+  onTextEditChange,
 }) => {
   useEffect(() => {
     nodes.forEach((n) => {
@@ -232,6 +238,10 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
     window.addEventListener('resize', updateSize);
     return () => window.removeEventListener('resize', updateSize);
   }, []);
+  const onInteractionChangeRef = useRef(onInteractionChange);
+  onInteractionChangeRef.current = onInteractionChange;
+  const onTextEditChangeRef = useRef(onTextEditChange);
+  onTextEditChangeRef.current = onTextEditChange;
   const pointersRef = useRef<Map<number, ActivePointer>>(new Map());
   const multiTouchStartRef = useRef<{
     dist: number;
@@ -256,6 +266,12 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
 
   // Inline text editor state (protected against mobile virtual keyboard resize)
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
+  useEffect(() => {
+    onTextEditChangeRef.current?.(editingTextId !== null);
+  }, [editingTextId]);
+  useEffect(() => () => {
+    onInteractionChangeRef.current?.(false);
+  }, []);
   const [editingTextVal, setEditingTextVal] = useState('');
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
   const lastTapRef = useRef<{ time: number; x: number; y: number; nodeId: string | null }>({
@@ -507,6 +523,7 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
       if ((e.target as HTMLElement)?.closest?.('[data-canvas-hud="true"]')) return;
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       pointersRef.current.set(e.pointerId, { id: e.pointerId, x: e.clientX, y: e.clientY });
+      onInteractionChangeRef.current?.(true);
 
       // Two-finger pan + focal pinch zoom (rotation locked to 0)
       if (pointersRef.current.size === 2) {
@@ -1064,6 +1081,9 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
       if (pointersRef.current.size < 2) {
         multiTouchStartRef.current = null;
       }
+      if (pointersRef.current.size === 0) {
+        onInteractionChangeRef.current?.(false);
+      }
 
       const st = interactionRef.current;
       const mode = st.mode;
@@ -1224,6 +1244,14 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
       onZoomToSelection,
     ]
   );
+
+  const handleLostPointerCapture = useCallback((e: React.PointerEvent) => {
+    pointersRef.current.delete(e.pointerId);
+    if (pointersRef.current.size === 0) {
+      interactionRef.current.mode = 'none';
+      onInteractionChangeRef.current?.(false);
+    }
+  }, []);
 
   // Selected bounding box & direct-select anchors
   const selectedNodes = useMemo(
@@ -1647,6 +1675,7 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
+      onLostPointerCapture={handleLostPointerCapture}
       onWheel={handleWheel}
       role="application"
       aria-label="Vector and motion design canvas"

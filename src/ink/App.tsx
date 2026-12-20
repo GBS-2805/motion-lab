@@ -12,6 +12,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
+  Eye,
   FileCode,
   Image as ImageIcon,
   LayoutGrid,
@@ -169,6 +170,10 @@ export const App: React.FC = () => {
   const [activeTool, setActiveTool] = useState<ToolId>('select');
   const [activeAsset, setActiveAsset] = useState<'shapes' | 'kits' | 'images' | 'icons' | 'figma'>('shapes');
   const [activeSheet, setActiveSheet] = useState<SheetTab>(null);
+  const [wheelsOpen, setWheelsOpen] = useState<'left' | 'right' | null>(null);
+  const [focusMode, setFocusMode] = useState(false);
+  const [canvasBusy, setCanvasBusy] = useState(false);
+  const [textEditing, setTextEditing] = useState(false);
   const [sourceFor, setSourceFor] = useState<string | null>(null);
   const [wheelSettingsOpen, setWheelSettingsOpen] = useState(false);
   const [wheelPalette, setWheelPalette] = useState<'goo' | 'heat'>(() => loadWheelSettings().palette);
@@ -296,6 +301,41 @@ export const App: React.FC = () => {
     announceTimerRef.current = window.setTimeout(() => {
       setAnnouncement('');
     }, 2600);
+  }, []);
+
+  /* Focus mode and the phone corner tools. Opening a sheet, leaving Select,
+     editing text, or entering Focus mode closes the expanded wheel. A canvas
+     drag only pauses it, so the open wheel returns on pointer release. */
+  useEffect(() => {
+    if (activeSheet !== null) setFocusMode(false);
+  }, [activeSheet]);
+
+  useEffect(() => {
+    if (activeSheet !== null || activeTool !== 'select' || textEditing || focusMode) {
+      setWheelsOpen(null);
+    }
+  }, [activeSheet, activeTool, textEditing, focusMode]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (focusMode) setFocusMode(false);
+      else if (wheelsOpen !== null) setWheelsOpen(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [focusMode, wheelsOpen]);
+
+  useEffect(() => {
+    let lastWidth = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      setFocusMode(false);
+      setWheelsOpen(null);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
   }, []);
 
   /* Deploy freshness: when the tab regains visibility, fetch the deployed shell
@@ -1766,6 +1806,7 @@ export const App: React.FC = () => {
 
   const canUndo = undoStackRef.current.length > 0 || historyTick < 0;
   const canRedo = redoStackRef.current.length > 0;
+  const wheelBasePaused = activeSheet !== null || activeTool !== 'select' || textEditing || canvasBusy;
 
   if (isPhone && phoneNav === 'boards') {
     return (
@@ -1794,9 +1835,9 @@ export const App: React.FC = () => {
 
 
   return (
-    <div className="relative w-full h-full overflow-hidden bg-canvas  text-ink ">
+    <div className={`relative w-full h-full overflow-hidden bg-canvas text-ink ${focusMode ? 'focus-mode' : ''}`}>
       {/* Floating Top Utility Bar */}
-      <TopBar
+      {!focusMode && (<TopBar
         artboard={artboard}
         user={authUser}
         onSignIn={inApp() ? undefined : handleStudioSignIn}
@@ -1851,7 +1892,23 @@ export const App: React.FC = () => {
         boardTheme={theme}
         onImportImage={() => importImageRef.current?.click()}
         onShare={handleSharePoster}
-      />
+        focusMode={focusMode}
+        onToggleFocusMode={() => setFocusMode((v) => !v)}
+      />)}
+
+      {focusMode && (
+        <button
+          type="button"
+          data-testid="focus-exit-button"
+          aria-label="Exit Focus mode"
+          onClick={() => setFocusMode(false)}
+          className="fixed right-3 z-[70] min-w-[44px] min-h-[44px] px-3 rounded-full flex items-center gap-2 border border-line bg-surface/90 backdrop-blur-md text-ink shadow-lg text-xs font-semibold focus-ring"
+          style={{ top: 'calc(env(safe-area-inset-top, 0px) + 12px)' }}
+        >
+          <Eye size={15} strokeWidth={1.9} aria-hidden="true" />
+          <span>Exit Focus</span>
+        </button>
+      )}
 
       <input
         ref={importImageRef}
@@ -1878,7 +1935,7 @@ export const App: React.FC = () => {
       />
 
       {/* Top Timeline Strip directly under TopBar */}
-      {!isPhone && (<TimelinePocket
+      {!isPhone && !focusMode && (<TimelinePocket
         nodes={nodes}
         selectedIds={selectedIds}
         motion={motion}
@@ -1938,11 +1995,13 @@ export const App: React.FC = () => {
           onAnnounce={announce}
           onZoomToSelection={handleZoomToSelection}
           onOpenEditSheet={() => setActiveSheet('inspector')}
+          onInteractionChange={setCanvasBusy}
+          onTextEditChange={setTextEditing}
         />
 
         {/* Accessibility tester: bencho block ecosystem only */}
         <TesterOverlay nodes={nodes} selectedIds={selectedIds} underSheet={activeSheet !== null} />
-        {!dsOpen && (
+        {!dsOpen && !focusMode && (
           <button
             onClick={() => setDsOpen(true)}
             aria-label="Open asset yard"
@@ -1951,12 +2010,12 @@ export const App: React.FC = () => {
             <ImageIcon size={15} strokeWidth={1.75} />
           </button>
         )}
-        <DsPanel open={dsOpen} onClose={() => setDsOpen(false)} onDrop={handleDropDs} />
+        <DsPanel open={dsOpen && !focusMode} onClose={() => setDsOpen(false)} onDrop={handleDropDs} />
       </main>
 
       {(() => {
         const panelAb = artboardPanelId ? artboards.find((a) => a.id === artboardPanelId) ?? null : null;
-        if (!panelAb) return null;
+        if (!panelAb || focusMode) return null;
         const aCx = artboard.x + artboard.width / 2;
         const aCy = artboard.y + artboard.height / 2;
         const tagSx = window.innerWidth / 2 + viewport.panX + (panelAb.x - aCx) * viewport.zoom;
@@ -1976,7 +2035,7 @@ export const App: React.FC = () => {
       })()}
 
 {/* Live Status Cue when present */}
-      {announcement && activeSheet === null && (
+      {announcement && activeSheet === null && !focusMode && (
         <div
           role="status"
           aria-live="polite"
@@ -1991,7 +2050,7 @@ export const App: React.FC = () => {
       )}
 
       {/* Bottom Center Thumb Pocket: Undo / Redo nestled cleanly between Left & Right Wheels (user's placement) */}
-      {!isPhone && (<div className="fixed bottom-3.5 left-1/2 -translate-x-1/2 pb-safe z-30 flex items-center gap-1.5">
+      {!isPhone && !focusMode && (<div className="fixed bottom-3.5 left-1/2 -translate-x-1/2 pb-safe z-30 flex items-center gap-1.5">
         <button
           type="button"
           onClick={handleUndo}
@@ -2025,7 +2084,7 @@ export const App: React.FC = () => {
             ? `Edit ${firstSel.type.charAt(0).toUpperCase() + firstSel.type.slice(1)}`
             : 'Edit Item';
         const hasSel = selectedIds.length > 0 && activeSheet === null;
-        if (!hasSel || isPhone) return null;
+        if (!hasSel || isPhone || focusMode) return null;
         const bh = 44 + (variantChip ? 50 : 0), bw = variantChip ? 420 : 380;
         const vw = window.innerWidth, vh = window.innerHeight;
         let bubbleTop = vh - 150 - bh, bubbleLeft = vw / 2;
@@ -2082,7 +2141,7 @@ export const App: React.FC = () => {
       })()}
 
       {/* Phone thumb pocket: undo/redo nestled between the wheels (user's placement, restored) */}
-      {isPhone && (
+      {isPhone && !focusMode && (
         <div className="fixed bottom-[4px] left-1/2 -translate-x-1/2 pb-safe z-40 flex items-center gap-4">
           <button type="button" onClick={handleUndo} disabled={!canUndo} aria-label="Undo" className={`w-10 h-10 flex items-center justify-center ${'text-ink-muted'} disabled:opacity-35 focus-ring`}>
             <Undo2 size={22} />
@@ -2094,7 +2153,7 @@ export const App: React.FC = () => {
       )}
 
       {/* Phone action row: zoom pill centered; edit / duplicate / delete join while something is selected. */}
-      {isPhone && (() => {
+      {isPhone && !focusMode && (() => {
         const pillInk = theme === 'dark' ? '#A8A8B2' : '#FFFFFF';
         return (
           <div className="fixed bottom-[87px] left-1/2 -translate-x-1/2 pb-safe z-40 flex items-center gap-2">
@@ -2108,7 +2167,7 @@ export const App: React.FC = () => {
       })()}
 
       {/* Phone selection bubble: edit / duplicate / delete pop near the selected item. */}
-      {isPhone && (() => {
+      {isPhone && !focusMode && (() => {
         const hasSelB = selectedIds.length > 0 && activeSheet === null;
         if (!hasSelB) return null;
         const selNodes = nodes.filter((n) => selectedIds.includes(n.id));
@@ -2178,6 +2237,11 @@ export const App: React.FC = () => {
         onCaptionAction={() => openStudioSheet(effectiveAsset)}
         items={leftWheelItems}
         reducedMotion={reducedMotion}
+        collapsed={isPhone && wheelsOpen !== 'left'}
+        paused={focusMode || wheelBasePaused || (isPhone && wheelsOpen !== null && wheelsOpen !== 'left')}
+        onExpand={() => setWheelsOpen('left')}
+        onCollapse={() => setWheelsOpen(null)}
+        theme={theme}
         onSelect={(itemId) => {
           // Single tap opens the sheet for that asset (tap again to close). No double-tap.
           const tab = itemId as 'shapes' | 'kits' | 'images' | 'icons' | 'figma';
@@ -2202,6 +2266,11 @@ export const App: React.FC = () => {
         caption="TOOLS"
         items={rightWheelItems}
         reducedMotion={reducedMotion}
+        collapsed={isPhone && wheelsOpen !== 'right'}
+        paused={focusMode || wheelBasePaused || (isPhone && wheelsOpen !== null && wheelsOpen !== 'right')}
+        onExpand={() => setWheelsOpen('right')}
+        onCollapse={() => setWheelsOpen(null)}
+        theme={theme}
         onSelect={(itemId) => {
           if (itemId === 'select_mode') {
             setActiveTool((curr) => {
