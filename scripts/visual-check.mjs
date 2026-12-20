@@ -775,10 +775,15 @@ async function checkFidelity() {
 const OVERLAY_TRIGGER = '[aria-haspopup], [role="combobox"]'
 
 const checkSlice = async (theme, slice) => {
+  /* Start same-host workers a few seconds apart: two pages mounting the whole
+     catalogue at the same moment can exhaust software WebGL resources. */
+  if (slice.index > 0) {
+    await new Promise((resolve) => setTimeout(resolve, slice.index * 4000))
+  }
   const browser = await chromium.launch({
     executablePath: chromiumPath,
     headless: true,
-    args: ['--no-sandbox', '--disable-gpu'],
+    args: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'],
   })
   try {
   const context = await browser.newContext({
@@ -1056,10 +1061,19 @@ const checkSlice = async (theme, slice) => {
     const indices = explicitIndices ?? indicesOf(total, slice)
     for (const i of indices) {
       const card = list.nth(i)
-      /* GATE_TRACE names the card a stall is sitting on. */
+      const meta = await card.evaluate((el) => ({
+        skip: el.hasAttribute('data-preview-skip') || Boolean(el.querySelector('[data-no-preview]')),
+        title: (el.getAttribute('data-studio-title') ?? el.querySelector('h3')?.textContent ?? '')
+          .trim()
+          .slice(0, 24),
+      }))
+      if (meta.skip) continue
+      if (only && !slug(meta.title).includes(only)) continue
+      /* GATE_TRACE names the card a stall is sitting on, and page errors
+         carry the card that was on screen when they happened. */
+      lastMeasured = `${surface} ${viewport} ${i} ${meta.title}`
       if (process.env.GATE_TRACE) {
-        lastMeasured = `${surface} ${viewport} ${i} ${await card.getAttribute('data-studio-title')}`
-        console.log(`trace ${surface} ${theme} ${viewport} ${i} ${await card.getAttribute('data-studio-title')}`)
+        console.log(`trace ${surface} ${theme} ${viewport} ${i} ${meta.title}`)
       }
       await card.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }))
       /* The app header is sticky; leave room for it so the card's own top is
@@ -1069,23 +1083,16 @@ const checkSlice = async (theme, slice) => {
         window.scrollBy(0, rect.top - 132)
       })
       await page.waitForTimeout(200)
-      const row = await card.evaluate(measureCard)
-      if (row.skip) continue
-      if (only && !slug(row.title).includes(only)) continue
-      /* A generated block mounts lazily; measure it only after its component
-         has replaced the loading state. */
+      /* A generated block mounts lazily when it comes near the viewport; wait
+         for the component to replace its loading state before measuring. */
       const previewTimeout = actionTimeout > 0 ? Math.min(actionTimeout, 30000) : 6000
       const previewDeadline = Date.now() + previewTimeout
       while (await card.locator('[data-preview-pending]').count()) {
         if (Date.now() >= previewDeadline) break
         await page.waitForTimeout(100)
       }
-      if (await card.locator('[data-preview-pending]').count()) {
-        row.fidelity.push('preview did not finish mounting')
-      }
-      if (await card.locator('[data-preview-failed]').count()) {
-        row.fidelity.push('preview threw while mounting')
-      }
+      const pendingLeft = Boolean(await card.locator('[data-preview-pending]').count())
+      const failedToMount = Boolean(await card.locator('[data-preview-failed]').count())
       /* The frame width is set from a ResizeObserver, so give it two frames to
          settle inside the stage before measuring; otherwise a block can be
          measured while its frame is still the design width. */
@@ -1101,6 +1108,13 @@ const checkSlice = async (theme, slice) => {
           await new Promise((resolve) => requestAnimationFrame(() => resolve()))
         }
       })
+      /* Let the block's entry animation finish; a label that is still
+         expanding is not a clipped label. */
+      await page.waitForTimeout(250)
+      const row = await card.evaluate(measureCard)
+      if (row.skip) continue
+      if (pendingLeft) row.fidelity.push('preview did not finish mounting')
+      if (failedToMount) row.fidelity.push('preview threw while mounting')
       const itemIndex = itemPosition.get(row.item)
       const prefix = `${String((itemIndex ?? i) + 1).padStart(2, '0')}-${slug(row.title)}`
       let shot = null
@@ -1220,37 +1234,39 @@ const checkSlice = async (theme, slice) => {
   const itemPosition = new Map(Object.entries(catalogue.positions))
 
   const results = []
-  /* Seed the editor with catalogue blocks, the way a visitor adds them. A
-     slice seeds only its own cards, so the deck can be covered in runs that
-     each finish instead of one very long one. */
-  const seedEditor = async (seedIndices) => {
+  /* Seed the editor with catalogue blocks, the way a visitor drops them onto
+     the bench. Dropping on the Editor avoids switching tabs for every card:
+     each tab switch remounts the whole 584-card catalogue. A slice seeds only
+     its own cards, so the deck can be covered in runs that each finish. */
+  const seedEditor = async (seedIds) => {
     await page.setViewportSize({ width: 343, height: 844 })
-    await tab('Catalogue').evaluate((el) => el.click())
+    await tap(tab('Editor'))
     await page.waitForTimeout(300)
     /* Seeding runs inside the page: a role query per card is slow once
-       hundreds of previews are mounted, and a DOM click does not need to be
+       hundreds of previews are mounted, and a DOM event does not need to be
        unobstructed by the sticky header or a demo's backdrop. */
-    return page.evaluate(async (seedCards) => {
+    return page.evaluate(async (ids) => {
       const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()))
-      const catalogueTab = () =>
-        [...document.querySelectorAll('button')].find((button) => button.textContent.trim() === 'Catalogue')
-      let added = 0
-      for (const i of seedCards) {
-        /* Adding switches to the Editor; come back for the next card. */
-        catalogueTab()?.click()
+      const rowCount = () => document.querySelectorAll('[data-studio-block]').length
+      const editorSection = () =>
+        [...document.querySelectorAll('section')].find((section) =>
+          [...section.querySelectorAll('button')].some(
+            (button) => button.textContent.trim() === 'Add a block',
+          ),
+        )
+      for (const id of ids) {
+        const section = editorSection()
+        if (!section) break
+        const transfer = new DataTransfer()
+        transfer.setData('application/x-studio-item', id)
+        section.dispatchEvent(
+          new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }),
+        )
         await frame()
-        const card = document.querySelectorAll('[data-catalogue-item]')[i]
-        const add = card
-          ? [...card.querySelectorAll('button')].find((button) => button.textContent.trim() === 'Add to editor')
-          : undefined
-        if (add) {
-          add.click()
-          added += 1
-        }
         await frame()
       }
-      return added
-    }, seedIndices)
+      return rowCount()
+    }, seedIds)
   }
   if (!surfaceArg || surfaceArg === 'catalogue') {
     await tap(tab('Catalogue'))
@@ -1264,14 +1280,14 @@ const checkSlice = async (theme, slice) => {
   }
   if (!surfaceArg || surfaceArg === 'editor') {
     await page.setViewportSize({ width: 343, height: 844 })
-    const seeded = await seedEditor(indices)
+    const seeded = await seedEditor(expected)
     await tap(tab('Editor'))
     await page.waitForTimeout(600)
     /* The deck holds exactly the seeded blocks, in catalogue order, so its
        rows start at zero even when the catalogue slice did not. */
     const deckIndices = Array.from({ length: await rows().count() }, (_, i) => i)
     if (!deckIndices.length) {
-      errors.push(`${theme}: the editor did not seed (${seeded} cards added, 0 rows)`)
+      errors.push(`${theme}: the editor did not seed (${seeded} rows after drop)`)
     }
     for (const viewport of WIDTHS) {
       await page.setViewportSize({ width: viewport, height: 844 })

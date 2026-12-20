@@ -36,6 +36,9 @@ jobs:
       - name: Install Chromium
         run: npx playwright-core install --with-deps chromium --only-shell
 
+      - name: Warm Vite dependencies
+        run: npx vite optimize
+
       - name: Run the visual check
         env:
           SHARD: ${{ matrix.shard }}
