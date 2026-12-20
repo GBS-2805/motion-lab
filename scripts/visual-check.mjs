@@ -45,6 +45,14 @@
     npm run visual -- --only file-upload  one block, by its card title
     npm run visual -- --surface editor    one surface only
     npm run visual -- --widths 343        one viewport width
+    npm run visual -- --workers 4         parallel browser workers
+    npm run visual -- --shard 0/16        one slice of the card list
+
+  The card list is split across browser workers, each with its own browser
+  tab. --shard splits the same card list across CI jobs; together they cover
+  every card, both themes, all requested widths and both surfaces. A coverage
+  manifest can be written with --coverage-file and checked with
+  --verify-coverage <dir>.
 
   Screenshots land in artifacts/visual/<surface>/ in light and
   artifacts/visual/dark/<surface>/ in dark, with overlay shots beside them.
@@ -52,14 +60,25 @@
   another Chrome. Any finding, low contrast included, exits 1.
 */
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, readdir } from 'node:fs/promises'
-import { homedir } from 'node:os'
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { availableParallelism, homedir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = path.join(root, 'artifacts', 'visual')
+
+/* Some cloud VMs ship the browser system libraries in the repo sysroot. */
+const sysrootLibs = path.join(root, 'artifacts', 'sysroot', 'root', 'usr', 'lib', 'x86_64-linux-gnu')
+if (existsSync(sysrootLibs)) {
+  process.env.LD_LIBRARY_PATH = process.env.LD_LIBRARY_PATH ? `${sysrootLibs}:${process.env.LD_LIBRARY_PATH}` : sysrootLibs
+}
+const sysrootFonts = path.join(root, 'artifacts', 'sysroot', 'fonts.conf')
+if (existsSync(sysrootFonts)) {
+  process.env.FONTCONFIG_FILE = sysrootFonts
+  process.env.FONTCONFIG_PATH = path.dirname(sysrootFonts)
+}
 
 const args = process.argv.slice(2)
 const flag = (name) => {
@@ -75,20 +94,56 @@ const noShots = args.includes('--no-shots')
 const surfaceArg = flag('surface')
 const themeArg = flag('theme')
 const widthArg = flag('widths')
+const verifyCoverageArg = flag('verify-coverage')
 const WIDTHS = widthArg
   ? widthArg.split(',').map(Number).filter((width) => width > 0)
   : [320, 343, 390, 430]
-/* A slice of the card list, so a brand with hundreds of blocks can be checked
-   in runs that each finish. */
-const rangeOf = (total) => {
-  const start = offset > 0 ? Math.min(offset, total) : 0
-  const end = limit > 0 ? Math.min(total, start + limit) : total
-  return { start, end }
-}
 const THEMES = themeArg ? [themeArg] : ['light', 'dark']
 if (THEMES.some((theme) => theme !== 'light' && theme !== 'dark')) {
   console.error(`--theme must be light or dark, not ${themeArg}.`)
   process.exit(2)
+}
+const shardFlag = flag('shard')
+let shard = null
+if (shardFlag !== undefined) {
+  const match = /^(\d+)\/(\d+)$/.exec(shardFlag)
+  const index = Number(match?.[1])
+  const count = Number(match?.[2])
+  if (!match || !Number.isInteger(count) || count < 1 || index >= count) {
+    console.error(`--shard must be i/n with 0 <= i < n, not ${shardFlag}.`)
+    process.exit(2)
+  }
+  shard = { index, count }
+}
+const targeted = Boolean(only || brandFilter || offset || limit)
+const workersFlag = flag('workers') ?? process.env.VISUAL_WORKERS
+const fallbackWorkers = typeof availableParallelism === 'function' ? availableParallelism() : 1
+const workers = workersFlag === undefined
+  ? (targeted ? 1 : Math.max(1, Math.min(4, fallbackWorkers)))
+  : Number(workersFlag)
+if (!Number.isInteger(workers) || workers < 1) {
+  console.error(`--workers must be a positive integer, not ${workersFlag}.`)
+  process.exit(2)
+}
+const SURFACES = surfaceArg ? [surfaceArg] : ['catalogue', 'editor']
+const splitRange = (range, part) => {
+  if (!part) return range
+  const size = range.end - range.start
+  return {
+    start: range.start + Math.floor((size * part.index) / part.count),
+    end: range.start + Math.floor((size * (part.index + 1)) / part.count),
+  }
+}
+/* A slice of the card list, so a brand with hundreds of blocks can be checked
+   in runs that each finish. A shard narrows the base slice, then each browser
+   worker takes its own part of the same list. */
+const rangeOf = (total, slice) => {
+  const start = offset > 0 ? Math.min(offset, total) : 0
+  const end = limit > 0 ? Math.min(total, start + limit) : total
+  let range = { start, end }
+  if (shard) range = splitRange(range, shard)
+  if (slice) range = splitRange(range, slice)
+  return range
 }
 
 async function findChromium() {
@@ -561,25 +616,19 @@ function overlayIsOpen() {
   )
 }
 
-const chromiumPath = await findChromium()
-if (!chromiumPath) {
+const chromiumPath = verifyCoverageArg ? null : await findChromium()
+if (!verifyCoverageArg && !chromiumPath) {
   console.error(
-    'No Chromium found. Run `npx playwright install chromium` or set CHROME_PATH.',
+    'No Chromium found. Run `npx playwright-core install chromium` or set CHROME_PATH.',
   )
   process.exit(2)
 }
 
-const lab = await fetch(`${base}/lab`).catch(() => null)
-if (!lab?.ok) {
+const lab = verifyCoverageArg ? null : await fetch(`${base}/lab`).catch(() => null)
+if (!verifyCoverageArg && !lab?.ok) {
   console.error(`The preview is not answering at ${base}/lab. Run \`npm run dev\` first.`)
   process.exit(2)
 }
-
-const browser = await chromium.launch({
-  executablePath: chromiumPath,
-  headless: true,
-  args: ['--no-sandbox', '--disable-gpu'],
-})
 
 const slug = (text) =>
   text
@@ -725,7 +774,13 @@ async function checkFidelity() {
    popup, so every block that serves one is opened here. */
 const OVERLAY_TRIGGER = '[aria-haspopup], [role="combobox"]'
 
-const checkTheme = async (theme) => {
+const checkSlice = async (theme, slice) => {
+  const browser = await chromium.launch({
+    executablePath: chromiumPath,
+    headless: true,
+    args: ['--no-sandbox', '--disable-gpu'],
+  })
+  try {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
@@ -976,13 +1031,13 @@ const checkTheme = async (theme) => {
       await page.screenshot({ path: file, animations: 'disabled' })
     }
   }
-  const report = async (surface, list, viewport, range) => {
+  const report = async (surface, list, viewport, explicitRange) => {
     const shots = viewport === 343 && !noShots
     const dir = theme === 'light' ? path.join(outDir, surface) : path.join(outDir, theme, surface)
     if (shots) await mkdir(dir, { recursive: true })
     const found = []
     const total = await list.count()
-    const { start, end } = range ?? rangeOf(total)
+    const { start, end } = explicitRange ?? rangeOf(total, slice)
     for (let i = start; i < end; i += 1) {
       const card = list.nth(i)
       /* GATE_TRACE names the card a stall is sitting on. */
@@ -1003,11 +1058,12 @@ const checkTheme = async (theme) => {
       if (only && !slug(row.title).includes(only)) continue
       /* A generated block mounts lazily; measure it only after its component
          has replaced the loading state. */
-      await card
-        .locator('[data-preview-pending]')
-        .first()
-        .waitFor({ state: 'detached', timeout: 6000 })
-        .catch(() => {})
+      const previewTimeout = actionTimeout > 0 ? Math.min(actionTimeout, 30000) : 6000
+      const previewDeadline = Date.now() + previewTimeout
+      while (await card.locator('[data-preview-pending]').count()) {
+        if (Date.now() >= previewDeadline) break
+        await page.waitForTimeout(100)
+      }
       if (await card.locator('[data-preview-pending]').count()) {
         row.fidelity.push('preview did not finish mounting')
       }
@@ -1029,7 +1085,8 @@ const checkTheme = async (theme) => {
           await new Promise((resolve) => requestAnimationFrame(() => resolve()))
         }
       })
-      const prefix = `${String(i + 1).padStart(2, '0')}-${slug(row.title)}`
+      const itemIndex = itemPosition.get(row.item)
+      const prefix = `${String((itemIndex ?? i) + 1).padStart(2, '0')}-${slug(row.title)}`
       let shot = null
       let rightShot = null
       let overlays = []
@@ -1114,24 +1171,45 @@ const checkTheme = async (theme) => {
      same set; a card with `data-no-preview` is source-only and is skipped. */
   await tap(tab('Catalogue'))
   await page.waitForTimeout(600)
-  const previewable = await page.evaluate(() =>
-    [...document.querySelectorAll('[data-catalogue-item]')]
-      .filter((card) => !card.querySelector('[data-no-preview]'))
-      .map((card) => card.getAttribute('data-studio-item'))
-      .filter(Boolean),
+  const totalCards = await cards().count()
+  const range = rangeOf(totalCards, slice)
+  console.log(
+    `worker · ${theme} · cards ${range.end > range.start ? `${range.start + 1}-${range.end}` : 'none'} of ${totalCards} · slice ${slice.index + 1}/${slice.count}`,
   )
+  const catalogue = await page.evaluate(
+    ({ start, end, brand }) => {
+      const all = [...document.querySelectorAll('[data-catalogue-item]')]
+      const ordered = brand ? all.filter((card) => card.getAttribute('data-brand') === brand) : all
+      const previewable = all
+        .filter((card) => !card.querySelector('[data-no-preview]'))
+        .map((card) => card.getAttribute('data-studio-item'))
+        .filter(Boolean)
+      const expected = ordered
+        .slice(start, end)
+        .filter((card) => !card.querySelector('[data-no-preview]'))
+        .map((card) => card.getAttribute('data-studio-item'))
+        .filter(Boolean)
+      const positions = Object.fromEntries(
+        all
+          .map((card, index) => [card.getAttribute('data-studio-item'), index])
+          .filter(([id]) => id),
+      )
+      return { previewable, expected, positions }
+    },
+    { ...range, brand: brandFilter ?? null },
+  )
+  const previewable = catalogue.previewable
+  const expected = catalogue.expected
+  const itemPosition = new Map(Object.entries(catalogue.positions))
 
   const results = []
   /* Seed the editor with catalogue blocks, the way a visitor adds them. A
      slice seeds only its own range, so the deck can be covered in runs that
      each finish instead of one very long one. */
-  const seedEditor = async () => {
+  const seedEditor = async (seedRange) => {
     await page.setViewportSize({ width: 343, height: 844 })
     await tab('Catalogue').evaluate((el) => el.click())
     await page.waitForTimeout(300)
-    /* Count after the catalogue is on screen: the deck is empty until a card
-       is added, and the cards only exist on this tab. */
-    const range = rangeOf(await cards().count())
     /* Seeding runs inside the page: a role query per card is slow once
        hundreds of previews are mounted, and a DOM click does not need to be
        unobstructed by the sticky header or a demo's backdrop. */
@@ -1155,7 +1233,7 @@ const checkTheme = async (theme) => {
         await frame()
       }
       return added
-    }, range)
+    }, seedRange)
   }
   if (!surfaceArg || surfaceArg === 'catalogue') {
     await tap(tab('Catalogue'))
@@ -1163,13 +1241,13 @@ const checkTheme = async (theme) => {
     for (const viewport of WIDTHS) {
       await page.setViewportSize({ width: viewport, height: 844 })
       await page.waitForTimeout(350)
-      const found = await report('catalogue', cards(), viewport)
+      const found = await report('catalogue', cards(), viewport, range)
       results.push(...found.map((row) => ({ ...row, surface: 'catalogue', theme })))
     }
   }
   if (!surfaceArg || surfaceArg === 'editor') {
     await page.setViewportSize({ width: 343, height: 844 })
-    const seeded = await seedEditor()
+    const seeded = await seedEditor(range)
     await tap(tab('Editor'))
     await page.waitForTimeout(600)
     /* The deck holds exactly the seeded blocks, in catalogue order, so its
@@ -1186,14 +1264,14 @@ const checkTheme = async (theme) => {
     }
   }
 
-  /* A full run must measure every previewable card on each surface, not a
-     slice of them; sliced runs assert only what they were scoped to. */
-  if (!brandFilter && !offset && !limit && !only) {
+  /* Each worker must measure every previewable card in its own slice on each
+     surface. Shards and workers together cover the full list. */
+  if (!brandFilter && !only) {
     const measured = { catalogue: new Set(), editor: new Set() }
     for (const row of results) {
       if (row.item && measured[row.surface]) measured[row.surface].add(row.item)
     }
-    for (const id of previewable) {
+    for (const id of expected) {
       if ((!surfaceArg || surfaceArg === 'catalogue') && !measured.catalogue.has(id)) {
         errors.push(`${theme}: the catalogue never measured ${id}`)
       }
@@ -1203,31 +1281,217 @@ const checkTheme = async (theme) => {
     }
   }
 
-  if (process.env.GATE_COVERAGE) {
-    const sets = new Map()
-    for (const row of results) {
-      if (!row.item) continue
-      const key = `${row.surface} ${row.theme} ${row.viewport}`
-      if (!sets.has(key)) sets.set(key, new Set())
-      sets.get(key).add(row.item)
+  await context.close()
+  return { results, errors, previewable, expected, range }
+  } finally {
+    await browser.close()
+  }
+}
+
+async function verifyCoverage(dir) {
+  const listing = await readdir(dir, { withFileTypes: true }).catch(() => null)
+  if (!listing) {
+    console.error(`Coverage directory not found: ${dir}`)
+    return false
+  }
+  const files = listing
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
+    .map((entry) => path.join(dir, entry.name))
+    .sort()
+  if (!files.length) {
+    console.error(`No coverage manifests found in ${dir}.`)
+    return false
+  }
+  const manifests = []
+  for (const file of files) {
+    try {
+      manifests.push(JSON.parse(await readFile(file, 'utf8')))
+    } catch (error) {
+      console.error(`${path.basename(file)}: cannot read manifest (${error.message})`)
+      return false
     }
-    for (const [key, ids] of sets) {
-      console.log(`coverage ${key} ${ids.size} ${JSON.stringify([...ids].sort())}`)
+  }
+  const base = manifests[0]
+  const expected = Array.isArray(base.previewable) ? base.previewable : []
+  if (!expected.length) {
+    console.error(`${path.basename(files[0])}: no previewable items in manifest`)
+    return false
+  }
+  const expectedSet = new Set(expected)
+  const errors = []
+  const union = new Map()
+  for (const manifest of manifests) {
+    if (
+      !Array.isArray(manifest.previewable) ||
+      manifest.previewable.length !== expected.length ||
+      manifest.previewable.some((id, index) => id !== expected[index])
+    ) {
+      errors.push(`manifest ${manifest.shard ?? '?'} has a different previewable item list`)
+    }
+    for (const entry of manifest.coverage ?? []) {
+      const key = `${entry.surface}|${entry.theme}|${entry.viewport}`
+      if (!union.has(key)) union.set(key, new Set())
+      for (const id of entry.items ?? []) union.get(key).add(id)
+    }
+  }
+  const combinations = []
+  for (const surface of base.surfaces ?? []) {
+    for (const theme of base.themes ?? []) {
+      for (const viewport of base.widths ?? []) combinations.push({ surface, theme, viewport })
+    }
+  }
+  console.log(
+    `\nCOVERAGE · ${manifests.length} manifests · ${expected.length} items · ${combinations.length} combinations`,
+  )
+  let checks = 0
+  for (const { surface, theme, viewport } of combinations) {
+    const key = `${surface}|${theme}|${viewport}`
+    const got = union.get(key) ?? new Set()
+    const missing = expected.filter((id) => !got.has(id))
+    const extra = [...got].filter((id) => !expectedSet.has(id))
+    console.log(
+      `  ${surface} ${theme} ${viewport}px: ${got.size}/${expected.length}` +
+        (missing.length ? ` · missing ${missing.length}` : '') +
+        (extra.length ? ` · unexpected ${extra.length}` : ''),
+    )
+    if (missing.length) {
+      errors.push(
+        `${surface} ${theme} ${viewport}px never measured ${missing.slice(0, 5).join(', ')}` +
+          (missing.length > 5 ? ` (+${missing.length - 5} more)` : ''),
+      )
+    }
+    if (extra.length) {
+      errors.push(`${surface} ${theme} ${viewport}px measured unexpected ${extra.slice(0, 5).join(', ')}`)
+    }
+    checks += expected.length
+  }
+  const required = new Set(
+    combinations.map(({ surface, theme, viewport }) => `${surface}|${theme}|${viewport}`),
+  )
+  for (const key of union.keys()) {
+    if (!required.has(key)) console.log(`  extra combination measured: ${key.replaceAll('|', ' ')}`)
+  }
+  if (errors.length) {
+    for (const error of errors) console.error(`  ${error}`)
+    console.error(`COVERAGE FAILED: ${errors.length} finding(s)`)
+    return false
+  }
+  console.log(
+    `COVERAGE OK: ${expected.length} items × ${combinations.length} combinations = ${checks} card checks`,
+  )
+  return true
+}
+
+async function main() {
+  const started = Date.now()
+  const fidelity = await checkFidelity()
+  const sliceCount = Math.max(1, Math.ceil(workers / THEMES.length))
+  const tasks = THEMES.flatMap((theme) =>
+    Array.from({ length: sliceCount }, (_, index) => ({
+      theme,
+      slice: { index, count: sliceCount },
+    })),
+  )
+  const concurrency = Math.min(workers, tasks.length)
+  console.log(
+    `\nRUN · shard ${shard ? `${shard.index}/${shard.count}` : 'all'} · ` +
+      `${workers} worker(s) · ${tasks.length} task(s) · ` +
+      `${THEMES.join(' + ')} · ${SURFACES.join(' + ')} · ${WIDTHS.join('/')}px`,
+  )
+  const settled = new Array(tasks.length)
+  let nextTask = 0
+  const runQueue = async () => {
+    for (;;) {
+      const index = nextTask
+      nextTask += 1
+      if (index >= tasks.length) return
+      try {
+        settled[index] = {
+          status: 'fulfilled',
+          value: await checkSlice(tasks[index].theme, tasks[index].slice),
+        }
+      } catch (reason) {
+        settled[index] = { status: 'rejected', reason }
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: concurrency }, () => runQueue()))
+
+  const results = []
+  const errors = []
+  const previewables = []
+  for (const [index, outcome] of settled.entries()) {
+    const task = tasks[index]
+    if (outcome.status === 'rejected') {
+      const detail = outcome.reason?.stack ?? String(outcome.reason)
+      errors.push(`worker ${task.theme} ${task.slice.index + 1}/${task.slice.count}: ${detail}`)
+      console.error(`worker ${task.theme} ${task.slice.index + 1}/${task.slice.count} failed: ${detail}`)
+      continue
+    }
+    const run = outcome.value
+    results.push(...run.results)
+    errors.push(...run.errors)
+    if (run.previewable?.length) previewables.push({ task, previewable: run.previewable })
+  }
+  const previewable = previewables[0]?.previewable ?? []
+  for (const entry of previewables.slice(1)) {
+    if (
+      entry.previewable.length !== previewable.length ||
+      entry.previewable.some((id, index) => id !== previewable[index])
+    ) {
+      errors.push(
+        `worker ${entry.task.theme} ${entry.task.slice.index + 1}/${entry.task.slice.count}: the catalogue item list changed between workers`,
+      )
     }
   }
 
-  await context.close()
-  return { results, errors }
-}
+  const coverageSets = new Map()
+  for (const row of results) {
+    if (!row.item) continue
+    const key = `${row.surface}|${row.theme}|${row.viewport}`
+    if (!coverageSets.has(key)) coverageSets.set(key, new Set())
+    coverageSets.get(key).add(row.item)
+  }
+  const coverage = [...coverageSets.entries()]
+    .map(([key, ids]) => {
+      const [surface, theme, viewport] = key.split('|')
+      return {
+        surface,
+        theme,
+        viewport: Number(viewport),
+        count: ids.size,
+        items: [...ids].sort(),
+      }
+    })
+    .sort((a, b) =>
+      `${a.surface}|${a.theme}|${String(a.viewport).padStart(4, '0')}`.localeCompare(
+        `${b.surface}|${b.theme}|${String(b.viewport).padStart(4, '0')}`,
+      ),
+    )
 
-try {
-  const fidelity = await checkFidelity()
-  const results = []
-  const errors = []
-  for (const theme of THEMES) {
-    const run = await checkTheme(theme)
-    results.push(...run.results)
-    errors.push(...run.errors)
+  if (process.env.GATE_COVERAGE) {
+    for (const entry of coverage) {
+      console.log(
+        `coverage ${entry.surface} ${entry.theme} ${entry.viewport} ${entry.count} ${JSON.stringify(entry.items)}`,
+      )
+    }
+  }
+
+  const coverageFile = flag('coverage-file')
+  if (coverageFile) {
+    const file = path.resolve(root, coverageFile)
+    await mkdir(path.dirname(file), { recursive: true })
+    const manifest = {
+      shard: shard ? `${shard.index}/${shard.count}` : null,
+      workers,
+      themes: THEMES,
+      widths: WIDTHS,
+      surfaces: SURFACES,
+      previewable,
+      coverage,
+    }
+    await writeFile(file, `${JSON.stringify(manifest, null, 2)}\n`)
+    console.log(`coverage manifest: ${path.relative(root, file)}`)
   }
 
   const broken = results.filter(
@@ -1246,9 +1510,17 @@ try {
     `\n${results.length} card checks · ${broken.length} broken · ${counts}` +
       `\n  screenshots in ${path.relative(root, outDir)}/`,
   )
+  console.log(
+    `  elapsed ${((Date.now() - started) / 1000).toFixed(1)}s · shard ${shard ? `${shard.index}/${shard.count}` : 'all'} · ${workers} worker(s)`,
+  )
   if (errors.length) console.log(`page errors: ${JSON.stringify(errors.slice(0, 5))}`)
   if (fidelity.length) console.log(`fidelity: ${fidelity.length} finding(s), see above`)
   process.exitCode = broken.length || errors.length || fidelity.length ? 1 : 0
-} finally {
-  await browser.close()
+}
+
+if (verifyCoverageArg) {
+  const ok = await verifyCoverage(path.resolve(root, verifyCoverageArg))
+  process.exitCode = ok ? 0 : 1
+} else {
+  await main()
 }

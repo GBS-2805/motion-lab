@@ -1,0 +1,116 @@
+name: Web visual check
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-visual-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  visual:
+    name: Visual shard ${{ matrix.shard }}/16
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    env:
+      GATE_TIMEOUT: '30000'
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Chromium
+        run: npx playwright-core install --with-deps chromium --only-shell
+
+      - name: Run the visual check
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          shard_index=$((SHARD - 1))
+          npm run dev > /tmp/vite-visual.log 2>&1 < /dev/null &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+          for attempt in $(seq 1 60); do
+            if curl -fsS -o /dev/null http://127.0.0.1:3000/lab; then
+              echo "Dev server ready after ${attempt}s"
+              break
+            fi
+            if [ "$attempt" -eq 60 ]; then
+              echo "Dev server did not start"
+              tail -40 /tmp/vite-visual.log
+              exit 1
+            fi
+            sleep 1
+          done
+
+          echo "Running shard ${{ matrix.shard }}/16 (index ${shard_index}) with 4 workers"
+          start=$(date +%s)
+          set +e
+          node scripts/visual-check.mjs \
+            --shard "${shard_index}/16" \
+            --workers 4 \
+            --coverage-file "artifacts/visual-coverage/coverage-${shard_index}-of-16.json"
+          status=$?
+          set -e
+          end=$(date +%s)
+          echo "Shard timing: $((end - start))s (exit $status)"
+          exit "$status"
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-screenshots-${{ matrix.shard }}-of-16
+          path: artifacts/visual/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload coverage manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-coverage-${{ matrix.shard }}-of-16
+          path: artifacts/visual-coverage/
+          if-no-files-found: warn
+          retention-days: 14
+
+  verify-coverage:
+    name: Verify full coverage
+    needs: visual
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Download coverage manifests
+        uses: actions/download-artifact@v4
+        with:
+          pattern: visual-coverage-*
+          merge-multiple: true
+          path: coverage
+
+      - name: Verify every item, theme, width and surface
+        run: node scripts/visual-check.mjs --verify-coverage coverage
