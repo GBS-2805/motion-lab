@@ -788,7 +788,9 @@ const checkSlice = async (theme, slice) => {
   try {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 2,
+    /* CSS layout is identical at 1x, and software WebGL on CI runners has
+       four times fewer pixels to draw for the shader blocks. */
+    deviceScaleFactor: 1,
     isMobile: true,
     hasTouch: true,
     /* The app follows this when no theme is stored, which is how the dark
