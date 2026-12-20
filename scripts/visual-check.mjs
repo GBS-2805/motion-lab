@@ -119,7 +119,7 @@ const targeted = Boolean(only || brandFilter || offset || limit)
 const workersFlag = flag('workers') ?? process.env.VISUAL_WORKERS
 const fallbackWorkers = typeof availableParallelism === 'function' ? availableParallelism() : 1
 const workers = workersFlag === undefined
-  ? (targeted ? 1 : Math.max(1, Math.min(4, fallbackWorkers)))
+  ? (targeted ? 1 : Math.max(1, Math.min(4, Math.floor(fallbackWorkers / 2))))
   : Number(workersFlag)
 if (!Number.isInteger(workers) || workers < 1) {
   console.error(`--workers must be a positive integer, not ${workersFlag}.`)
@@ -891,6 +891,21 @@ const checkSlice = async (theme, slice) => {
     }
   }
 
+  /* Opening a control inside a card can scroll an inner container (for
+     example a table wrapper) to bring the control into view. Reset those
+     scrollers after the overlay checks so the next width measures the card at
+     its real left edge instead of a scrolled position. */
+  const resetCardScroll = async (card) => {
+    await card
+      .evaluate((el) => {
+        for (const node of [el, ...el.querySelectorAll('*')]) {
+          if (node.scrollLeft) node.scrollLeft = 0
+          if (node.scrollTop) node.scrollTop = 0
+        }
+      })
+      .catch(() => {})
+  }
+
   const openOverlays = async (card, dir, prefix) => {
     const triggers = card.locator(OVERLAY_TRIGGER)
     const total = await triggers.count()
@@ -1017,6 +1032,7 @@ const checkSlice = async (theme, slice) => {
       overlays.push({ label: kind, shot, findings: overlay.findings })
       await closeOverlay()
     }
+    await resetCardScroll(card)
     return overlays
   }
 

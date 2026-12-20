@@ -13,15 +13,13 @@ concurrency:
 
 jobs:
   visual:
-    name: Visual shard ${{ matrix.shard }}/16
+    name: Visual shard ${{ matrix.shard }}/20
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
-    env:
-      GATE_TIMEOUT: '30000'
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
     steps:
       - name: Check out the code
         uses: actions/checkout@v5
@@ -60,13 +58,13 @@ jobs:
             sleep 1
           done
 
-          echo "Running shard ${{ matrix.shard }}/16 (index ${shard_index}) with 4 workers"
+          echo "Running shard ${{ matrix.shard }}/20 (index ${shard_index}) with 2 workers"
           start=$(date +%s)
           set +e
           node scripts/visual-check.mjs \
-            --shard "${shard_index}/16" \
-            --workers 4 \
-            --coverage-file "artifacts/visual-coverage/coverage-${shard_index}-of-16.json"
+            --shard "${shard_index}/20" \
+            --workers 2 \
+            --coverage-file "artifacts/visual-coverage/coverage-${shard_index}-of-20.json"
           status=$?
           set -e
           end=$(date +%s)
@@ -77,7 +75,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: visual-screenshots-${{ matrix.shard }}-of-16
+          name: visual-screenshots-${{ matrix.shard }}-of-20
           path: artifacts/visual/
           if-no-files-found: error
           retention-days: 14
@@ -86,7 +84,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: visual-coverage-${{ matrix.shard }}-of-16
+          name: visual-coverage-${{ matrix.shard }}-of-20
           path: artifacts/visual-coverage/
           if-no-files-found: warn
           retention-days: 14
@@ -94,6 +92,8 @@ jobs:
   verify-coverage:
     name: Verify full coverage
     needs: visual
+    # A visual finding or page error must not hide whether every item was checked.
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
