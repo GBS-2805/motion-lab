@@ -803,7 +803,8 @@ const checkSlice = async (theme, slice) => {
   const actionTimeout = Number(process.env.GATE_TIMEOUT ?? 0)
   /* Heavy WebGL previews block their page for tens of seconds while shaders
      compile on a software renderer, so an action can wait longer than a minute. */
-  page.setDefaultTimeout(actionTimeout > 0 ? actionTimeout : 180000)
+  const defaultTimeout = actionTimeout > 0 ? actionTimeout : 180000
+  page.setDefaultTimeout(defaultTimeout)
   const errors = []
   let lastMeasured = 'startup'
   page.on('pageerror', (error) => {
@@ -1093,8 +1094,7 @@ const checkSlice = async (theme, slice) => {
         await page.waitForTimeout(200)
         /* A generated block mounts lazily when it comes near the viewport; wait
            for the component to replace its loading state before measuring. */
-        const previewTimeout = actionTimeout > 0 ? Math.min(actionTimeout, 30000) : 20000
-        const previewDeadline = Date.now() + previewTimeout
+        const previewDeadline = Date.now() + defaultTimeout
         while (await card.locator('[data-preview-pending]').count()) {
           if (Date.now() >= previewDeadline) break
           await page.waitForTimeout(100)
