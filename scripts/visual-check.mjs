@@ -126,24 +126,24 @@ if (!Number.isInteger(workers) || workers < 1) {
   process.exit(2)
 }
 const SURFACES = surfaceArg ? [surfaceArg] : ['catalogue', 'editor']
-const splitRange = (range, part) => {
-  if (!part) return range
-  const size = range.end - range.start
-  return {
-    start: range.start + Math.floor((size * part.index) / part.count),
-    end: range.start + Math.floor((size * (part.index + 1)) / part.count),
-  }
-}
 /* A slice of the card list, so a brand with hundreds of blocks can be checked
-   in runs that each finish. A shard narrows the base slice, then each browser
-   worker takes its own part of the same list. */
-const rangeOf = (total, slice) => {
+   in runs that each finish. Shards take every Nth card instead of a
+   contiguous block: slow shader-heavy blocks sit together in catalogue order,
+   and interleaving gives every runner a similar mix. Each browser worker then
+   takes its own interleaved part of the shard list. */
+const indicesOf = (total, workerSlice) => {
   const start = offset > 0 ? Math.min(offset, total) : 0
   const end = limit > 0 ? Math.min(total, start + limit) : total
-  let range = { start, end }
-  if (shard) range = splitRange(range, shard)
-  if (slice) range = splitRange(range, slice)
-  return range
+  let indices = Array.from({ length: Math.max(0, end - start) }, (_, i) => start + i)
+  if (shard) {
+    indices = indices.filter((_, position) => position % shard.count === shard.index)
+  }
+  if (workerSlice) {
+    indices = indices.filter(
+      (_, position) => position % workerSlice.count === workerSlice.index,
+    )
+  }
+  return indices
 }
 
 async function findChromium() {
@@ -1047,14 +1047,14 @@ const checkSlice = async (theme, slice) => {
       await page.screenshot({ path: file, animations: 'disabled' })
     }
   }
-  const report = async (surface, list, viewport, explicitRange) => {
+  const report = async (surface, list, viewport, explicitIndices) => {
     const shots = viewport === 343 && !noShots
     const dir = theme === 'light' ? path.join(outDir, surface) : path.join(outDir, theme, surface)
     if (shots) await mkdir(dir, { recursive: true })
     const found = []
     const total = await list.count()
-    const { start, end } = explicitRange ?? rangeOf(total, slice)
-    for (let i = start; i < end; i += 1) {
+    const indices = explicitIndices ?? indicesOf(total, slice)
+    for (const i of indices) {
       const card = list.nth(i)
       /* GATE_TRACE names the card a stall is sitting on. */
       if (process.env.GATE_TRACE) {
@@ -1188,20 +1188,21 @@ const checkSlice = async (theme, slice) => {
   await tap(tab('Catalogue'))
   await page.waitForTimeout(600)
   const totalCards = await cards().count()
-  const range = rangeOf(totalCards, slice)
+  const indices = indicesOf(totalCards, slice)
   console.log(
-    `worker · ${theme} · cards ${range.end > range.start ? `${range.start + 1}-${range.end}` : 'none'} of ${totalCards} · slice ${slice.index + 1}/${slice.count}`,
+    `worker · ${theme} · cards ${indices.length ? `${indices.length} (${indices[0] + 1}..${indices[indices.length - 1] + 1})` : 'none'} of ${totalCards} · slice ${slice.index + 1}/${slice.count}`,
   )
   const catalogue = await page.evaluate(
-    ({ start, end, brand }) => {
+    ({ indices, brand }) => {
       const all = [...document.querySelectorAll('[data-catalogue-item]')]
       const ordered = brand ? all.filter((card) => card.getAttribute('data-brand') === brand) : all
       const previewable = all
         .filter((card) => !card.querySelector('[data-no-preview]'))
         .map((card) => card.getAttribute('data-studio-item'))
         .filter(Boolean)
-      const expected = ordered
-        .slice(start, end)
+      const expected = indices
+        .map((index) => ordered[index])
+        .filter(Boolean)
         .filter((card) => !card.querySelector('[data-no-preview]'))
         .map((card) => card.getAttribute('data-studio-item'))
         .filter(Boolean)
@@ -1212,7 +1213,7 @@ const checkSlice = async (theme, slice) => {
       )
       return { previewable, expected, positions }
     },
-    { ...range, brand: brandFilter ?? null },
+    { indices, brand: brandFilter ?? null },
   )
   const previewable = catalogue.previewable
   const expected = catalogue.expected
@@ -1220,21 +1221,21 @@ const checkSlice = async (theme, slice) => {
 
   const results = []
   /* Seed the editor with catalogue blocks, the way a visitor adds them. A
-     slice seeds only its own range, so the deck can be covered in runs that
+     slice seeds only its own cards, so the deck can be covered in runs that
      each finish instead of one very long one. */
-  const seedEditor = async (seedRange) => {
+  const seedEditor = async (seedIndices) => {
     await page.setViewportSize({ width: 343, height: 844 })
     await tab('Catalogue').evaluate((el) => el.click())
     await page.waitForTimeout(300)
     /* Seeding runs inside the page: a role query per card is slow once
        hundreds of previews are mounted, and a DOM click does not need to be
        unobstructed by the sticky header or a demo's backdrop. */
-    return page.evaluate(async ({ start, end }) => {
+    return page.evaluate(async (seedCards) => {
       const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()))
       const catalogueTab = () =>
         [...document.querySelectorAll('button')].find((button) => button.textContent.trim() === 'Catalogue')
       let added = 0
-      for (let i = start; i < end; i += 1) {
+      for (const i of seedCards) {
         /* Adding switches to the Editor; come back for the next card. */
         catalogueTab()?.click()
         await frame()
@@ -1249,7 +1250,7 @@ const checkSlice = async (theme, slice) => {
         await frame()
       }
       return added
-    }, seedRange)
+    }, seedIndices)
   }
   if (!surfaceArg || surfaceArg === 'catalogue') {
     await tap(tab('Catalogue'))
@@ -1257,25 +1258,25 @@ const checkSlice = async (theme, slice) => {
     for (const viewport of WIDTHS) {
       await page.setViewportSize({ width: viewport, height: 844 })
       await page.waitForTimeout(350)
-      const found = await report('catalogue', cards(), viewport, range)
+      const found = await report('catalogue', cards(), viewport, indices)
       results.push(...found.map((row) => ({ ...row, surface: 'catalogue', theme })))
     }
   }
   if (!surfaceArg || surfaceArg === 'editor') {
     await page.setViewportSize({ width: 343, height: 844 })
-    const seeded = await seedEditor(range)
+    const seeded = await seedEditor(indices)
     await tap(tab('Editor'))
     await page.waitForTimeout(600)
     /* The deck holds exactly the seeded blocks, in catalogue order, so its
        rows start at zero even when the catalogue slice did not. */
-    const deckRange = { start: 0, end: await rows().count() }
-    if (!deckRange.end) {
+    const deckIndices = Array.from({ length: await rows().count() }, (_, i) => i)
+    if (!deckIndices.length) {
       errors.push(`${theme}: the editor did not seed (${seeded} cards added, 0 rows)`)
     }
     for (const viewport of WIDTHS) {
       await page.setViewportSize({ width: viewport, height: 844 })
       await page.waitForTimeout(350)
-      const found = await report('editor', rows(), viewport, deckRange)
+      const found = await report('editor', rows(), viewport, deckIndices)
       results.push(...found.map((row) => ({ ...row, surface: 'editor', theme })))
     }
   }
@@ -1298,7 +1299,7 @@ const checkSlice = async (theme, slice) => {
   }
 
   await context.close()
-  return { results, errors, previewable, expected, range }
+  return { results, errors, previewable, expected, indices }
   } finally {
     await browser.close()
   }
