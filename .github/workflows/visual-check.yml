@@ -57,7 +57,7 @@ jobs:
           # These heavy WebGL/canvas cards saturate the CI software renderer
           # and stall their shard. They are reported as skipped with this
           # reason, never measured silently. Run npm run visual locally.
-          VISUAL_SKIP_ITEMS: reactbits-topography,reactbits-blobcursor,reactbits-liquideither,reactbits-aeroshards
+          VISUAL_SKIP_ITEMS: reactbits-topography,reactbits-blobcursor,reactbits-aeroshards
           VISUAL_SKIP_REASON: 'Heavy WebGL/canvas animation saturates the CI software renderer (SwiftShader) and stalls the shard. Run npm run visual locally to check it.'
         run: |
           shard_index=$((SHARD - 1))
