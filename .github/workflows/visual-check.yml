@@ -13,13 +13,13 @@ concurrency:
 
 jobs:
   visual:
-    name: Visual ${{ matrix.theme }} shard ${{ matrix.shard }}/20
+    name: Visual ${{ matrix.theme }} shard ${{ matrix.shard }}/30
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
         # One theme per job lets one browser use all runner cores.
         theme: [light, dark]
     steps:
@@ -69,14 +69,14 @@ jobs:
             sleep 1
           done
 
-          echo "Running ${{ matrix.theme }} shard ${{ matrix.shard }}/20 (index ${shard_index}) with 2 workers"
+          echo "Running ${{ matrix.theme }} shard ${{ matrix.shard }}/30 (index ${shard_index}) with 2 workers"
           start=$(date +%s)
           set +e
           node scripts/visual-check.mjs \
-            --shard "${shard_index}/20" \
+            --shard "${shard_index}/30" \
             --theme "${{ matrix.theme }}" \
             --workers 2 \
-            --coverage-file "artifacts/visual-coverage/coverage-${{ matrix.theme }}-${shard_index}-of-20.json"
+            --coverage-file "artifacts/visual-coverage/coverage-${{ matrix.theme }}-${shard_index}-of-30.json"
           status=$?
           set -e
           end=$(date +%s)
@@ -87,7 +87,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: visual-screenshots-${{ matrix.theme }}-${{ matrix.shard }}-of-20
+          name: visual-screenshots-${{ matrix.theme }}-${{ matrix.shard }}-of-30
           path: artifacts/visual/
           if-no-files-found: error
           retention-days: 14
@@ -96,7 +96,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: visual-coverage-${{ matrix.theme }}-${{ matrix.shard }}-of-20
+          name: visual-coverage-${{ matrix.theme }}-${{ matrix.shard }}-of-30
           path: artifacts/visual-coverage/
           if-no-files-found: warn
           retention-days: 14
