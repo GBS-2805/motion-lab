@@ -46,10 +46,11 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
           VISUAL_WORKER_TIMEOUT: '900'
-          # Topography's WebGL shader stalls the CI software renderer. It is
-          # reported as skipped with this reason, not measured silently.
-          VISUAL_SKIP_ITEMS: reactbits-topography
-          VISUAL_SKIP_REASON: 'Heavy WebGL shader stalls the CI software renderer (SwiftShader). Run npm run visual locally to check it.'
+          # These heavy WebGL/canvas cards saturate the CI software renderer
+          # and stall their shard. They are reported as skipped with this
+          # reason, never measured silently. Run npm run visual locally.
+          VISUAL_SKIP_ITEMS: reactbits-topography,reactbits-blobcursor,reactbits-liquideither
+          VISUAL_SKIP_REASON: 'Heavy WebGL/canvas animation saturates the CI software renderer (SwiftShader) and stalls the shard. Run npm run visual locally to check it.'
         run: |
           shard_index=$((SHARD - 1))
           npm run dev > /tmp/vite-visual.log 2>&1 < /dev/null &
