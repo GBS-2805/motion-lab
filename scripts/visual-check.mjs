@@ -1166,15 +1166,21 @@ const checkSlice = async (theme, slice, progress = { items: [], last: '' }) => {
         const failedToMount = Boolean(await card.locator('[data-preview-failed]').count())
         /* The frame width is set from a ResizeObserver, so give it two frames to
            settle inside the stage before measuring; otherwise a block can be
-           measured while its frame is still the design width. */
+           measured while its frame is still the design width. A frame that is
+           fitted to its stage must fill that stage: a narrower fitted frame is
+           a resize still in flight, not a layout to measure. Web fonts are
+           awaited too, so a measurement never lands inside a font swap. */
         await card.evaluate(async (el) => {
+          await document.fonts.ready
           const stage = el.querySelector('[data-preview-stage]')
           const frame = el.querySelector('[data-preview-frame]')
           if (!stage || !frame) return
           let last = -1
           for (let i = 0; i < 60; i += 1) {
             const width = frame.getBoundingClientRect().width
-            if (width <= stage.clientWidth + 1 && width === last) return
+            const fitted = frame.hasAttribute('data-preview-fit')
+            const filled = !fitted || Math.abs(width - stage.clientWidth) <= 1
+            if (width <= stage.clientWidth + 1 && width === last && filled) return
             last = width
             await new Promise((resolve) => requestAnimationFrame(() => resolve()))
           }
