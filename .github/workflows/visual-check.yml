@@ -36,7 +36,15 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       - name: Install Chromium
-        run: npx playwright-core install --with-deps chromium --only-shell
+        run: |
+          for attempt in 1 2 3; do
+            if npx playwright-core install --with-deps chromium --only-shell; then
+              exit 0
+            fi
+            echo "Chromium install attempt $attempt failed; retrying"
+            sleep 5
+          done
+          exit 1
 
       - name: Warm Vite dependencies
         run: npx vite optimize

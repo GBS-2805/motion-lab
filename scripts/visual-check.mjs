@@ -64,7 +64,6 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { availableParallelism, homedir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { chromium } from 'playwright-core'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = path.join(root, 'artifacts', 'visual')
@@ -95,6 +94,9 @@ const surfaceArg = flag('surface')
 const themeArg = flag('theme')
 const widthArg = flag('widths')
 const verifyCoverageArg = flag('verify-coverage')
+/* Coverage verification reads JSON manifests only; load the browser driver
+   lazily so that job does not need installed dependencies or Chromium. */
+const chromium = verifyCoverageArg ? null : (await import('playwright-core')).chromium
 const WIDTHS = widthArg
   ? widthArg.split(',').map(Number).filter((width) => width > 0)
   : [320, 343, 390, 430]
