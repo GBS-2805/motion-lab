@@ -214,6 +214,14 @@ function measureCard(card) {
   let rightSpill = 0
   let leftSpill = 0
   let below = 0
+  let rightDetail = ''
+  let leftDetail = ''
+  /* Name the node that reaches furthest, so a report says what to fix. */
+  const nodeDetail = (node, rect) => {
+    const id = `${node.tagName.toLowerCase()}${typeof node.className === 'string' && node.className.trim() ? `.${node.className.trim().split(/\s+/).slice(0, 3).join('.')}` : ''}`
+    const text = node.children.length ? '' : (node.textContent ?? '').trim().slice(0, 24)
+    return `${id}${text ? ` "${text}"` : ''} at ${Math.round(rect.left)}..${Math.round(rect.right)} (w${Math.round(rect.width)})`
+  }
 
   /* A coverflow or a burst can paint its layers outside the frame on purpose.
      Those layers are positioned or transformed; static layout content is not.
@@ -275,8 +283,16 @@ function measureCard(card) {
     if (!rect.width || !rect.height) continue
     bottom = Math.max(bottom, rect.bottom)
     if (frameRect && !offstage(node) && !scrollReachable(node)) {
-      rightSpill = Math.max(rightSpill, Math.round(rect.right - frameRect.right))
-      leftSpill = Math.max(leftSpill, Math.round(frameRect.left - rect.left))
+      const spill = Math.round(rect.right - frameRect.right)
+      if (spill > rightSpill) {
+        rightSpill = spill
+        rightDetail = nodeDetail(node, rect)
+      }
+      const left = Math.round(frameRect.left - rect.left)
+      if (left > leftSpill) {
+        leftSpill = left
+        leftDetail = nodeDetail(node, rect)
+      }
       below = Math.max(below, Math.round(rect.bottom - (box.bottom - padBottom)))
     }
 
@@ -320,8 +336,8 @@ function measureCard(card) {
     cuts.push(`${node.tagName.toLowerCase()} cuts "${own.slice(0, 32)}" by ${clipped}px`)
   }
 
-  if (rightSpill > 1) fidelity.push(`content spills ${rightSpill}px past the frame's right edge`)
-  if (leftSpill > 1) fidelity.push(`content spills ${leftSpill}px past the frame's left edge`)
+  if (rightSpill > 1) fidelity.push(`content spills ${rightSpill}px past the frame's right edge: ${rightDetail}; frame ${Math.round(frameRect.left)}..${Math.round(frameRect.right)}`)
+  if (leftSpill > 1) fidelity.push(`content spills ${leftSpill}px past the frame's left edge: ${leftDetail}; frame ${Math.round(frameRect.left)}..${Math.round(frameRect.right)}`)
   if (below > 1) fidelity.push(`content is clipped ${below}px below the block`)
 
   return {
