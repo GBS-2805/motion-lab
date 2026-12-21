@@ -70,6 +70,8 @@
     colour of the page behind it — black on black in dark mode.
   */
   --color-ink-muted: #6b6b6b;
+  /* Stronger dim label: 6.31:1 on surface-2 #f3f3f3 and 7.0:1 on white. */
+  --color-ink-dim: #595959;
   --color-muted: #6b6b6b;
   --color-faint: #707070;
   --color-select: #4f6ef7;
@@ -132,6 +134,8 @@
   --color-ink: #f1f1f2;
   --color-ink-2: #d3d3d6;
   --color-ink-muted: #a4a4a8;
+  /* Stronger dim label: 8.25:1 on surface-2 #1e2024 and 8.95:1 on surface. */
+  --color-ink-dim: #b8b8bc;
   --color-muted: #a4a4a8;
   --color-faint: #8d8d92;
   --color-select: #7d92ff;

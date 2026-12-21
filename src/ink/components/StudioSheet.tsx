@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ConstraintH, ConstraintV } from '../types';
 import { loadStyleSets, saveStyleSet, deleteStyleSet } from '../services/styleStore';
@@ -94,7 +94,7 @@ const ArtboardPresetGrid: React.FC<{ artboard: Artboard; onPick: (ab: Artboard) 
       if (!items.length) return null;
       return (
         <div key={group.label} className="space-y-1">
-          <div className="text-[9px] font-mono-tabular uppercase tracking-[0.16em] text-ink-muted">{group.label}</div>
+          <div className="text-[11px] font-mono-tabular uppercase tracking-[0.16em] text-ink-dim">{group.label}</div>
           <div className="grid grid-cols-2 gap-1.5">
             {items.map((ab) => {
               const active = artboard.width === ab.width && artboard.height === ab.height && (artboard.device ?? '') === (ab.device ?? '');
@@ -111,7 +111,7 @@ const ArtboardPresetGrid: React.FC<{ artboard: Artboard; onPick: (ab: Artboard) 
                   }`}
                 >
                   <span className="block truncate text-[11px] font-semibold text-ink">{ab.name}</span>
-                  <span className={`block font-mono-tabular text-[9px] ${active ? 'text-ink-2' : 'text-ink-muted'}`}>{ab.width}×{ab.height}</span>
+                  <span className={`block font-mono-tabular text-[11px] ${active ? 'text-ink-2' : 'text-ink-dim'}`}>{ab.width}×{ab.height}</span>
                 </button>
               );
             })}
@@ -146,41 +146,113 @@ const FrameChoice: React.FC<{ frame: DeviceFrame; active: boolean; testId: strin
   >
     <span className="flex min-w-0 flex-col">
       <span className="truncate text-[11px] font-semibold text-ink">{frame.name}</span>
-      <span className="font-mono-tabular text-[9px] text-ink-muted">{frame.screenWidth}×{frame.screenHeight}</span>
+      <span className="font-mono-tabular text-[11px] text-ink-dim">{frame.screenWidth}×{frame.screenHeight}</span>
     </span>
   </button>
 );
 
-/* Frame tab: name/current frame header, presets, No frame, Recent, all device
-   frames grouped by kind, then Board options. Task 9 turns the header into the
-   editable name field. */
+/* Frame tab: editable name field, current frame header, presets, No frame,
+   Recent, all device frames grouped by kind, then Board options. */
 const FramePickerPanel: React.FC<{
   artboard: Artboard;
   presets: Artboard[];
   recentDeviceIds: string[];
+  focusName?: boolean;
+  onRenameArtboard: (name: string) => void;
+  onFocusNameConsumed?: () => void;
   onPickPreset: (ab: Artboard) => void;
   onPickDevice: (deviceId: string) => void;
   onOpenBoardOptions: () => void;
-}> = ({ artboard, presets, recentDeviceIds, onPickPreset, onPickDevice, onOpenBoardOptions }) => {
+}> = ({ artboard, presets, recentDeviceIds, focusName, onRenameArtboard, onFocusNameConsumed, onPickPreset, onPickDevice, onOpenBoardOptions }) => {
   const current = deviceFrameFor(artboard.device);
   const frames = deviceFrameOptions();
   const recent = recentDeviceIds
     .map((id) => frames.find((f) => f.id === id))
     .filter((f): f is DeviceFrame => !!f);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const consumedRef = useRef(onFocusNameConsumed);
+  consumedRef.current = onFocusNameConsumed;
+  const [draft, setDraft] = useState(artboard.name);
+  useEffect(() => { setDraft(artboard.name); }, [artboard.name]);
+  useEffect(() => {
+    if (!focusName) return;
+    const timer = window.setTimeout(() => {
+      const input = inputRef.current;
+      if (!input) return;
+      input.focus();
+      input.select();
+      consumedRef.current?.();
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [focusName]);
+  const trimmed = draft.trim();
+  const canSave = trimmed.length > 0 && trimmed !== artboard.name;
+  const saveName = () => {
+    if (!canSave) return;
+    onRenameArtboard(trimmed);
+  };
+  const cancelName = () => {
+    setDraft(artboard.name);
+    inputRef.current?.blur();
+  };
   return (
     <div className="space-y-4">
+      <section className="space-y-2 rounded-xl border border-line bg-surface-2 p-3">
+        <label htmlFor="frame-name-input" className="block text-xs font-semibold text-ink-2">Board name</label>
+        <input
+          id="frame-name-input"
+          ref={inputRef}
+          data-testid="frame-name-input"
+          type="text"
+          aria-label="Board name"
+          value={draft}
+          maxLength={60}
+          onChange={(e) => setDraft(e.target.value.slice(0, 60))}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              saveName();
+            } else if (e.key === 'Escape') {
+              e.preventDefault();
+              e.stopPropagation();
+              cancelName();
+            }
+          }}
+          className="min-h-[44px] w-full rounded-xl border border-line bg-surface px-3 text-sm font-medium text-ink focus-ring"
+        />
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            data-testid="frame-name-save"
+            onClick={saveName}
+            disabled={!canSave}
+            className="min-h-[44px] min-w-[64px] flex-1 rounded-xl bg-[var(--wheel-accent)] px-3 text-xs font-semibold text-ink disabled:opacity-40 focus-ring"
+          >
+            Save
+          </button>
+          <button
+            type="button"
+            data-testid="frame-name-cancel"
+            onClick={cancelName}
+            className="min-h-[44px] min-w-[64px] flex-1 rounded-xl border border-line bg-surface px-3 text-xs font-semibold text-ink focus-ring"
+          >
+            Cancel
+          </button>
+        </div>
+      </section>
+
       <div data-testid="frame-current-head" className="rounded-xl border border-line bg-surface-2 px-3 py-2.5">
         <div className="flex items-center justify-between gap-2">
           <b className="min-w-0 truncate text-sm font-semibold text-ink">{artboard.name}</b>
           <span className="shrink-0 font-mono-tabular text-[11px] text-ink-2">{artboard.width}×{artboard.height}</span>
         </div>
-        <div className="mt-1 font-mono-tabular text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+        <div className="mt-1 font-mono-tabular text-[11px] uppercase tracking-[0.12em] text-ink-dim">
           {current ? `Frame · ${current.name}` : 'No frame'}
         </div>
       </div>
 
       <section className="space-y-2">
-        <h3 className="text-xs font-semibold text-ink-muted">Board presets</h3>
+        <h3 className="text-xs font-semibold text-ink-dim">Board presets</h3>
         <ArtboardPresetGrid artboard={artboard} presets={presets} onPick={onPickPreset} />
       </section>
 
@@ -193,14 +265,14 @@ const FramePickerPanel: React.FC<{
       >
         <span className="flex flex-col">
           <span className="text-xs font-semibold text-ink">No frame</span>
-          <span className="text-[11px] text-ink-muted">Plain board · keep current size</span>
+          <span className="text-[11px] text-ink-dim">Plain board · keep current size</span>
         </span>
         {!artboard.device && <Check size={16} className="shrink-0 text-ink-2" />}
       </button>
 
       {recent.length > 0 && (
         <section className="space-y-2">
-          <h3 className="text-xs font-semibold text-ink-muted">Recent</h3>
+          <h3 className="text-xs font-semibold text-ink-dim">Recent</h3>
           <div data-testid="frame-recent" className="grid grid-cols-2 gap-1.5">
             {recent.map((f) => (
               <FrameChoice key={f.id} frame={f} active={artboard.device === f.id} testId={`frame_recent_${f.id}`} onPick={() => onPickDevice(f.id)} />
@@ -210,13 +282,13 @@ const FramePickerPanel: React.FC<{
       )}
 
       <section className="space-y-2">
-        <h3 className="text-xs font-semibold text-ink-muted">Device frames</h3>
+        <h3 className="text-xs font-semibold text-ink-dim">Device frames</h3>
         {DEVICE_KIND_GROUPS.map(({ kind, label }) => {
           const items = frames.filter((f) => f.kind === kind);
           if (!items.length) return null;
           return (
             <div key={kind} className="space-y-1">
-              <div className="text-[9px] font-mono-tabular uppercase tracking-[0.16em] text-ink-muted">{label}</div>
+              <div className="text-[11px] font-mono-tabular uppercase tracking-[0.16em] text-ink-dim">{label}</div>
               <div className="grid grid-cols-2 gap-1.5">
                 {items.map((f) => (
                   <FrameChoice key={f.id} frame={f} active={artboard.device === f.id} testId={`device_frame_${f.id}`} onPick={() => onPickDevice(f.id)} />
@@ -372,6 +444,9 @@ interface StudioSheetProps {
   smartGuides: boolean;
   motion: MotionState;
   onChangeTab: (tab: SheetTab) => void;
+  focusName?: boolean;
+  onRenameArtboard: (name: string) => void;
+  onFocusNameConsumed?: () => void;
   onSelectTool: (tool: ToolId) => void;
   onUpdateNode: (id: string, patch: Partial<SceneNode>, commit?: boolean) => void;
   onOpenSource?: (id: string) => void;
@@ -534,7 +609,10 @@ export const StudioSheet: React.FC<StudioSheetProps> = ({
   snapToPixel,
   smartGuides,
   motion,
-  onChangeTab,
+  onChangeTab: onChangeTabProp,
+  focusName,
+  onRenameArtboard,
+  onFocusNameConsumed,
   onSelectTool,
   onUpdateNode,
   onOpenSource,
@@ -586,7 +664,7 @@ export const StudioSheet: React.FC<StudioSheetProps> = ({
   const [wheelCfg, setWheelCfg] = useState<WheelSettings>(loadWheelSettings());
   const wheelPal = wheelCfg.palette;
   useEffect(() => subscribeWheelSettings(() => setWheelCfg({ ...loadWheelSettings() })), []);
-  const [sheetH, setSheetH] = useState(38);
+  const [sheetH, setSheetH] = useState(50);
   const [uniform, setUniform] = useState(false);
   const dragRef = useRef<{ startY: number; startH: number } | null>(null);
   /*
@@ -597,8 +675,12 @@ export const StudioSheet: React.FC<StudioSheetProps> = ({
   */
   const sheetRef = useRef<HTMLElement | null>(null);
   const dragFrame = useRef(0);
-  const liveH = useRef(38);
-  const SNAP_HEIGHTS = [30, 60, 92];
+  const liveH = useRef(50);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const scrollByTabRef = useRef<Record<string, number>>({});
+  const selectedIdsRef = useRef(selectedIds);
+  selectedIdsRef.current = selectedIds;
+  const SNAP_HEIGHTS = [30, 50, 92];
   const snapSheetH = (h: number) => SNAP_HEIGHTS.reduce((a, b) => (Math.abs(b - h) < Math.abs(a - h) ? b : a));
   const onHandleDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -801,8 +883,10 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
   // the wheel's pointerup opens the panel, then the browser's click event lands on whatever
   // sheet button sits under the finger and fires it (pen tool bug). Ignore clicks for 300ms.
   const openedAtRef = useRef(0);
-  useEffect(() => {
-    if (activeTab) openedAtRef.current = performance.now();
+  const prevOpenTabRef = useRef<SheetTab>(null);
+  useLayoutEffect(() => {
+    if (activeTab && !prevOpenTabRef.current) openedAtRef.current = performance.now();
+    prevOpenTabRef.current = activeTab;
   }, [activeTab]);
   useEffect(() => {
     if (!activeTab || !inApp()) return;
@@ -827,8 +911,24 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
     if (!activeTab) return;
     tabRefs.current[activeTab]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [activeTab]);
+  const onChangeTab = useCallback((tab: SheetTab) => {
+    if (activeTab && bodyRef.current) scrollByTabRef.current[activeTab] = bodyRef.current.scrollTop;
+    onChangeTabProp(tab);
+  }, [activeTab, onChangeTabProp]);
+  useLayoutEffect(() => {
+    if (!activeTab) return;
+    const body = bodyRef.current;
+    if (!body) return;
+    body.scrollTop = scrollByTabRef.current[activeTab] ?? 0;
+    if (activeTab !== 'layers' || selectedIdsRef.current.length === 0) return;
+    const raf = requestAnimationFrame(() => {
+      const row = body.querySelector<HTMLElement>(`[data-layer-row="${selectedIdsRef.current[0]}"]`);
+      row?.scrollIntoView({ block: 'nearest' });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [activeTab]);
   const swallowJustOpenedClick = (e: React.MouseEvent) => {
-    if (performance.now() - openedAtRef.current < 300) {
+    if (e.detail > 0 && performance.now() - openedAtRef.current < 300) {
       e.stopPropagation();
       e.preventDefault();
     }
@@ -1000,6 +1100,21 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
   })();
 
   return createPortal(
+    <>
+    <button
+      type="button"
+      data-testid="sheet-scrim"
+      aria-label="Close panel"
+      onPointerDown={(e) => {
+        e.preventDefault();
+        onChangeTab(null);
+      }}
+      onClick={() => {
+        if (performance.now() - openedAtRef.current < 300) return;
+        onChangeTab(null);
+      }}
+      className="fixed inset-0 z-30 cursor-default bg-black/35 md:hidden"
+    />
     <aside
       ref={sheetRef}
       aria-label="Studio panel"
@@ -1102,7 +1217,7 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
 
 
       {/* Scrollable Sheet Body */}
-      <div className="ns-body flex-1 overflow-y-auto studio-scroll p-4 space-y-5">
+      <div ref={bodyRef} data-testid="sheet-body" className="ns-body flex-1 overflow-y-auto studio-scroll p-4 space-y-5">
         {/* ================= MOTION LAB CATALOGUE ================= */}
         {/* ================= TRUE SOURCE (blocks.so) ================= */}
         {(isBs || isBu) && activeTab === 'inspector' ? (
@@ -3117,6 +3232,9 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
             artboard={artboard}
             presets={ARTBOARD_PRESETS}
             recentDeviceIds={recentDeviceIds}
+            focusName={focusName}
+            onRenameArtboard={onRenameArtboard}
+            onFocusNameConsumed={onFocusNameConsumed}
             onPickPreset={(ab) => { onChangeArtboard(ab); onChangeTab(null); }}
             onPickDevice={onPickDevice}
             onOpenBoardOptions={onOpenBoardOptions}
@@ -3137,7 +3255,7 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
             </button>
 
             <section className="space-y-2">
-              <h3 className="text-xs font-semibold text-ink-muted">Scene Stack ({nodes.length})</h3>
+              <h3 className="text-xs font-semibold text-ink-dim">Scene Stack ({nodes.length})</h3>
               <div className="space-y-1.5">
                 {[...nodes].reverse().map((node, revIdx) => {
                   const actualIdx = nodes.length - 1 - revIdx;
@@ -3145,6 +3263,8 @@ const RB_COUNT = BENCHO_BLOCKS.filter((b) => b.source === 'reactbits').length;
                   return (
                     <div
                       key={node.id}
+                      data-layer-row={node.id}
+                      data-selected={isSel}
                       className={`min-h-[52px] px-3 py-1.5 rounded-xl border flex items-center justify-between gap-2 ${
                         isSel
                           ? 'border-[var(--wheel-accent)] bg-surface-2'
@@ -4798,7 +4918,8 @@ export default function Demo() {
         <div>{meta.footR}</div>
       </div>
       {!inApp() && <div className="ns-home" aria-hidden="true" />}
-    </aside>,
+    </aside>
+    </>,
     document.body,
   );
 };

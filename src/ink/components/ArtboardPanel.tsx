@@ -59,7 +59,7 @@ export const ArtboardPanel: React.FC<ArtboardPanelProps> = ({
   const locked = device !== null;
   const maxR = Math.max(0, Math.floor(Math.min(artboard.width, artboard.height) / 2));
   const radius = Math.min(artboard.radius ?? 16, maxR);
-  const label = (artboard.name.split(' ')[0] || 'AB').toUpperCase().slice(0, 6);
+  const label = (artboard.name.split(' ')[0] || 'AB').toUpperCase();
 
   const commitSize = (which: 'w' | 'h', raw: string) => {
     if (locked) {

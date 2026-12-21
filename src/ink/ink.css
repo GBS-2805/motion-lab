@@ -10,8 +10,8 @@
   --studio-muted: #64748B;
   --studio-accent: #EB631B;
 
-  /* Corner-wheel caption (ASSETS / TOOLS): readable on the pink goo. */
-  --wheel-caption: #3B1F4A;
+  /* Corner-wheel caption (ASSETS / TOOLS): 15.86:1 on light canvas #f9f9f9. */
+  --wheel-caption: #2B1437;
 }
 
 html.dark {
@@ -20,7 +20,8 @@ html.dark {
   --studio-ink: #F4EFE6;
   --studio-muted: #71717A;
   --studio-accent: #EB631B;
-  --wheel-caption: #E3B4F5;
+  /* 13.64:1 on dark canvas #0e0e10. */
+  --wheel-caption: #F2CCFF;
 }
 
 .font-mono-tabular {
@@ -86,6 +87,35 @@ html.dark {
   }
 }
 
+/* On narrow phones the centred selection row reaches both compact corner
+   buttons. With a selection open, keep both 48px corners as icon-only pills
+   (their accessible names stay Add/Tools) so every control remains reachable
+   without overlapping the row or the thumb bar. */
+@media (max-width: 389px) {
+  .phone-selection-row [data-testid="corner-add-button"],
+  .phone-selection-row [data-testid="corner-tools-button"] {
+    width: 48px;
+    min-width: 48px;
+    padding-left: 0;
+    padding-right: 0;
+    justify-content: center;
+  }
+  .phone-selection-row [data-testid="corner-add-word"],
+  .phone-selection-row [data-testid="corner-tools-word"] {
+    display: none;
+  }
+}
+@media (max-width: 339px) {
+  .phone-selection-row [data-testid="mobile-selection-row"] > div:last-child {
+    gap: 2px;
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+  .phone-selection-row [data-testid="mobile-selection-row"] > div:last-child > button {
+    width: 44px;
+  }
+}
+
 /* ---------------------------------------------------------------------------
    Native full-screen sheet frame (phone). The desktop drawer keeps its old
    chrome; at 767px and below every panel opens as the same 393-wide page:
@@ -96,7 +126,8 @@ html.dark {
 .native-sheet {
   --ns-bg: #EFECE4;
   --ns-ink: #121211;
-  --ns-muted: #726E67;
+  /* 6.17:1 on the light sheet surface #EFECE4. */
+  --ns-muted: #5A5650;
   --ns-line: rgba(18, 18, 17, 0.14);
   --ns-card: rgba(255, 255, 255, 0.5);
   --ns-lav: #B583CE;
@@ -105,7 +136,8 @@ html.dark {
 html.dark .native-sheet {
   --ns-bg: #0A0A0C;
   --ns-ink: #F2EEE6;
-  --ns-muted: #8E8A93;
+  /* 8.08:1 on the dark sheet surface #0A0A0C. */
+  --ns-muted: #A8A4AD;
   --ns-line: rgba(242, 238, 230, 0.13);
   --ns-card: rgba(242, 238, 230, 0.045);
   --ns-lav: #E2B6F6;
@@ -115,27 +147,23 @@ html.dark .native-sheet {
 
 @media (max-width: 767px) {
   .native-sheet {
-    inset: 0 !important;
+    /* The phone sheet is a bottom sheet at --sheet-h (default 50vh), not a
+       full-screen page: keep the rounded top and the drag handle. */
     width: auto !important;
     max-width: none !important;
-    height: 100dvh !important;
-    max-height: none !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    padding-top: env(safe-area-inset-top, 0px) !important;
-    padding-bottom: 0 !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
     background: var(--ns-bg) !important;
   }
   .native-sheet .ns-top {
-    display: flex; height: 56px; padding: 0 16px; flex: none;
+    display: flex; height: 56px; padding: 0 12px; flex: none;
     align-items: center; gap: 10px;
   }
   .native-sheet .ns-round {
-    width: 36px; height: 36px; border-radius: 50%; flex: none;
+    width: 44px; height: 44px; border-radius: 50%; flex: none;
     border: 1px solid var(--ns-line); background: transparent;
     color: var(--ns-ink); display: grid; place-items: center;
   }
-  .native-sheet .ns-round.ns-sm { width: 34px; height: 34px; color: var(--ns-muted); }
+  .native-sheet .ns-round.ns-sm { width: 44px; height: 44px; color: var(--ns-muted); }
   .native-sheet .ns-round svg { width: 18px; height: 18px; }
   .native-sheet .ns-round.ns-sm svg { width: 14px; height: 14px; }
   .native-sheet .ns-title { flex: 1; min-width: 0; }
@@ -145,13 +173,13 @@ html.dark .native-sheet {
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .native-sheet .ns-title span {
-    display: block; margin-top: 3px; color: var(--ns-muted);
+    display: block; margin-top: 4px; color: var(--ns-muted);
     font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 6.4px; letter-spacing: 0.15em;
+    font-size: 11px; letter-spacing: 0.1em;
   }
-  .native-sheet .ns-drag { display: none !important; }
+  .native-sheet .ns-drag { display: flex !important; min-height: 28px; padding-top: 12px; padding-bottom: 6px; }
   .native-sheet .ns-tabs {
-    height: 38px; padding: 0 16px !important; gap: 2px;
+    height: auto; min-height: 52px; padding: 4px 12px !important; gap: 2px;
     border-bottom: 1px solid var(--ns-line);
     scrollbar-width: none;
   }
@@ -159,8 +187,8 @@ html.dark .native-sheet {
   .native-sheet .ns-body { scrollbar-width: none; }
   .native-sheet .ns-body::-webkit-scrollbar { display: none; }
   .native-sheet .ns-tab {
-    min-height: 28px !important; padding: 0 9px !important;
-    border-radius: 8px !important; font-size: 8.5px !important;
+    min-height: 44px !important; padding: 0 10px !important;
+    border-radius: 10px !important; font-size: 11px !important;
     font-weight: 650; color: var(--ns-muted) !important;
     background: transparent !important;
   }
@@ -170,25 +198,22 @@ html.dark .native-sheet {
   }
   .native-sheet .ns-tabclose { display: none !important; }
   .native-sheet .ns-body {
-    padding: 15px 16px 0 !important;
-    margin-bottom: 95px;
+    padding: 14px 16px 24px !important;
+    margin-bottom: 0;
   }
   .native-sheet .ns-foot {
-    display: flex; position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 24px;
+    display: flex; position: static; flex: none; height: 32px; padding: 0 16px;
+    border-top: 1px solid var(--ns-line); background: var(--ns-bg);
     align-items: center; justify-content: space-between;
     font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 6.2px; letter-spacing: 0.1em; color: var(--ns-muted);
+    font-size: 11px; letter-spacing: 0.06em; color: var(--ns-muted);
   }
   .native-sheet .ns-foot .state { display: flex; align-items: center; gap: 6px; }
   .native-sheet .ns-foot .state i {
     width: 5px; height: 5px; border-radius: 50%;
     background: #638BFF; display: block;
   }
-  .native-sheet .ns-home {
-    display: block; position: absolute; bottom: 8px; left: 50%;
-    transform: translateX(-50%); width: 112px; height: 4px;
-    border-radius: 9px; background: var(--ns-ink); opacity: 0.3;
-  }
+  .native-sheet .ns-home { display: none !important; }
 }
 
 /* Icons panel on the native frame: the mockup's 60px cards and mono counts. */

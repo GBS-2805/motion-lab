@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { reflowNodes } from './services/constraints';
 import { decodeBoard } from './services/boardLink';
 import { setTheme as applyTheme, storedTheme, subscribeTheme } from '../lib/theme';
@@ -60,6 +61,9 @@ import { TesterOverlay } from './components/TesterOverlay';
 import { SwapIconSheet, type SwapTarget } from './components/SwapIconSheet';
 import { ensureCatalog, getCatalog, type IconGeom } from './services/blockIcons';
 import { GooeyToolWheel, WheelItem } from './components/GooeyToolWheel';
+import { MobileThumbBar, MobileSelectionRow } from './components/MobileThumbBar';
+import { CanvasQuickMenu, type CanvasQuickMenuKind } from './components/CanvasQuickMenu';
+import { MobileGuide } from './components/MobileGuide';
 import { WheelSettingsSheet } from './components/WheelSettingsSheet';
 import { exportPoster, exportPosterBlob, exportSvg } from './services/posterExport';
 import { blockCardElement, blockCssText, downloadBlockCss, downloadBlockHtml, downloadBlockPng, downloadBlockZip } from './services/htmlExport';
@@ -76,6 +80,16 @@ import { renderBoardThumb } from './services/boardThumb';
 import { boardCloud, type BoardMeta } from './services/boardCloud';
 
 const MAX_HISTORY = 100;
+
+function normalizeRotation(deg: number): number {
+  return ((deg + 180) % 360 + 360) % 360 - 180;
+}
+
+function vibrateLight(): void {
+  if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+    navigator.vibrate(8);
+  }
+}
 
 function sanitizeArtboards(raw: unknown, base: Artboard): Artboard[] {
   if (Array.isArray(raw)) {
@@ -105,6 +119,8 @@ function sanitizeArtboards(raw: unknown, base: Artboard): Artboard[] {
 
 // Local-first paint: the last saved board renders on the very first frame,
 // so the demo scene never flashes while cloud sync resolves (bug fix, Dec 3, 2026).
+const MOBILE_GUIDE_KEY = 'ink-mobile-guide-v1';
+
 const INITIAL_BOARD_ID = boardCloud.lastOpenId() || 'default';
 const LOCAL_BOOT = (() => {
   const shared = typeof location !== 'undefined' ? decodeBoard(location.hash) : null;
@@ -170,10 +186,15 @@ export const App: React.FC = () => {
   const [activeTool, setActiveTool] = useState<ToolId>('select');
   const [activeAsset, setActiveAsset] = useState<'shapes' | 'kits' | 'images' | 'icons' | 'figma'>('shapes');
   const [activeSheet, setActiveSheet] = useState<SheetTab>(null);
+  const [frameNameFocus, setFrameNameFocus] = useState(false);
   const [wheelsOpen, setWheelsOpen] = useState<'left' | 'right' | null>(null);
   const [focusMode, setFocusMode] = useState(false);
   const [canvasBusy, setCanvasBusy] = useState(false);
   const [textEditing, setTextEditing] = useState(false);
+  const [quickMenu, setQuickMenu] = useState<{ kind: CanvasQuickMenuKind; x: number; y: number } | null>(null);
+  const rotateBaselineRef = useRef<SceneNode[] | null>(null);
+  const rotateLiveRef = useRef<SceneNode[] | null>(null);
+  const rotateStepRef = useRef<number | null>(null);
   const [sourceFor, setSourceFor] = useState<string | null>(null);
   const [wheelSettingsOpen, setWheelSettingsOpen] = useState(false);
   const [wheelPalette, setWheelPalette] = useState<'goo' | 'heat'>(() => loadWheelSettings().palette);
@@ -186,6 +207,16 @@ export const App: React.FC = () => {
     }
     setActiveSheet(tab);
   }, []);
+
+  const openFrameSheet = useCallback((options?: { focusName?: boolean }) => {
+    setArtboardPanelId(null);
+    setFrameNameFocus(!!options?.focusName);
+    openStudioSheet('frame');
+  }, [openStudioSheet]);
+
+  useEffect(() => {
+    if (activeSheet !== 'frame') setFrameNameFocus(false);
+  }, [activeSheet]);
 
   const toggleStudioSheet = useCallback((tab: Exclude<SheetTab, null>) => {
     if (tab === 'shapes' || tab === 'kits' || tab === 'images' || tab === 'figma') {
@@ -246,7 +277,7 @@ export const App: React.FC = () => {
   }, []);
 
   // Live aria-live announcement
-  const [announcement, setAnnouncement] = useState<string>('');
+  const [announcement, setAnnouncement] = useState<{ message: string; undo: boolean } | null>(null);
   const [atomPick, setAtomPick] = useState<{ nodeId: string; atomId: string; atom: BlockAtom } | null>(null);
   /* Pieces of the catalogue blocks, reported by LabLayer after each collect. */
   const [labAtoms, setLabAtoms] = useState<Record<string, BlockAtom[]>>({});
@@ -268,6 +299,7 @@ export const App: React.FC = () => {
   }, []);
   const [selScreenBox, setSelScreenBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const announceTimerRef = useRef<number | null>(null);
+  const undoRef = useRef<() => void>(() => {});
 
   // ---- Phone (mobile-first) shell: boards list / canvas.
   // Desktop keeps the existing single-tree layout untouched.
@@ -284,6 +316,14 @@ export const App: React.FC = () => {
   });
   const phoneNavRef = useRef<'boards' | 'canvas'>(phoneNav);
   phoneNavRef.current = phoneNav;
+  const [guideOpen, setGuideOpen] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia('(max-width: 699px)').matches) return false;
+    try {
+      return localStorage.getItem(MOBILE_GUIDE_KEY) !== 'done';
+    } catch {
+      return true;
+    }
+  });
   const [boards, setBoards] = useState<BoardMeta[]>(() => boardCloud.ensureIndex());
   const [activeBoardId, setActiveBoardId] = useState<string>(INITIAL_BOARD_ID);
   const activeBoardIdRef = useRef(INITIAL_BOARD_ID);
@@ -295,12 +335,18 @@ export const App: React.FC = () => {
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
-  const announce = useCallback((msg: string) => {
-    setAnnouncement(msg);
+  const announce = useCallback((msg: string, options?: { undo?: boolean; durationMs?: number }) => {
+    const undo = !!options?.undo;
+    setAnnouncement({ message: msg, undo });
     if (announceTimerRef.current) window.clearTimeout(announceTimerRef.current);
     announceTimerRef.current = window.setTimeout(() => {
-      setAnnouncement('');
-    }, 2600);
+      announceTimerRef.current = null;
+      setAnnouncement(null);
+    }, options?.durationMs ?? (undo ? 5000 : 2400));
+  }, []);
+
+  useEffect(() => () => {
+    if (announceTimerRef.current) window.clearTimeout(announceTimerRef.current);
   }, []);
 
   /* Focus mode and the phone corner tools. Opening a sheet, leaving Select,
@@ -315,6 +361,18 @@ export const App: React.FC = () => {
       setWheelsOpen(null);
     }
   }, [activeSheet, activeTool, textEditing, focusMode]);
+
+  /* The long-press quick menu closes when its context changes. */
+  useEffect(() => {
+    if (quickMenu) setQuickMenu(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTool, activeSheet, selectedIds, focusMode, phoneNav]);
+
+  useEffect(() => {
+    rotateBaselineRef.current = null;
+    rotateLiveRef.current = null;
+    rotateStepRef.current = null;
+  }, [selectedIds, activeTool, activeSheet, quickMenu]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -442,10 +500,25 @@ export const App: React.FC = () => {
       }
       setNodes(nextNodes);
       setHistoryTick((t) => t + 1);
-      if (label) announce(label);
+      if (label) announce(label, { undo: true });
     },
     [snapshotCurrent, announce]
   );
+
+  const finishGuide = useCallback(() => {
+    try {
+      localStorage.setItem(MOBILE_GUIDE_KEY, 'done');
+    } catch {
+      /* storage off: still close for this visit */
+    }
+    setGuideOpen(false);
+    requestAnimationFrame(() => {
+      const canvas = document.querySelector<HTMLElement>('[role="application"]');
+      if (!canvas) return;
+      if (!canvas.hasAttribute('tabindex')) canvas.setAttribute('tabindex', '-1');
+      canvas.focus({ preventScroll: true });
+    });
+  }, []);
 
   const handleUndo = useCallback(() => {
     const prev = undoStackRef.current.pop();
@@ -464,8 +537,12 @@ export const App: React.FC = () => {
     }
     setTokens(prev.tokens);
     setHistoryTick((t) => t + 1);
+    setAnnouncement((cur) => (cur ? { ...cur, undo: false } : cur));
     announce('Undid last action');
   }, [snapshotCurrent, announce]);
+  useEffect(() => {
+    undoRef.current = handleUndo;
+  }, [handleUndo]);
 
   const handleRedo = useCallback(() => {
     const next = redoStackRef.current.pop();
@@ -548,8 +625,7 @@ export const App: React.FC = () => {
       nodes.map((n) => (n.id === sel.id ? { ...n, iconOverrides: { ...pick.overrides } } : n)),
       `Switched variant to ${label}`
     );
-    announce(`Switched variant to ${label}`);
-  }, [selectedIds, nodes, commitNodes, announce]);
+  }, [selectedIds, nodes, commitNodes]);
 
   const variantChip = useMemo(() => {
     if (selectedIds.length !== 1) return null;
@@ -816,7 +892,6 @@ export const App: React.FC = () => {
       const created = placeClearOf(nodes, [node], keepVisible);
       commitNodes([...nodes, ...created], `Dropped ${e.name}`);
       setSelectedIds(created.map((c) => c.id));
-      announce(`Dropped ${e.name}`);
       if (window.innerWidth < 768) setDsOpen(false);
     },
     [artboard, nodes, commitNodes, dropZone]
@@ -1076,8 +1151,7 @@ export const App: React.FC = () => {
     if (selectedIds.length < 2) return;
     const gid = 'grp_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     commitNodes(nodesRef.current.map((n) => (selectedIds.includes(n.id) ? { ...n, groupId: gid } : n)), 'Grouped selection');
-    announce('Grouped selection');
-  }, [selectedIds, commitNodes, announce]);
+  }, [selectedIds, commitNodes]);
 
   const [ungroupTick, setUngroupTick] = useState(0);
   const handleUngroupSel = useCallback(() => {
@@ -1085,7 +1159,6 @@ export const App: React.FC = () => {
     const has = nodesRef.current.some((n) => selectedIds.includes(n.id) && n.groupId);
     if (has) {
       commitNodes(nodesRef.current.map((n) => (selectedIds.includes(n.id) ? { ...n, groupId: undefined } : n)), 'Ungrouped selection');
-      announce('Ungrouped selection');
       return;
     }
     if (selectedIds.length === 1) {
@@ -1132,10 +1205,10 @@ export const App: React.FC = () => {
     const vw = window.innerWidth;
     const vh = window.innerHeight - 120;
     // Fit the whole device (bezel, buttons, laptop deck), not just the screen.
-    const fit = fitDeviceViewport(artboard, vw, vh);
+    const fit = fitDeviceViewport(artboard, vw, vh, isPhone);
     setViewport({ panX: fit.panX, panY: fit.panY, zoom: fit.zoom, rotation: 0 });
     announce('Zoomed to fit board');
-  }, [artboard.width, artboard.height, artboard.device, announce]);
+  }, [artboard.width, artboard.height, artboard.device, isPhone, announce]);
 
   const handleZoomToSelection = useCallback(() => {
     const sel = nodes.filter((n) => selectedIds.includes(n.id));
@@ -1408,6 +1481,16 @@ export const App: React.FC = () => {
     announce('Deleted artboard');
   }, [announce]);
 
+  /* Frame and preset picks push one history snapshot before they change the
+     board, so one Undo restores the old frame and any reflow with it. */
+  const pushBoardHistory = useCallback(() => {
+    undoStackRef.current.push(snapshotCurrent());
+    if (undoStackRef.current.length > MAX_HISTORY) undoStackRef.current.shift();
+    redoStackRef.current = [];
+    lastCommitKeyRef.current = '';
+    setHistoryTick((t) => t + 1);
+  }, [snapshotCurrent]);
+
   const handleUpdateArtboard = useCallback((id: string, patchArtboard: Partial<Artboard>) => {
     const prevBoard = artboardsRef.current.find((a) => a.id === id);
     if (!prevBoard) return;
@@ -1419,17 +1502,39 @@ export const App: React.FC = () => {
       nextBoard.height = frame.screenHeight;
       // Picking a different model renames the board; its tag chip follows the name.
       if ((prevBoard.device ?? '') !== frame.id) nextBoard.name = frame.name;
-      if (patchArtboard.device) rememberDevice(frame.id);
     } else {
       nextBoard.deviceFinish = undefined;
     }
+    const nextRecord = nextBoard as unknown as Record<string, unknown>;
+    const prevRecord = prevBoard as unknown as Record<string, unknown>;
+    if (!Object.keys(nextRecord).some((key) => nextRecord[key] !== prevRecord[key])) return;
+    if (frame && patchArtboard.device) rememberDevice(frame.id);
+    pushBoardHistory();
     setArtboards((prev) => prev.map((a) => (a.id === id ? nextBoard : a)));
     // Picking or clearing a device frame changes the screen size; refit the board.
     if ((prevBoard.device ?? '') !== (nextBoard.device ?? '')) {
-      const fit = fitDeviceViewport(nextBoard, window.innerWidth, window.innerHeight - 120);
+      const fit = fitDeviceViewport(nextBoard, window.innerWidth, window.innerHeight - 120, isPhone);
       setViewport({ panX: fit.panX, panY: fit.panY, zoom: fit.zoom, rotation: 0 });
     }
-  }, [rememberDevice]);
+    announce(
+      patchArtboard.device !== undefined && nextBoard.device
+        ? `Frame set to ${nextBoard.name}`
+        : `Artboard set to ${nextBoard.name}`,
+      { undo: true }
+    );
+  }, [isPhone, rememberDevice, pushBoardHistory, announce]);
+
+  const handleRenameArtboard = useCallback((rawName: string) => {
+    const id = activeArtboardIdRef.current;
+    const prevBoard = artboardsRef.current.find((a) => a.id === id);
+    const name = rawName.trim().slice(0, 60);
+    if (!prevBoard || !name || prevBoard.name === name) return;
+    pushBoardHistory();
+    setArtboard((prev) => ({ ...prev, name }));
+    setActiveSheet(null);
+    setFrameNameFocus(false);
+    announce(`Renamed board to ${name}`, { undo: true });
+  }, [pushBoardHistory, announce]);
 
   const handlePickDevice = useCallback((deviceId: string) => {
     handleUpdateArtboard(activeArtboardIdRef.current, { device: deviceId || undefined });
@@ -1446,9 +1551,8 @@ export const App: React.FC = () => {
       setActiveArtboardId(id);
       setViewport((vp) => ({ ...vp, panX: 0, panY: 16 }));
     }
-    setArtboardPanelId(null);
-    openStudioSheet('frame');
-  }, [openStudioSheet]);
+    openFrameSheet();
+  }, [openFrameSheet]);
 
   const handleSharePoster = useCallback(async () => {
     try {
@@ -1797,16 +1901,19 @@ export const App: React.FC = () => {
         } as unknown as SceneNode;
         commitNodes([...nodes, imgNode], `Imported ${imgNode.name}`);
         setSelectedIds([imgNode.id]);
-        announce(`Imported ${imgNode.name}`);
       };
       img.src = dataUrl;
     };
     reader.readAsDataURL(file);
-  }, [artboard, nodes, commitNodes, announce]);
+  }, [artboard, nodes, commitNodes]);
 
   const canUndo = undoStackRef.current.length > 0 || historyTick < 0;
   const canRedo = redoStackRef.current.length > 0;
   const wheelBasePaused = activeSheet !== null || activeTool !== 'select' || textEditing || canvasBusy;
+  const hasPhoneSelection = isPhone && !focusMode && activeSheet === null && wheelsOpen === null && selectedIds.length > 0 && !textEditing;
+  const toastBottom = isPhone
+    ? `calc(env(safe-area-inset-bottom, 0px) + ${136 + (variantChip ? 50 : 0)}px)`
+    : selectedIds.length > 0 ? '212px' : '208px';
 
   if (isPhone && phoneNav === 'boards') {
     return (
@@ -1825,7 +1932,7 @@ export const App: React.FC = () => {
         {announcement && (
           <div role="status" aria-live="polite" className="pointer-events-none fixed bottom-8 left-1/2 -translate-x-1/2 z-50 px-3 w-full max-w-[380px]">
             <div className="px-3 py-1 rounded-full bg-surface/90  text-[10px] font-medium tracking-wider uppercase text-ink backdrop-blur-md text-center shadow-sm">
-              {announcement}
+              {announcement.message}
             </div>
           </div>
         )}
@@ -1835,7 +1942,7 @@ export const App: React.FC = () => {
 
 
   return (
-    <div className={`relative w-full h-full overflow-hidden bg-canvas text-ink ${focusMode ? 'focus-mode' : ''}`}>
+    <div className={`relative w-full h-full overflow-hidden bg-canvas text-ink ${focusMode ? 'focus-mode' : ''} ${hasPhoneSelection ? 'phone-selection-row' : ''}`}>
       {/* Floating Top Utility Bar */}
       {!focusMode && (<TopBar
         artboard={artboard}
@@ -1849,13 +1956,14 @@ export const App: React.FC = () => {
         onSelectArtboard={(ab) => {
           /* Keep the artboard's own id: replacing it with the preset id
              desyncs activeArtboardId and every later pick/update no-ops. */
+          pushBoardHistory();
           const frame = deviceFrameFor(ab.device);
           const next = frame ? { ...ab, width: frame.screenWidth, height: frame.screenHeight } : ab;
           setArtboard((prev) => ({ ...prev, name: next.name, width: next.width, height: next.height, device: next.device, deviceFinish: next.deviceFinish }));
           // Refit around the new screen size and device frame.
-          const fit = fitDeviceViewport(next, window.innerWidth, window.innerHeight - 120);
+          const fit = fitDeviceViewport(next, window.innerWidth, window.innerHeight - 120, isPhone);
           setViewport({ panX: fit.panX, panY: fit.panY, zoom: fit.zoom, rotation: 0 });
-          announce(`Switched board to ${ab.name}`);
+          announce(`Switched board to ${ab.name}`, { undo: true });
         }}
         onToggleTheme={() => {
           setTheme((prev) => {
@@ -1867,11 +1975,13 @@ export const App: React.FC = () => {
         onOpenSheet={(tab) => {
           if (!tab) setActiveSheet(null);
           else if (tab === 'frame') {
-            setArtboardPanelId(null);
-            openStudioSheet('frame');
+            openFrameSheet();
           } else toggleStudioSheet(tab);
         }}
+        onOpenFrame={openFrameSheet}
         onZoomFit={handleZoomToFit}
+        onZoomIn={handleZoomIn}
+        onZoomOut={handleZoomOut}
         onDuplicate={handleDuplicate}
         onDelete={handleDelete}
         onCycleGrid={() => {
@@ -1888,7 +1998,7 @@ export const App: React.FC = () => {
         onSaveFile={handleSaveBoardFile}
         onOpenFile={() => boardFileRef.current?.click()}
         variant={isPhone ? 'phone' : 'desktop'}
-        onBack={() => { setAnnouncement(''); setPhoneNav('boards'); }}
+        onBack={() => { setAnnouncement(null); setPhoneNav('boards'); }}
         boardTheme={theme}
         onImportImage={() => importImageRef.current?.click()}
         onShare={handleSharePoster}
@@ -1994,6 +2104,16 @@ export const App: React.FC = () => {
           }}
           onAnnounce={announce}
           onZoomToSelection={handleZoomToSelection}
+          onZoomToFit={handleZoomToFit}
+          touchPanOnEmpty={isPhone}
+          onLongPressEmpty={(x, y) => {
+            setWheelsOpen(null);
+            setQuickMenu({ kind: 'empty', x, y });
+          }}
+          onLongPressSelection={(x, y) => {
+            setWheelsOpen(null);
+            setQuickMenu({ kind: 'selection', x, y });
+          }}
           onOpenEditSheet={() => setActiveSheet('inspector')}
           onInteractionChange={setCanvasBusy}
           onTextEditChange={setTextEditing}
@@ -2035,16 +2155,29 @@ export const App: React.FC = () => {
       })()}
 
 {/* Live Status Cue when present */}
-      {announcement && activeSheet === null && !focusMode && (
+      {announcement && activeSheet === null && !focusMode && !(isPhone && wheelsOpen !== null) && (
         <div
           role="status"
           aria-live="polite"
-          className={`pointer-events-none fixed ${
-            selectedIds.length > 0 ? 'bottom-[212px]' : 'bottom-[208px]'
-          } left-1/2 -translate-x-1/2 z-20 px-3`}
+          data-testid="status-toast"
+          className="pointer-events-none fixed left-1/2 -translate-x-1/2 z-30 px-3 max-w-[calc(100vw-24px)]"
+          style={{ bottom: toastBottom }}
         >
-          <div className="px-3 py-1 rounded-full bg-surface/90  text-[10px] font-medium tracking-wider uppercase text-ink backdrop-blur-md whitespace-nowrap shadow-sm">
-            {announcement}
+          <div className="flex min-h-[44px] items-center gap-2 rounded-full border border-line bg-surface/95 pl-3.5 pr-1.5 py-1 text-ink shadow-lg backdrop-blur-md">
+            <span data-testid="status-toast-message" className="min-w-0 truncate text-xs font-medium">
+              {announcement.message}
+            </span>
+            {announcement.undo && canUndo && (
+              <button
+                type="button"
+                data-testid="toast-undo"
+                aria-label="Undo"
+                onClick={() => undoRef.current()}
+                className="pointer-events-auto shrink-0 min-w-[44px] min-h-[44px] px-3 rounded-full bg-[var(--wheel-accent)] text-[#18181B] text-xs font-bold flex items-center justify-center gap-1 focus-ring"
+              >
+                <Undo2 size={13} strokeWidth={2.4} aria-hidden="true" /> Undo
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -2140,88 +2273,181 @@ export const App: React.FC = () => {
         );
       })()}
 
-      {/* Phone thumb pocket: undo/redo nestled between the wheels (user's placement, restored) */}
-      {isPhone && !focusMode && (
-        <div className="fixed bottom-[4px] left-1/2 -translate-x-1/2 pb-safe z-40 flex items-center gap-4">
-          <button type="button" onClick={handleUndo} disabled={!canUndo} aria-label="Undo" className={`w-10 h-10 flex items-center justify-center ${'text-ink-muted'} disabled:opacity-35 focus-ring`}>
-            <Undo2 size={22} />
-          </button>
-          <button type="button" onClick={handleRedo} disabled={!canRedo} aria-label="Redo" className={`w-10 h-10 flex items-center justify-center ${'text-ink-muted'} disabled:opacity-35 focus-ring`}>
-            <Redo2 size={22} />
-          </button>
-        </div>
+      {/* Phone one-thumb bar: Undo, Redo, Fit, Layers and Frame at the bottom. */}
+      {isPhone && !focusMode && activeSheet === null && wheelsOpen === null && (
+        <MobileThumbBar
+          canUndo={canUndo}
+          canRedo={canRedo}
+          onUndo={handleUndo}
+          onRedo={handleRedo}
+          onFit={handleZoomToFit}
+          onLayers={() => setActiveSheet('layers')}
+          onFrame={() => openFrameSheet()}
+          theme={theme}
+        />
       )}
 
-      {/* Phone action row: zoom pill centered; edit / duplicate / delete join while something is selected. */}
-      {isPhone && !focusMode && (() => {
-        const pillInk = theme === 'dark' ? '#A8A8B2' : '#FFFFFF';
-        return (
-          <div className="fixed bottom-[87px] left-1/2 -translate-x-1/2 pb-safe z-40 flex items-center gap-2">
-            <div style={{ display: 'flex', gap: 20, alignItems: 'center', background: theme === 'dark' ? 'rgba(38,38,44,0.94)' : 'rgba(155,155,161,0.94)', borderRadius: 999, padding: '10px 16px', boxShadow: theme === 'dark' ? '0 8px 20px rgba(0,0,0,0.35)' : '0 8px 20px rgba(0,0,0,0.18)' }}>
-              <button type="button" onClick={handleZoomOut} aria-label="Zoom out" className="focus-ring"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={pillInk} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 12h12" /></svg></button>
-              <button type="button" onClick={handleZoomToFit} aria-label="Zoom to fit" className="focus-ring"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={pillInk} strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="3.4" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3" /></svg></button>
-              <button type="button" onClick={handleZoomIn} aria-label="Zoom in" className="focus-ring"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={pillInk} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14" /><path d="M5 12h14" /></svg></button>
-            </div>
-          </div>
-        );
-      })()}
-
-      {/* Phone selection bubble: edit / duplicate / delete pop near the selected item. */}
-      {isPhone && !focusMode && (() => {
-        const hasSelB = selectedIds.length > 0 && activeSheet === null;
-        if (!hasSelB) return null;
+      {/* Phone selection action row: Edit, Duplicate, Delete, and a More menu. */}
+      {hasPhoneSelection && (() => {
         const selNodes = nodes.filter((n) => selectedIds.includes(n.id));
         const selOneGroup = selNodes.length > 0 && selNodes.every((n) => n.groupId) && new Set(selNodes.map((n) => n.groupId)).size === 1;
         const canGroup = selNodes.length >= 2 && !selOneGroup;
         const selBlockOne = selNodes.length === 1 && !!((selNodes[0] as { lkSlug?: string }).lkSlug || (selNodes[0] as { bsId?: string }).bsId || (selNodes[0] as { buId?: string }).buId);
         const canUngroup = selOneGroup || selBlockOne;
-        const extraB = canGroup || canUngroup ? 1 : 0;
-        const bh = 40 + (variantChip ? 46 : 0), bw = (variantChip ? 252 : 140) + extraB * 84;
-        const vw = window.innerWidth, vh = window.innerHeight;
-        let bubbleTop = vh - 87 - bh, bubbleLeft = vw / 2;
-        if (selScreenBox) {
-          bubbleLeft = Math.min(Math.max(selScreenBox.x + selScreenBox.w / 2, bw / 2 + 10), vw - bw / 2 - 10);
-          /* below the frame: the rotate stem lives above it, so a bubble up there buried the handle */
-          bubbleTop = Math.max(Math.min(selScreenBox.y + selScreenBox.h + 8, vh - 87 - bh - 8), 118);
-        }
         return (
-          <div className="fixed z-50" style={{ left: bubbleLeft, top: bubbleTop, transform: 'translateX(-50%)' }}>
-            <div className="sel-bubble-pop flex flex-col items-center gap-1.5">
-              {variantChip && (
-                <div className="flex items-center gap-0.5 rounded-full bg-surface/90 shadow-lg" style={{ padding: '0 2px' }}>
-                  <button type="button" onClick={() => handleCycleVariant(-1)} aria-label="Previous variant" className="min-w-[40px] min-h-[40px] rounded-full text-ink flex items-center justify-center focus-ring"><ChevronLeft size={14} /></button>
-                  <span className="text-[10px] font-mono-tabular uppercase tracking-wider text-ink-muted" style={{ minWidth: 74, textAlign: 'center' }}>{variantChip.label}</span>
-                  <span className="text-[9px] font-mono-tabular font-bold text-[#18181B] bg-[var(--wheel-accent)] rounded-full px-1.5 py-0.5">{variantChip.idx + 1}/{variantChip.count}</span>
-                  <button type="button" onClick={() => handleCycleVariant(1)} aria-label="Next variant" className="min-w-[40px] min-h-[40px] rounded-full text-ink flex items-center justify-center focus-ring"><ChevronRight size={14} /></button>
-                </div>
-              )}
-              <div className="flex items-center gap-2">
-              <button type="button" onClick={() => setActiveSheet('inspector')} aria-label="Edit selection" className="min-w-[40px] min-h-[40px] rounded-full bg-surface/90 text-ink flex items-center justify-center shadow-lg focus-ring">
-                <Pencil size={14} />
-              </button>
-              <button type="button" onClick={handleDuplicate} aria-label="Duplicate selection" className="min-w-[40px] min-h-[40px] rounded-full bg-surface/90 text-ink flex items-center justify-center shadow-lg focus-ring">
-                <Copy size={14} />
-              </button>
-              {canGroup && (
-                <button type="button" onClick={handleGroupSel} aria-label="Group selection" className="min-h-[40px] px-3 rounded-full bg-surface/90 text-ink flex items-center gap-1.5 shadow-lg focus-ring">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="11" height="11" rx="1.5" /><rect x="10" y="10" width="11" height="11" rx="1.5" /></svg>
-                  <span className="text-[11px] font-semibold whitespace-nowrap">Group</span>
-                </button>
-              )}
-              {canUngroup && (
-                <button type="button" onClick={handleUngroupSel} aria-label="Ungroup selection" className="min-h-[40px] px-3 rounded-full bg-surface/90 text-ink flex items-center gap-1.5 shadow-lg focus-ring">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="10" width="11" height="11" rx="1.5" /><path d="M14 3h7v7" /><path d="M21 3l-7 7" /></svg>
-                  <span className="text-[11px] font-semibold whitespace-nowrap">Ungroup</span>
-                </button>
-              )}
-              <button type="button" onClick={handleDelete} aria-label="Delete selection" className="min-w-[40px] min-h-[40px] rounded-full bg-surface/90 text-rose-400 flex items-center justify-center shadow-lg focus-ring">
-                <Trash2 size={14} />
-              </button>
-              </div>
-            </div>
-          </div>
+          <MobileSelectionRow
+            canGroup={canGroup}
+            canUngroup={canUngroup}
+            onEdit={() => setActiveSheet('inspector')}
+            onDuplicate={handleDuplicate}
+            onDelete={handleDelete}
+            onGroup={handleGroupSel}
+            onUngroup={handleUngroupSel}
+            onOpenLayers={() => setActiveSheet('layers')}
+            onOpenFrame={() => openFrameSheet()}
+            variantChip={variantChip}
+            onCycleVariant={handleCycleVariant}
+          />
         );
       })()}
+
+      {/* Phone rotate HUD: one-finger -15/+15 buttons and a -180..180 slider. */}
+      {(() => {
+        const single = selectedIds.length === 1 ? nodes.find((n) => n.id === selectedIds[0]) ?? null : null;
+        const show = isPhone && !focusMode && activeSheet === null && activeTool === 'select' && quickMenu === null && !textEditing && !!single;
+        if (!show || !single) return null;
+        const rotation = single.rotation || 0;
+        const hudBottom = 128 + (announcement ? 60 : 0) + (announcement && variantChip ? 50 : 0);
+        const beginDrag = () => {
+          if (rotateBaselineRef.current) return;
+          const base = JSON.parse(JSON.stringify(nodesRef.current)) as SceneNode[];
+          rotateBaselineRef.current = base;
+          rotateLiveRef.current = base;
+          rotateStepRef.current = Math.round(rotation / 15);
+        };
+        const finishDrag = () => {
+          const baseline = rotateBaselineRef.current;
+          const live = rotateLiveRef.current;
+          rotateBaselineRef.current = null;
+          rotateLiveRef.current = null;
+          rotateStepRef.current = null;
+          if (!baseline || !live) return;
+          const before = baseline.find((n) => n.id === single.id);
+          const after = live.find((n) => n.id === single.id);
+          if (!before || !after || Math.abs((after.rotation || 0) - (before.rotation || 0)) < 0.01) return;
+          commitNodes(live, 'Rotated object', baseline);
+        };
+        const rotateBy = (delta: number) => {
+          const next = nodesRef.current.map((n) =>
+            n.id === single.id ? { ...n, rotation: normalizeRotation((n.rotation || 0) + delta) } : n
+          );
+          commitNodes(next, 'Rotated object');
+          vibrateLight();
+        };
+        const onSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+          if (!single) return;
+          beginDrag();
+          const target = Number(e.target.value);
+          if (!Number.isFinite(target)) return;
+          const base = rotateBaselineRef.current ?? nodesRef.current;
+          const live = base.map((n) => (n.id === single.id ? { ...n, rotation: target } : n));
+          rotateLiveRef.current = live;
+          setNodes(live);
+          const step = Math.round(target / 15);
+          if (rotateStepRef.current !== null && rotateStepRef.current !== step) vibrateLight();
+          rotateStepRef.current = step;
+        };
+        return createPortal(
+          <div
+            data-canvas-hud="true"
+            data-testid="rotate-hud"
+            role="group"
+            aria-label="Rotate selection"
+            className="pointer-events-auto fixed left-1/2 z-[45] flex -translate-x-1/2 items-center gap-1 rounded-3xl border border-line bg-surface/95 px-1.5 py-1 shadow-lg backdrop-blur-md"
+            style={{ bottom: `calc(env(safe-area-inset-bottom, 0px) + ${hudBottom}px)` }}
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              data-testid="rotate-minus-15"
+              aria-label="Rotate -15 degrees"
+              onClick={() => rotateBy(-15)}
+              className="min-h-[44px] min-w-[44px] rounded-full text-xs font-bold text-ink hover:bg-surface-2 focus-ring"
+            >
+              -15°
+            </button>
+            <input
+              type="range"
+              min={-180}
+              max={180}
+              step={1}
+              value={Math.max(-180, Math.min(180, rotation))}
+              aria-label="Rotation angle"
+              data-testid="rotate-slider"
+              onChange={onSliderChange}
+              onPointerDown={beginDrag}
+              onPointerUp={finishDrag}
+              onPointerCancel={finishDrag}
+              onBlur={finishDrag}
+              onKeyUp={(e) => {
+                if (/^(Arrow|Home$|End$|Page)/.test(e.key)) finishDrag();
+              }}
+              className="h-11 w-[132px] cursor-pointer touch-none accent-[var(--wheel-accent)]"
+            />
+            <span data-testid="rotate-value" className="w-9 text-center text-[11px] font-semibold text-ink-2">
+              {Math.round(rotation)}°
+            </span>
+            <button
+              type="button"
+              data-testid="rotate-plus-15"
+              aria-label="Rotate +15 degrees"
+              onClick={() => rotateBy(15)}
+              className="min-h-[44px] min-w-[44px] rounded-full text-xs font-bold text-ink hover:bg-surface-2 focus-ring"
+            >
+              +15°
+            </button>
+          </div>,
+          document.body
+        );
+      })()}
+
+      <CanvasQuickMenu
+        state={quickMenu}
+        theme={theme}
+        onClose={() => setQuickMenu(null)}
+        onAddText={() => {
+          setQuickMenu(null);
+          setActiveTool('text');
+        }}
+        onShapes={() => {
+          setQuickMenu(null);
+          openStudioSheet('shapes');
+        }}
+        onFrame={() => {
+          setQuickMenu(null);
+          openFrameSheet();
+        }}
+        onFit={() => {
+          setQuickMenu(null);
+          handleZoomToFit();
+        }}
+        onDuplicate={() => {
+          setQuickMenu(null);
+          handleDuplicate();
+        }}
+        onDelete={() => {
+          setQuickMenu(null);
+          handleDelete();
+        }}
+        onEdit={() => {
+          setQuickMenu(null);
+          setActiveSheet('inspector');
+        }}
+        onArrange={() => {
+          setQuickMenu(null);
+          setActiveSheet('layers');
+        }}
+      />
 
       {/* Left Corner Thermal Wheel: ASSETS (Shapes, Kits, Images, Plug-ins) — 100% same wheel mechanics as Right Tools wheel */}
       <GooeyToolWheel
@@ -2365,6 +2591,9 @@ export const App: React.FC = () => {
         smartGuides={smartGuides}
         motion={motion}
         onChangeTab={setActiveSheet}
+        focusName={frameNameFocus}
+        onRenameArtboard={handleRenameArtboard}
+        onFocusNameConsumed={() => setFrameNameFocus(false)}
         onSelectTool={(t) => {
           setActiveTool(t);
         }}
@@ -2404,12 +2633,13 @@ export const App: React.FC = () => {
              stride, a right pin keeps its right margin, and a center pin
              stays centred. Layers without constraints do not move. */
           const reflowed = reflowNodes(nodes, nw, nh);
+          pushBoardHistory();
           setArtboard({ ...prev, name: next.name, width: nw, height: nh, device: next.device, deviceFinish: next.deviceFinish });
           // Refit around the new screen size and device frame.
-          const fit = fitDeviceViewport(next, window.innerWidth, window.innerHeight - 120);
+          const fit = fitDeviceViewport(next, window.innerWidth, window.innerHeight - 120, isPhone);
           setViewport({ panX: fit.panX, panY: fit.panY, zoom: fit.zoom, rotation: 0 });
-          if (nw !== prev.width || nh !== prev.height) commitNodes(reflowed, 'Applied constraints');
-          announce(`Artboard set to ${ab.name}`);
+          if (nw !== prev.width || nh !== prev.height) setNodes(reflowed);
+          announce(`Artboard set to ${ab.name}`, { undo: true });
         }}
         onApplyTokens={handleApplyTokens}
         onDropBencho={handleDropBencho}
@@ -2448,6 +2678,7 @@ export const App: React.FC = () => {
       />
 
       <WheelSettingsSheet open={wheelSettingsOpen} onClose={() => setWheelSettingsOpen(false)} theme={theme} />
+      {isPhone && guideOpen && phoneNav === 'canvas' && <MobileGuide onDone={finishGuide} />}
     </div>
   );
 };

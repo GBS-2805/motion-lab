@@ -499,12 +499,19 @@ export function homeIndicatorColorFor(screenFill: string): string {
 export function fitDeviceViewport(
   artboard: { width: number; height: number; device?: string },
   vw: number,
-  vh: number
+  vh: number,
+  phoneChrome = false
 ): { zoom: number; panX: number; panY: number } {
   const frame = deviceFrameFor(artboard.device);
   const m = frame
     ? deviceMargins(frame)
     : { left: 0, top: 0, right: 0, bottom: 0 };
+  // Desktop keeps the original fit height (callers pass innerHeight - 120).
+  // On phone, reserve room for the artboard tag above and the thumb bar,
+  // selection row and rotate HUD below: callers still pass innerHeight - 120,
+  // so the usable height is vh - 116 instead of vh - 40, and the frame centre
+  // shifts down by (100 - 80) / 2 = 10px.
+  const fitHeight = Math.max(1, phoneChrome ? vh - 116 : vh - 40);
   // Low floor so wide laptop mockups still fit whole on a phone-width canvas.
   const zoom = Math.max(
     0.15,
@@ -512,13 +519,13 @@ export function fitDeviceViewport(
       2.2,
       Math.min(
         (vw - 24) / Math.max(1, artboard.width + m.left + m.right),
-        (vh - 40) / Math.max(1, artboard.height + m.top + m.bottom)
+        fitHeight / Math.max(1, artboard.height + m.top + m.bottom)
       )
     )
   );
   return {
     zoom,
     panX: -((m.right - m.left) / 2) * zoom,
-    panY: -((m.bottom - m.top) / 2) * zoom,
+    panY: -((m.bottom - m.top) / 2) * zoom + (phoneChrome ? 10 : 0),
   };
 }

@@ -14,8 +14,11 @@ import {
   Grid3X3,
   Layers,
   Maximize2,
+  Minus,
   Moon,
   MoreHorizontal,
+  Pencil,
+  Plus,
   Settings2,
   Smartphone,
   Sun,
@@ -41,7 +44,10 @@ interface TopBarProps {
   onSelectArtboard: (ab: Artboard) => void;
   onToggleTheme: () => void;
   onOpenSheet: (tab: SheetTab) => void;
+  onOpenFrame?: (options?: { focusName?: boolean }) => void;
   onZoomFit: () => void;
+  onZoomIn?: () => void;
+  onZoomOut?: () => void;
   onDuplicate: () => void;
   onDelete: () => void;
   onCycleGrid: () => void;
@@ -78,7 +84,10 @@ export const TopBar: React.FC<TopBarProps> = ({
   onSelectArtboard,
   onToggleTheme,
   onOpenSheet,
+  onOpenFrame,
   onZoomFit,
+  onZoomIn,
+  onZoomOut,
   onDelete,
   onCycleGrid,
   onOpenWheelSettings,
@@ -117,7 +126,6 @@ export const TopBar: React.FC<TopBarProps> = ({
     /* Tokens, not hexes: the same vars the lab's own chrome uses, and they
        follow <html data-theme> without a branch here. */
     const ink = 'var(--color-ink)';
-    const subInk = 'var(--color-ink-muted)';
     return (
       <header className="fixed top-0 inset-x-0 z-30 pointer-events-none">
         <div className="relative h-[52px] flex items-center px-[18px]">
@@ -131,12 +139,18 @@ export const TopBar: React.FC<TopBarProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => onOpenSheet('frame')}
+            onClick={() => (onOpenFrame ? onOpenFrame({ focusName: true }) : onOpenSheet('frame'))}
             aria-label={`Board name and frame for ${artboard.name}`}
-            className="ml-1.5 min-w-0 flex-1 min-h-[44px] pointer-events-auto truncate text-left text-[15px] font-medium focus-ring"
-            style={{ color: subInk, letterSpacing: '0.01em', maxWidth: '56vw' }}
+            className="ml-1.5 min-w-0 flex-1 min-h-[44px] pointer-events-auto text-left text-[15px] font-medium focus-ring"
+            style={{ color: ink, letterSpacing: '0.01em', maxWidth: '56vw' }}
           >
-            {artboard.name}
+            <span
+              data-testid="phone-board-title"
+              className="block break-words text-[15px] font-medium leading-[1.15]"
+              style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
+            >
+              {artboard.name}
+            </span>
           </button>
           <div className="relative ml-auto flex shrink-0 items-center gap-2 pointer-events-auto pr-1">
             <button
@@ -222,6 +236,12 @@ export const TopBar: React.FC<TopBarProps> = ({
                 <button type="button" onClick={() => { onZoomFit(); setMoreMenuOpen(false); }} className="w-full min-h-[42px] px-3 rounded-xl text-left text-xs font-semibold flex items-center justify-between hover:bg-surface-2 focus-ring">
                   <span className="flex items-center gap-2.5"><Maximize2 size={15} /> Fit Board</span>
                   <span className="font-mono-tabular opacity-70">{Math.round(zoom * 100)}%</span>
+                </button>
+                <button type="button" onClick={() => { onZoomOut?.(); setMoreMenuOpen(false); }} className="w-full min-h-[42px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring">
+                  <Minus size={15} /> Zoom out
+                </button>
+                <button type="button" onClick={() => { onZoomIn?.(); setMoreMenuOpen(false); }} className="w-full min-h-[42px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring">
+                  <Plus size={15} /> Zoom in
                 </button>
                 <button type="button" onClick={() => { onCycleGrid(); setMoreMenuOpen(false); }} className="w-full min-h-[42px] px-3 rounded-xl text-left text-xs font-semibold flex items-center justify-between hover:bg-surface-2 focus-ring">
                   <span className="flex items-center gap-2.5"><Grid3X3 size={15} /> Grid Mode</span>
@@ -326,6 +346,17 @@ export const TopBar: React.FC<TopBarProps> = ({
                 </button>
               ))}
               <div className="my-1 border-t border-line" />
+              <button
+                type="button"
+                onClick={() => {
+                  setBoardMenuOpen(false);
+                  if (onOpenFrame) onOpenFrame({ focusName: true });
+                  else onOpenSheet('frame');
+                }}
+                className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold flex items-center gap-2.5 hover:bg-surface-2 focus-ring"
+              >
+                <Pencil size={15} /> Rename board...
+              </button>
               <button
                 type="button"
                 onClick={() => {

@@ -1138,7 +1138,7 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
     return (
       <div
         className={`fixed z-30 select-none ${isLeft ? 'left-3' : 'right-3'}`}
-        style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}
+        style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 72px)' }}
       >
         <button
           type="button"
@@ -1215,8 +1215,9 @@ export const GooeyToolWheel: React.FC<GooeyToolWheelProps> = ({
               never ran and the caption inherited a near-invisible ink. It now
               reads one token that follows <html data-theme>. */}
           <span
+            data-testid="wheel-caption"
             className="pointer-events-none text-[9px] font-mono-tabular font-semibold tracking-[0.2em] uppercase"
-            style={{ color: 'var(--wheel-caption, var(--color-ink-muted))', opacity: 0.85 }}
+            style={{ color: 'var(--wheel-caption, var(--color-ink-dim))' }}
           >
             {caption}
           </span>

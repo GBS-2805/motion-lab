@@ -38,7 +38,7 @@ import { ensureGoogleFontLoaded, getFontCssStack } from '../services/googleFonts
 import { BenchoLayer } from './BenchoLayer';
 import { DeviceOverlay } from './DeviceOverlay';
 import { LKLayer } from './LKLayer';
-import { deviceFrameFor, deviceRadii, roundRectPathD, screenFillFor } from '../services/deviceFrames';
+import { deviceFrameFor, deviceMargins, deviceRadii, roundRectPathD, screenFillFor } from '../services/deviceFrames';
 import { ensureCatalog, matchCatalogAnchors } from '../services/blockIcons';
 
 /* Text layout: real wrapping for SVG text. SVG <text> never breaks lines, so a
@@ -147,6 +147,11 @@ interface VectorCanvasProps {
   onInteractionChange?: (active: boolean) => void;
   /** True while the inline text editor is open. */
   onTextEditChange?: (active: boolean) => void;
+  /** Phone/touch Select mode: empty drag pans, double-tap fits, long-press opens menus. */
+  touchPanOnEmpty?: boolean;
+  onLongPressEmpty?: (clientX: number, clientY: number) => void;
+  onLongPressSelection?: (clientX: number, clientY: number) => void;
+  onZoomToFit?: () => void;
 }
 
 interface DraftShape {
@@ -210,6 +215,10 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
   onSwapBlockIcon,
   onInteractionChange,
   onTextEditChange,
+  touchPanOnEmpty = false,
+  onLongPressEmpty,
+  onLongPressSelection,
+  onZoomToFit,
 }) => {
   useEffect(() => {
     nodes.forEach((n) => {
@@ -280,6 +289,40 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
     y: 0,
     nodeId: null,
   });
+  const longPressTimerRef = useRef<number | null>(null);
+  const longPressFiredRef = useRef(false);
+  const longPressStartRef = useRef<{ x: number; y: number; pointerId: number } | null>(null);
+  const longPressCallbackRef = useRef({ onLongPressEmpty, onLongPressSelection });
+  longPressCallbackRef.current = { onLongPressEmpty, onLongPressSelection };
+
+  const cancelLongPress = useCallback(() => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    longPressStartRef.current = null;
+  }, []);
+
+  const beginLongPress = useCallback((e: React.PointerEvent, kind: 'empty' | 'selection') => {
+    cancelLongPress();
+    const sx = e.clientX;
+    const sy = e.clientY;
+    longPressStartRef.current = { x: sx, y: sy, pointerId: e.pointerId };
+    longPressTimerRef.current = window.setTimeout(() => {
+      longPressTimerRef.current = null;
+      longPressStartRef.current = null;
+      longPressFiredRef.current = true;
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(8);
+      }
+      if (kind === 'selection') longPressCallbackRef.current.onLongPressSelection?.(sx, sy);
+      else longPressCallbackRef.current.onLongPressEmpty?.(sx, sy);
+    }, 450);
+  }, [cancelLongPress]);
+
+  useEffect(() => () => {
+    if (longPressTimerRef.current !== null) window.clearTimeout(longPressTimerRef.current);
+  }, []);
 
   // Interaction mode refs
   const interactionRef = useRef<{
@@ -304,6 +347,7 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
     anchorNodeId?: string;
     anchorIdx?: number;
     polygonBaseSides?: number;
+    lastSnapStep?: number;
     moved: boolean;
     fromEmptySelect?: boolean;
   }>({
@@ -521,12 +565,15 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
       // Do not steal focus or place vector points if inline text editor or canvas HUD is tapped
       if (editingTextId) return;
       if ((e.target as HTMLElement)?.closest?.('[data-canvas-hud="true"]')) return;
+      cancelLongPress();
+      longPressFiredRef.current = false;
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       pointersRef.current.set(e.pointerId, { id: e.pointerId, x: e.clientX, y: e.clientY });
       onInteractionChangeRef.current?.(true);
 
       // Two-finger pan + focal pinch zoom (rotation locked to 0)
       if (pointersRef.current.size === 2) {
+        cancelLongPress();
         const pts = Array.from(pointersRef.current.values());
         const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
         const midX = (pts[0].x + pts[1].x) / 2;
@@ -726,6 +773,19 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
           initialNodes: nodes,
           moved: false,
         };
+        if (touchPanOnEmpty && activeTool === 'select' && selectedIds.includes(hit.id)) {
+          beginLongPress(e, 'selection');
+        }
+      } else if (
+        touchPanOnEmpty &&
+        lastTapRef.current.nodeId === null &&
+        now - lastTapRef.current.time < 320 &&
+        distFromLastTap < 32
+      ) {
+        // Phone double-tap on empty canvas fits the board.
+        lastTapRef.current = { time: 0, x: e.clientX, y: e.clientY, nodeId: null };
+        onZoomToFit?.();
+        return;
       } else if (withinDoubleTapWindow && lastTapRef.current.nodeId === null) {
         // One tap followed immediately by another tap/drag in the same spot enables selection box drag
         lastTapRef.current = { time: 0, x: e.clientX, y: e.clientY, nodeId: null };
@@ -751,10 +811,15 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
           moved: false,
           fromEmptySelect: !e.shiftKey,
         };
+        if (touchPanOnEmpty && activeTool === 'select') beginLongPress(e, 'empty');
       }
     },
     [
       editingTextId,
+      touchPanOnEmpty,
+      beginLongPress,
+      cancelLongPress,
+      onZoomToFit,
       viewport,
       screenToWorld,
       activeTool,
@@ -781,6 +846,10 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
     (e: React.PointerEvent) => {
       if (pointersRef.current.has(e.pointerId)) {
         pointersRef.current.set(e.pointerId, { id: e.pointerId, x: e.clientX, y: e.clientY });
+      }
+      const lp = longPressStartRef.current;
+      if (lp && lp.pointerId === e.pointerId && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 8) {
+        cancelLongPress();
       }
 
       // Two-finger Pan + Focal Pinch Zoom (no viewport twist rotation)
@@ -974,6 +1043,11 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
         const cy = initNode.y + initNode.height / 2;
         const rawAngle = (Math.atan2(wp.y - cy, wp.x - cx) * 180) / Math.PI + 90;
         const snapped = snapAngle15(rawAngle);
+        const step = Math.round(snapped / 15);
+        if (st.lastSnapStep !== undefined && st.lastSnapStep !== step) {
+          if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(8);
+        }
+        st.lastSnapStep = step;
         setSnapBadge(`${snapped}°`);
         const nextNodes = st.initialNodes.map((n) =>
           n.id === initNode.id ? { ...n, rotation: snapped } : n
@@ -1072,11 +1146,15 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
       marquee,
       selectedIds,
       onLiveUpdateNodes,
+      cancelLongPress,
     ]
   );
 
   const handlePointerUp = useCallback(
     (e: React.PointerEvent) => {
+      const hadLongPress = longPressFiredRef.current;
+      longPressFiredRef.current = false;
+      cancelLongPress();
       pointersRef.current.delete(e.pointerId);
       if (pointersRef.current.size < 2) {
         multiTouchStartRef.current = null;
@@ -1175,7 +1253,7 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
       }
 
       if (mode === 'pan') {
-        if (!st.moved && st.fromEmptySelect) {
+        if (!st.moved && st.fromEmptySelect && !hadLongPress) {
           onSelectIds([]);
           lastTapRef.current = {
             time: Date.now(),
@@ -1242,16 +1320,19 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
       onToolReturnSelect,
       onAnnounce,
       onZoomToSelection,
+      cancelLongPress,
     ]
   );
 
   const handleLostPointerCapture = useCallback((e: React.PointerEvent) => {
+    cancelLongPress();
+    longPressFiredRef.current = false;
     pointersRef.current.delete(e.pointerId);
     if (pointersRef.current.size === 0) {
       interactionRef.current.mode = 'none';
       onInteractionChangeRef.current?.(false);
     }
-  }, []);
+  }, [cancelLongPress]);
 
   // Selected bounding box & direct-select anchors
   const selectedNodes = useMemo(
@@ -1389,6 +1470,7 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
                 <g>
                   <line x1={selectionBox.width / 2} y1={0} x2={selectionBox.width / 2} y2={-24 / viewport.zoom} stroke={selAccent} strokeOpacity={0.75} strokeWidth={1.2 / viewport.zoom} />
                   <circle
+                    data-testid="selection-handle-rotate"
                     cx={selectionBox.width / 2}
                     cy={-24 / viewport.zoom}
                     r={22 / viewport.zoom}
@@ -1404,11 +1486,12 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
                         startWorld: wp,
                         startVp: { ...viewport },
                         initialNodes: nodes,
+                        lastSnapStep: Math.round((nodes.find((n) => n.id === selectedIds[0])?.rotation || 0) / 15),
                         moved: false,
                       };
                     }}
                   />
-                  <circle cx={selectionBox.width / 2} cy={-24 / viewport.zoom} r={3.5 / viewport.zoom} fill={selAccent} pointerEvents="none" />
+                  <circle cx={selectionBox.width / 2} cy={-24 / viewport.zoom} r={6 / viewport.zoom} fill="#FFFFFF" stroke={selAccent} strokeWidth={2 / viewport.zoom} pointerEvents="none" />
                 </g>
               )}
 
@@ -1420,6 +1503,7 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
                   return (
                     <g key={corner}>
                       <circle
+                        data-testid={`selection-handle-${corner}`}
                         cx={hx}
                         cy={hy}
                         r={22 / viewport.zoom}
@@ -1439,6 +1523,15 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
                             moved: false,
                           };
                         }}
+                      />
+                      <circle
+                        cx={hx}
+                        cy={hy}
+                        r={6 / viewport.zoom}
+                        fill="#FFFFFF"
+                        stroke={selAccent}
+                        strokeWidth={2 / viewport.zoom}
+                        pointerEvents="none"
                       />
                       </g>
                   );
@@ -1676,8 +1769,22 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       onLostPointerCapture={handleLostPointerCapture}
+      onContextMenu={(e) => e.preventDefault()}
+      onKeyDown={(e) => {
+        if (!touchPanOnEmpty || activeTool !== 'select' || editingTextId) return;
+        if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
+          e.preventDefault();
+          e.stopPropagation();
+          const rect = containerRef.current?.getBoundingClientRect();
+          const cx = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+          const cy = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+          if (selectedIds.length === 1) onLongPressSelection?.(cx, cy);
+          else if (selectedIds.length === 0) onLongPressEmpty?.(cx, cy);
+        }
+      }}
       onWheel={handleWheel}
       role="application"
+      tabIndex={0}
       aria-label="Vector and motion design canvas"
     >
       {/* Main Infinite SVG Viewport */}
@@ -2299,19 +2406,24 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
           {/* Artboard tags: Illustrator-style label chips hanging off each frame border */}
           {artboards.map((ab) => {
             const label = (ab.name.split(' ')[0] || 'AB').toUpperCase();
-            /* The tag hangs 26px above the frame, in screen pixels. At a low
-               zoom that lands under the fixed header and the artboard name is
-               cut by the back button and the presets pill. Push the tag down
-               until it clears the header; it never hides again. */
+            /* The tag hangs 26px above the outermost frame edge (screen + bezel
+               + buttons), in screen pixels, and starts at the frame's left edge.
+               At a low zoom that lands under the fixed header and the artboard
+               name is cut by the back button and the presets pill. Push the tag
+               down until it clears the header; it never hides again. */
+            const frame = deviceFrameFor(ab.device, ab.deviceFinish);
+            const margins = frame ? deviceMargins(frame) : { left: 0, top: 0, right: 0, bottom: 0 };
+            const frameTopPx = viewport.zoom * margins.top;
+            const frameLeftPx = viewport.zoom * margins.left;
             const tagScreenY =
-              canvasSize.h / 2 + viewport.panY + viewport.zoom * (ab.y - (artboard.y + artboard.height / 2)) - 26;
+              canvasSize.h / 2 + viewport.panY + viewport.zoom * (ab.y - (artboard.y + artboard.height / 2)) - frameTopPx - 26;
             const HEADER_GUARD = 74;
             const tagPush = tagScreenY < HEADER_GUARD ? Math.round(HEADER_GUARD - tagScreenY) : 0;
-            const tagW = 16 + label.length * 6.2;
+            const tagW = Math.max(32, 16 + label.length * 6.8);
             const abActive = ab.id === activeArtboardId;
             const accentDot = WHEEL_ACCENTS[palette].dot;
             return (
-              <g key={`tag-${ab.id}`} transform={`translate(${ab.x}, ${ab.y}) scale(${1 / viewport.zoom}) translate(0, ${tagPush})`}>
+              <g key={`tag-${ab.id}`} transform={`translate(${ab.x}, ${ab.y}) scale(${1 / viewport.zoom}) translate(${-frameLeftPx}, ${tagPush - frameTopPx})`}>
                 <g
                   id={`artboard-tag-${ab.id}`}
                   data-testid={`artboard-tag-${ab.id}`}
@@ -2335,7 +2447,7 @@ export const VectorCanvas: React.FC<VectorCanvasProps> = ({
                   <text
                     x={8}
                     y={-14}
-                    fontSize={10}
+                    fontSize={11}
                     dominantBaseline="central"
                     style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 500, letterSpacing: '0.04em' }}
                     fill={abActive ? '#13151A' : '#A8A5AF'}
