@@ -282,7 +282,11 @@ function measureCard(card) {
     const rect = node.getBoundingClientRect()
     if (!rect.width || !rect.height) continue
     bottom = Math.max(bottom, rect.bottom)
-    if (frameRect && !offstage(node) && !scrollReachable(node)) {
+    /* Geometry inside an <svg> is clipped by the SVG viewport (charts set
+       overflow: hidden), and an entry animation such as Recharts' area draw
+       can briefly overshoot it. The <svg> box itself is still measured, so a
+       chart that is wider than its frame is still reported. */
+    if (frameRect && !offstage(node) && !scrollReachable(node) && !node.ownerSVGElement) {
       const spill = Math.round(rect.right - frameRect.right)
       if (spill > rightSpill) {
         rightSpill = spill
