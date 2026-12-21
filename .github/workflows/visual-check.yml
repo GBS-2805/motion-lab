@@ -69,13 +69,13 @@ jobs:
             sleep 1
           done
 
-          echo "Running ${{ matrix.theme }} shard ${{ matrix.shard }}/30 (index ${shard_index}) with 2 workers"
+          echo "Running ${{ matrix.theme }} shard ${{ matrix.shard }}/30 (index ${shard_index}) with 5 workers"
           start=$(date +%s)
           set +e
           node scripts/visual-check.mjs \
             --shard "${shard_index}/30" \
             --theme "${{ matrix.theme }}" \
-            --workers 2 \
+            --workers 5 \
             --coverage-file "artifacts/visual-coverage/coverage-${{ matrix.theme }}-${shard_index}-of-30.json"
           status=$?
           set -e
