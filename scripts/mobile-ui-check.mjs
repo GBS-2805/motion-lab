@@ -292,7 +292,10 @@ async function scenarioFrame(browser, theme) {
     await page.screenshot({ path: path.join(outDir, theme === 'dark' ? 'phase1-web-frame.png' : 'phase1-web-frame-light.png') })
 
     await boardOptions.scrollIntoViewIfNeeded()
-    await page.waitForTimeout(150)
+    /* The sheet ignores clicks for 300ms after it opens to drop the ghost
+       click of the tap that opened it. Wait that window out, or this tap is
+       swallowed and the panel never opens. */
+    await page.waitForTimeout(350)
     await boardOptions.tap()
     await visible(page.locator('#artboard-panel'), 'Board options did not open ArtboardPanel')
     await hidden(sheet, 'Frame sheet did not close before opening Board options')
