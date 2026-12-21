@@ -155,7 +155,7 @@ export default function Stats10() {
                       ({item.tickerSymbol})
                     </span>
                   </dt>
-                  <div className="flex items-baseline justify-between">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                     <dd
                       className={cn(
                         item.changeType === 'positive'
