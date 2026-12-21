@@ -1226,6 +1226,13 @@ const checkSlice = async (theme, slice, progress = { items: [], last: '' }) => {
         seconds: Number(((Date.now() - itemStarted) / 1000).toFixed(1)),
         reason: uniqueFailures.slice(0, 8).join('; '),
       })
+      if (surface === 'catalogue') {
+        /* Move the finished card out of the viewport. A heavy preview that
+           stays mounted keeps rendering and can block the next card's first
+           evaluate until the action timeout. */
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+        await page.waitForTimeout(80)
+      }
     }
     for (const viewport of WIDTHS) {
       const rows = found.filter((row) => row.viewport === viewport)
