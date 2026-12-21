@@ -15,7 +15,7 @@ jobs:
   visual:
     name: Visual ${{ matrix.theme }} shard ${{ matrix.shard }}/20
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -42,8 +42,14 @@ jobs:
         run: npx vite optimize
 
       - name: Run the visual check
+        timeout-minutes: 12
         env:
           SHARD: ${{ matrix.shard }}
+          VISUAL_WORKER_TIMEOUT: '600'
+          # Topography's WebGL shader stalls the CI software renderer. It is
+          # reported as skipped with this reason, not measured silently.
+          VISUAL_SKIP_ITEMS: reactbits-topography
+          VISUAL_SKIP_REASON: 'Heavy WebGL shader stalls the CI software renderer (SwiftShader). Run npm run visual locally to check it.'
         run: |
           shard_index=$((SHARD - 1))
           npm run dev > /tmp/vite-visual.log 2>&1 < /dev/null &

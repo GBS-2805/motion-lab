@@ -115,6 +115,23 @@ if (shardFlag !== undefined) {
   }
   shard = { index, count }
 }
+/* A block may be skipped explicitly for a documented reason (for example a
+   shader that stalls CI's software renderer). Skips are never silent: each
+   one is printed and stored in the item report. */
+const skipReasons = new Map()
+const skipReason = flag('skip-reason') ?? process.env.VISUAL_SKIP_REASON ?? 'Skipped by configuration'
+for (const id of [flag('skip') ?? '', process.env.VISUAL_SKIP_ITEMS ?? '']
+  .flatMap((value) => value.split(','))
+  .map((value) => value.trim())
+  .filter(Boolean)) {
+  skipReasons.set(id, skipReason)
+}
+const workerTimeoutFlag = flag('timeout') ?? process.env.VISUAL_WORKER_TIMEOUT
+const workerTimeoutSec = workerTimeoutFlag === undefined ? 600 : Number(workerTimeoutFlag)
+if (!Number.isFinite(workerTimeoutSec) || workerTimeoutSec <= 0) {
+  console.error(`--timeout must be a positive number of seconds, not ${workerTimeoutFlag}.`)
+  process.exit(2)
+}
 const targeted = Boolean(only || brandFilter || offset || limit)
 const workersFlag = flag('workers') ?? process.env.VISUAL_WORKERS
 const fallbackWorkers = typeof availableParallelism === 'function' ? availableParallelism() : 1
@@ -774,7 +791,7 @@ async function checkFidelity() {
    popup, so every block that serves one is opened here. */
 const OVERLAY_TRIGGER = '[aria-haspopup], [role="combobox"]'
 
-const checkSlice = async (theme, slice) => {
+const checkSlice = async (theme, slice, progress = { items: [], last: '' }) => {
   /* Start same-host workers a few seconds apart: two pages mounting the whole
      catalogue at the same moment can exhaust software WebGL resources. */
   if (slice.index > 0) {
@@ -1057,6 +1074,16 @@ const checkSlice = async (theme, slice) => {
       await page.screenshot({ path: file, animations: 'disabled' })
     }
   }
+  const itemReports = []
+  const recordItem = (entry) => {
+    itemReports.push(entry)
+    progress.items.push(entry)
+    progress.last = `${entry.theme} ${entry.surface} ${entry.title}`
+    const detail = entry.reason ? ` · ${entry.reason}` : ''
+    console.log(
+      `ITEM · ${entry.theme} · ${entry.surface} · ${entry.title} · ${entry.status} · ${entry.seconds.toFixed(1)}s${detail}`,
+    )
+  }
   const report = async (surface, list, explicitIndices) => {
     const dir = theme === 'light' ? path.join(outDir, surface) : path.join(outDir, theme, surface)
     if (!noShots) await mkdir(dir, { recursive: true })
@@ -1067,12 +1094,30 @@ const checkSlice = async (theme, slice) => {
       const card = list.nth(i)
       const meta = await card.evaluate((el) => ({
         skip: el.hasAttribute('data-preview-skip') || Boolean(el.querySelector('[data-no-preview]')),
+        item: el.getAttribute('data-studio-item') ?? '',
         title: (el.getAttribute('data-studio-title') ?? el.querySelector('h3')?.textContent ?? '')
           .trim()
           .slice(0, 24),
       }))
-      if (meta.skip) continue
       if (only && !slug(meta.title).includes(only)) continue
+      if (meta.skip) {
+        recordItem({ item: meta.item, title: meta.title, surface, theme, status: 'skipped', seconds: 0, reason: 'no preview' })
+        continue
+      }
+      if (skipReasons.has(meta.item)) {
+        recordItem({
+          item: meta.item,
+          title: meta.title,
+          surface,
+          theme,
+          status: 'skipped',
+          seconds: 0,
+          reason: skipReasons.get(meta.item),
+        })
+        continue
+      }
+      const itemStarted = Date.now()
+      const rowsBefore = found.length
       /* Measure each width while the card stays near the viewport. A lazy
          shader-heavy preview mounts once per surface instead of once per
          width pass. */
@@ -1160,6 +1205,27 @@ const checkSlice = async (theme, slice) => {
         if (viewport === 343) overlays = await openOverlays(card, dir, prefix)
         found.push({ ...row, viewport, overlays, shot, rightShot })
       }
+      const cardRows = found.slice(rowsBefore)
+      const failures = []
+      for (const row of cardRows) {
+        if (row['empty below'] > 16) failures.push(`${row['empty below']}px empty below the block`)
+        for (const cut of row.cuts) failures.push(cut)
+        for (const finding of row.fidelity) failures.push(finding)
+        for (const overlay of row.overlays) {
+          for (const finding of overlay.findings) failures.push(`${overlay.label}: ${finding}`)
+        }
+      }
+      if (!cardRows.length) failures.push('not measured at any width')
+      const uniqueFailures = [...new Set(failures)]
+      recordItem({
+        item: meta.item,
+        title: meta.title,
+        surface,
+        theme,
+        status: uniqueFailures.length ? 'fail' : 'pass',
+        seconds: Number(((Date.now() - itemStarted) / 1000).toFixed(1)),
+        reason: uniqueFailures.slice(0, 8).join('; '),
+      })
     }
     for (const viewport of WIDTHS) {
       const rows = found.filter((row) => row.viewport === viewport)
@@ -1237,13 +1303,22 @@ const checkSlice = async (theme, slice) => {
           .map((card, index) => [card.getAttribute('data-studio-item'), index])
           .filter(([id]) => id),
       )
-      return { previewable, expected, positions }
+      const titles = Object.fromEntries(
+        all
+          .map((card) => [
+            card.getAttribute('data-studio-item'),
+            (card.getAttribute('data-studio-title') ?? '').trim().slice(0, 24),
+          ])
+          .filter(([id]) => id),
+      )
+      return { previewable, expected, positions, titles }
     },
     { indices, brand: brandFilter ?? null },
   )
   const previewable = catalogue.previewable
   const expected = catalogue.expected
   const itemPosition = new Map(Object.entries(catalogue.positions))
+  const itemTitles = new Map(Object.entries(catalogue.titles ?? {}))
 
   const results = []
   /* Seed the editor with catalogue blocks, the way a visitor drops them onto
@@ -1288,17 +1363,41 @@ const checkSlice = async (theme, slice) => {
   }
   if (!surfaceArg || surfaceArg === 'editor') {
     await page.setViewportSize({ width: 343, height: 844 })
-    const seeded = await seedEditor(expected)
+    /* A skipped item is not seeded: its preview must not mount near the rows
+       that are measured. */
+    const seedIds = expected.filter((id) => !skipReasons.has(id))
+    const seeded = await seedEditor(seedIds)
     await tap(tab('Editor'))
     await page.waitForTimeout(600)
     /* The deck holds exactly the seeded blocks, in catalogue order, so its
        rows start at zero even when the catalogue slice did not. */
     const deckIndices = Array.from({ length: await rows().count() }, (_, i) => i)
-    if (!deckIndices.length) {
+    if (seedIds.length && !deckIndices.length) {
       errors.push(`${theme}: the editor did not seed (${seeded} rows after drop)`)
     }
     const found = await report('editor', rows(), deckIndices)
     results.push(...found.map((row) => ({ ...row, surface: 'editor', theme })))
+  }
+
+  const scannedSurfaces = []
+  if (!surfaceArg || surfaceArg === 'catalogue') scannedSurfaces.push('catalogue')
+  if (!surfaceArg || surfaceArg === 'editor') scannedSurfaces.push('editor')
+  if (!only) {
+    for (const surface of scannedSurfaces) {
+      for (const id of expected) {
+        if (!skipReasons.has(id)) continue
+        if (itemReports.some((entry) => entry.item === id && entry.surface === surface)) continue
+        recordItem({
+          item: id,
+          title: itemTitles.get(id) ?? id,
+          surface,
+          theme,
+          status: 'skipped',
+          seconds: 0,
+          reason: skipReasons.get(id),
+        })
+      }
+    }
   }
 
   /* Each worker must measure every previewable card in its own slice on each
@@ -1309,6 +1408,7 @@ const checkSlice = async (theme, slice) => {
       if (row.item && measured[row.surface]) measured[row.surface].add(row.item)
     }
     for (const id of expected) {
+      if (skipReasons.has(id)) continue
       if ((!surfaceArg || surfaceArg === 'catalogue') && !measured.catalogue.has(id)) {
         errors.push(`${theme}: the catalogue never measured ${id}`)
       }
@@ -1319,7 +1419,7 @@ const checkSlice = async (theme, slice) => {
   }
 
   await context.close()
-  return { results, errors, previewable, expected, indices }
+  return { results, errors, previewable, expected, indices, itemReports }
   } finally {
     await browser.close()
   }
@@ -1357,6 +1457,7 @@ async function verifyCoverage(dir) {
   const expectedSet = new Set(expected)
   const errors = []
   const union = new Map()
+  const skipped = new Map()
   for (const manifest of manifests) {
     if (
       !Array.isArray(manifest.previewable) ||
@@ -1369,6 +1470,14 @@ async function verifyCoverage(dir) {
       const key = `${entry.surface}|${entry.theme}|${entry.viewport}`
       if (!union.has(key)) union.set(key, new Set())
       for (const id of entry.items ?? []) union.get(key).add(id)
+    }
+    for (const entry of manifest.items ?? []) {
+      if (!entry || entry.status !== 'skipped' || !expectedSet.has(entry.item)) continue
+      if (!entry.reason || !String(entry.reason).trim()) {
+        errors.push(`${entry.item}: skipped without a reason`)
+        continue
+      }
+      skipped.set(`${entry.surface}|${entry.theme}|${entry.item}`, entry.reason)
     }
   }
   /* CI checks one theme per job, so each manifest covers part of the matrix.
@@ -1387,10 +1496,12 @@ async function verifyCoverage(dir) {
   for (const { surface, theme, viewport } of combinations) {
     const key = `${surface}|${theme}|${viewport}`
     const got = union.get(key) ?? new Set()
-    const missing = expected.filter((id) => !got.has(id))
+    const skippedIds = expected.filter((id) => skipped.has(`${surface}|${theme}|${id}`))
+    const missing = expected.filter((id) => !got.has(id) && !skipped.has(`${surface}|${theme}|${id}`))
     const extra = [...got].filter((id) => !expectedSet.has(id))
     console.log(
-      `  ${surface} ${theme} ${viewport}px: ${got.size}/${expected.length}` +
+      `  ${surface} ${theme} ${viewport}px: ${got.size}/${expected.length - skippedIds.length}` +
+        (skippedIds.length ? ` · skipped ${skippedIds.length}` : '') +
         (missing.length ? ` · missing ${missing.length}` : '') +
         (extra.length ? ` · unexpected ${extra.length}` : ''),
     )
@@ -1403,8 +1514,14 @@ async function verifyCoverage(dir) {
     if (extra.length) {
       errors.push(`${surface} ${theme} ${viewport}px measured unexpected ${extra.slice(0, 5).join(', ')}`)
     }
-    checks += expected.length
+    checks += expected.length - skippedIds.length
   }
+  const skippedItems = new Map()
+  for (const [key, reason] of skipped) {
+    const item = key.split('|')[2]
+    if (!skippedItems.has(item)) skippedItems.set(item, reason)
+  }
+  for (const [item, reason] of skippedItems) console.log(`  SKIPPED ${item}: ${reason}`)
   const required = new Set(
     combinations.map(({ surface, theme, viewport }) => `${surface}|${theme}|${viewport}`),
   )
@@ -1417,7 +1534,8 @@ async function verifyCoverage(dir) {
     return false
   }
   console.log(
-    `COVERAGE OK: ${expected.length} items × ${combinations.length} combinations = ${checks} card checks`,
+    `COVERAGE OK: ${expected.length} items × ${combinations.length} combinations = ${checks} card checks` +
+      (skippedItems.size ? ` · ${skippedItems.size} skipped: ${[...skippedItems.keys()].join(', ')}` : ''),
   )
   return true
 }
@@ -1439,19 +1557,36 @@ async function main() {
       `${THEMES.join(' + ')} · ${SURFACES.join(' + ')} · ${WIDTHS.join('/')}px`,
   )
   const settled = new Array(tasks.length)
+  const progress = tasks.map(() => ({ items: [], last: '' }))
   let nextTask = 0
   const runQueue = async () => {
     for (;;) {
       const index = nextTask
       nextTask += 1
       if (index >= tasks.length) return
+      const task = tasks[index]
+      let timer
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          reject(
+            new Error(
+              `hard timeout after ${workerTimeoutSec}s; last item: ${progress[index].last || 'page load'}`,
+            ),
+          )
+        }, workerTimeoutSec * 1000)
+      })
       try {
         settled[index] = {
           status: 'fulfilled',
-          value: await checkSlice(tasks[index].theme, tasks[index].slice),
+          value: await Promise.race([
+            checkSlice(task.theme, task.slice, progress[index]),
+            timeout,
+          ]),
         }
       } catch (reason) {
         settled[index] = { status: 'rejected', reason }
+      } finally {
+        clearTimeout(timer)
       }
     }
   }
@@ -1459,6 +1594,7 @@ async function main() {
 
   const results = []
   const errors = []
+  const itemReports = []
   const previewables = []
   for (const [index, outcome] of settled.entries()) {
     const task = tasks[index]
@@ -1466,11 +1602,16 @@ async function main() {
       const detail = outcome.reason?.stack ?? String(outcome.reason)
       errors.push(`worker ${task.theme} ${task.slice.index + 1}/${task.slice.count}: ${detail}`)
       console.error(`worker ${task.theme} ${task.slice.index + 1}/${task.slice.count} failed: ${detail}`)
+      itemReports.push(...progress[index].items)
+      console.error(
+        `TIMEOUT · worker ${task.theme} ${task.slice.index + 1}/${task.slice.count} · last item: ${progress[index].last || 'page load'}`,
+      )
       continue
     }
     const run = outcome.value
     results.push(...run.results)
     errors.push(...run.errors)
+    itemReports.push(...(run.itemReports ?? []))
     if (run.previewable?.length) previewables.push({ task, previewable: run.previewable })
   }
   const previewable = previewables[0]?.previewable ?? []
@@ -1529,6 +1670,7 @@ async function main() {
       surfaces: SURFACES,
       previewable,
       coverage,
+      items: itemReports,
     }
     await writeFile(file, `${JSON.stringify(manifest, null, 2)}\n`)
     console.log(`coverage manifest: ${path.relative(root, file)}`)
@@ -1553,9 +1695,28 @@ async function main() {
   console.log(
     `  elapsed ${((Date.now() - started) / 1000).toFixed(1)}s · shard ${shard ? `${shard.index}/${shard.count}` : 'all'} · ${workers} worker(s)`,
   )
+  const reportCounts = ['pass', 'fail', 'skipped'].map(
+    (status) => `${itemReports.filter((entry) => entry.status === status).length} ${status}`,
+  )
+  console.log(`  item report: ${itemReports.length} results · ${reportCounts.join(' · ')}`)
+  for (const entry of itemReports) {
+    if (entry.status === 'skipped') {
+      console.log(`  SKIPPED · ${entry.title} (${entry.item}) · ${entry.surface} · ${entry.theme} · ${entry.reason}`)
+    }
+  }
+  for (const entry of itemReports) {
+    if (entry.status === 'fail') {
+      console.log(`  FAILED · ${entry.title} (${entry.item}) · ${entry.surface} · ${entry.theme} · ${entry.reason}`)
+    }
+  }
   if (errors.length) console.log(`page errors: ${JSON.stringify(errors.slice(0, 5))}`)
   if (fidelity.length) console.log(`fidelity: ${fidelity.length} finding(s), see above`)
   process.exitCode = broken.length || errors.length || fidelity.length ? 1 : 0
+  if (settled.some((outcome) => outcome.status === 'rejected')) {
+    /* A timed-out worker can leave a page or browser handle open. Let the
+       report flush, then exit with the failure instead of stalling the job. */
+    setTimeout(() => process.exit(process.exitCode ?? 1), 250).unref()
+  }
 }
 
 if (verifyCoverageArg) {
