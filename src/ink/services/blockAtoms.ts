@@ -81,6 +81,35 @@ export function collectBlockAtoms(win: Window, root: Element, baseHref: string, 
       const ccs = win.getComputedStyle(c);
       return ccs.display.startsWith('inline') || c.tagName.toLowerCase() === 'svg' || c.tagName.toLowerCase() === 'br';
     });
+  /* An element fully outside a clipping scroll ancestor (overflow hidden/clip/
+     auto/scroll) is not visible: drop it so a scrolled-out tab does not leave
+     an empty dashed box over the empty canvas. */
+  const isClippedByScrollAncestor = (el: Element, r: DOMRect): boolean => {
+    let cur: Element | null = el.parentElement;
+    while (cur) {
+      const cs = win.getComputedStyle(cur);
+      const ox = cs.overflowX;
+      const oy = cs.overflowY;
+      const clips = ox !== 'visible' || oy !== 'visible';
+      if (clips) {
+        const ar = cur.getBoundingClientRect();
+        if (r.right <= ar.left + 1 || r.left >= ar.right - 1 || r.bottom <= ar.top + 1 || r.top >= ar.bottom - 1) {
+          return true;
+        }
+        // Also drop an element whose centre falls outside the visible part
+        // of a scrolling/clipping ancestor: it is not really on screen (e.g.
+        // a tab scrolled out of an overflow-x-auto row).
+        const cx = (r.left + r.right) / 2;
+        const cy = (r.top + r.bottom) / 2;
+        if (cx < ar.left || cx > ar.right || cy < ar.top || cy > ar.bottom) {
+          return true;
+        }
+      }
+      if (cur === root) break;
+      cur = cur.parentElement;
+    }
+    return false;
+  };
   /* pass 1 keeps the strict, long-standing gates. pass 2 (only when pass 1
      finds nothing, e.g. animated split-text blocks whose per-char spans are
      too small to stand alone) relaxes the page-root gate for full-bleed text
@@ -95,6 +124,7 @@ export function collectBlockAtoms(win: Window, root: Element, baseHref: string, 
       if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return;
       const r = el.getBoundingClientRect();
       if (r.width < 8 || r.height < 6) return;
+      if (isClippedByScrollAncestor(el, r)) return;
       const isTextRun = (el.textContent || '').trim().length > 0 && el.childElementCount > 0 && inlineKids(el);
       if (r.width > natW * 0.98 && r.height > natH * 0.9 && !(relaxed && isTextRun)) { if (!relaxed) rootCands.push(el); return; // page root: kept as the block's own Background atom
       }
@@ -167,7 +197,11 @@ export function collectBlockAtoms(win: Window, root: Element, baseHref: string, 
   }
   for (const c of others) {
     if (kept.some((k) => within(k.r, c.r))) continue; // contained by a kept button
-    if (TEXTY.has(c.el.tagName.toLowerCase()) && kept.some((k) => within(c.r, k.r))) continue; // wraps a kept button
+    // A link whose label is a raw text node next to an icon (for example the
+    // crumb <a><svg/>Workspace</a>) is the label atom itself, so keep it even
+    // when the icon inside it is kept too.
+    const ownLabel = c.el.tagName.toLowerCase() === 'a' && Array.prototype.some.call(c.el.childNodes, (n: Node) => n.nodeType === 3 && (n.textContent || '').trim().length > 0);
+    if (!ownLabel && TEXTY.has(c.el.tagName.toLowerCase()) && kept.some((k) => within(c.r, k.r))) continue; // wraps a kept button
     if (kept.some((k) => within(k.r, c.r))) continue;
     kept.push(c);
   }
@@ -212,7 +246,11 @@ export function collectBlockAtoms(win: Window, root: Element, baseHref: string, 
     const gradient = !!bgImage && bgImage !== 'none';
     const strokeW = parseFloat(cs.borderTopWidth) || 0;
     const radius = Math.min(...[cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius].map((v: string) => parseFloat(v) || 0));
-    const text = (c.el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 140);
+    const rawText = (c as { boxOnly?: boolean }).boxOnly ? '' : (c.el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 140);
+    // A tab draws its label twice (once in the button, once in the clipped
+    // copy span). Collapse an exact doubled label to a single copy.
+    const half = rawText.length / 2;
+    const text = half > 0 && rawText.length % 2 === 0 && rawText.slice(0, half) === rawText.slice(half) ? rawText.slice(0, half) : rawText;
     let kind: BlockAtom['kind'] = 'box';
     let src: string | undefined;
     if (tag === 'img') {
